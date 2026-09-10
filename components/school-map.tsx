@@ -27,6 +27,7 @@ import {
   FELDSCHULE_TEILBARE_WAND_WEISS_D,
   FELDSCHULE_UMRISS_D,
 } from "@/lib/school-map/feldschule-decor"
+import { HAUS2_FENSTER_D, HAUS2_WAND_D } from "@/lib/school-map/haus2-decor"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import { clampPan, getTouchDist, getTouchMid } from "@/lib/school-map/zoom"
@@ -607,6 +608,15 @@ export function SchoolMap() {
                     aria-hidden="true"
                   />
                 )}
+                {floor === 3 && (
+                  <path
+                    d={HAUS2_WAND_D}
+                    className="fill-transparent stroke-foreground pointer-events-none"
+                    style={{ strokeWidth: STROKE_WIDTH / zoom }}
+                    vectorEffect="non-scaling-stroke"
+                    aria-hidden="true"
+                  />
+                )}
                 {buildings
                   .filter((b) => b.floors[floor].visual === "disabled")
                   .map((b) =>
@@ -656,6 +666,13 @@ export function SchoolMap() {
                       aria-hidden="true"
                     />
                   </>
+                )}
+                {floor === 3 && (
+                  <path
+                    d={HAUS2_FENSTER_D}
+                    className="fill-card pointer-events-none"
+                    aria-hidden="true"
+                  />
                 )}
                 {selected
                   ? renderBuildingShape({
