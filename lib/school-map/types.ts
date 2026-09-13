@@ -54,6 +54,19 @@ export type BuildingId =
   | "haus2Raum15"
   | "haus2Raum16"
   | "haus2Raum17"
+  | "haus3Raum14"
+  | "haus3Raum15"
+  | "haus3Raum16"
+  | "haus3Raum34"
+  | "haus3Raum35"
+  | "haus3Raum36"
+  | "haus3Raum37"
+  | "haus3Raum38"
+  | "haus3Raum39"
+  | "haus3Klo"
+  | "haus3Technik"
+  | "haus3Klo2"
+  | "haus3Flur"
 
 export type Floor = 1 | 2 | 3
 // "none" renders nothing in the normal buckets (not even a muted outline) but the shape still
