@@ -28,6 +28,7 @@ import {
   FELDSCHULE_UMRISS_D,
 } from "@/lib/school-map/feldschule-decor"
 import { HAUS2_FENSTER_D, HAUS2_WAND_D } from "@/lib/school-map/haus2-decor"
+import { HAUS3_FENSTER_D } from "@/lib/school-map/haus3-decor"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import { clampPan, getTouchDist, getTouchMid } from "@/lib/school-map/zoom"
@@ -594,7 +595,7 @@ export function SchoolMap() {
               }}
             >
               <svg
-                viewBox="0 0 155.79399 88.953056"
+                viewBox="0 0 155.79399 97.35"
                 className={cn("block", isFullscreen ? "h-full w-full" : "h-auto w-full")}
                 role="group"
                 aria-label="Interaktiver Schulplan"
@@ -670,6 +671,13 @@ export function SchoolMap() {
                 {floor === 3 && (
                   <path
                     d={HAUS2_FENSTER_D}
+                    className="fill-card pointer-events-none"
+                    aria-hidden="true"
+                  />
+                )}
+                {floor === 1 && (
+                  <path
+                    d={HAUS3_FENSTER_D}
                     className="fill-card pointer-events-none"
                     aria-hidden="true"
                   />
