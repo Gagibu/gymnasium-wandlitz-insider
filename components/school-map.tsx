@@ -595,7 +595,7 @@ export function SchoolMap() {
               }}
             >
               <svg
-                viewBox="0 0 155.79399 97.35"
+                viewBox="0 0 155.79399 88.953056"
                 className={cn("block", isFullscreen ? "h-full w-full" : "h-auto w-full")}
                 role="group"
                 aria-label="Interaktiver Schulplan"
