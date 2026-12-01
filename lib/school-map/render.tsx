@@ -1,6 +1,7 @@
-import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
+import type { BuildingData, Floor, FloorPlanDecor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
+import { SAFETY_ICONS } from "./safety-icons"
 
 type Args = {
   building: BuildingData
@@ -11,14 +12,10 @@ type Args = {
   onSelect: (id: BuildingId) => void
 }
 
-export const getVisualClass = (mode: RenderMode, clickable: boolean, isMarker: boolean) => {
-  if (isMarker) {
-    return cn(
-      "transition-all duration-200 outline-none fill-red-600",
-      mode === "selected" ? "stroke-primary" : "stroke-none",
-      clickable && mode !== "disabled" ? "hover:fill-red-400" : null
-    )
-  }
+// edge length of a safety sign in map units
+const SAFETY_ICON_SIZE = 0.8
+
+export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   switch (mode) {
     case "disabled":
       return cn("transition-all duration-200 outline-none", "fill-transparent stroke-muted-foreground/50")
@@ -29,6 +26,16 @@ export const getVisualClass = (mode: RenderMode, clickable: boolean, isMarker: b
     case "selected":
       return cn("transition-all duration-200 outline-none", "fill-primary/30 stroke-primary")
   }
+}
+
+export function renderFloorPlanDecor(key: string, decor: FloorPlanDecor, zoom: number) {
+  return (
+    <g key={key} className="pointer-events-none" aria-hidden="true">
+      <path d={decor.cut} className="fill-card" />
+      <path d={decor.walls} className="fill-none stroke-foreground" style={{ strokeWidth: STROKE_WIDTH / zoom }} vectorEffect="non-scaling-stroke" />
+      <path d={decor.lines} className="fill-none stroke-foreground" style={{ strokeWidth: (STROKE_WIDTH * 0.6) / zoom }} vectorEffect="non-scaling-stroke" />
+    </g>
+  )
 }
 
 const shouldRenderShapeInMode = (building: BuildingData, floor: Floor, selected: BuildingId | null, mode: RenderMode) => {
@@ -46,17 +53,13 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
   if (mode === "hidden" && !clickable) return null
 
   const isSelected = mode === "selected"
-  const isMarker = building.geometry.kind === "ellipse"
   const strokeWidth = isSelected ? (STROKE_WIDTH * 1.35) / zoom : STROKE_WIDTH / zoom
   const interactive = clickable && mode !== "disabled"
-  const visualClass = getVisualClass(mode, clickable, isMarker)
+  const pointerClass = interactive ? "cursor-pointer pointer-events-auto" : "pointer-events-none"
 
-  const commonProps = {
+  const interactionProps = {
     id: building.id,
     "aria-label": building.ariaLabel,
-    className: cn(visualClass, interactive ? "cursor-pointer pointer-events-auto" : "pointer-events-none"),
-    vectorEffect: "non-scaling-stroke" as const,
-    style: { strokeWidth },
     role: interactive ? "button" : undefined,
     tabIndex: interactive ? 0 : -1,
     "aria-disabled": !interactive,
@@ -70,19 +73,42 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
     },
   }
 
-  if (building.geometry.kind === "path") return <path key={`${building.id}-${mode}`} {...commonProps} d={building.geometry.d} />
-  if (building.geometry.kind === "ellipse")
+  if (building.geometry.kind === "icon") {
+    const { icon, cx, cy } = building.geometry
+    const art = SAFETY_ICONS[icon]
+    const s = SAFETY_ICON_SIZE
     return (
-      <ellipse
+      <g
         key={`${building.id}-${mode}`}
-        {...commonProps}
-        cx={building.geometry.cx}
-        cy={building.geometry.cy}
-        rx={building.geometry.rx}
-        ry={building.geometry.ry}
-        transform={building.geometry.transform}
-      />
+        {...interactionProps}
+        className={cn("group outline-none", mode === "disabled" && "opacity-50", pointerClass)}
+        transform={`translate(${cx - s / 2} ${cy - s / 2})`}
+      >
+        <rect
+          width={s}
+          height={s}
+          rx={s * 0.08}
+          className={cn("fill-white", isSelected ? "stroke-primary" : "stroke-none")}
+          style={{ strokeWidth }}
+          vectorEffect="non-scaling-stroke"
+        />
+        <g transform={`scale(${s / art.size}) translate(0 ${art.size}) scale(0.1 -0.1)`}>
+          {art.paths.map((d, i) => (
+            <path key={i} d={d} className={cn("fill-red-600 transition-colors duration-200", interactive && "group-hover:fill-red-400")} />
+          ))}
+        </g>
+      </g>
     )
+  }
+
+  const commonProps = {
+    ...interactionProps,
+    className: cn(getVisualClass(mode, clickable), pointerClass),
+    vectorEffect: "non-scaling-stroke" as const,
+    style: { strokeWidth },
+  }
+
+  if (building.geometry.kind === "path") return <path key={`${building.id}-${mode}`} {...commonProps} d={building.geometry.d} />
   return (
     <rect
       key={`${building.id}-${mode}`}
