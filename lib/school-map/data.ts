@@ -298,7 +298,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Feldschule.",
     rooms: [],
     ariaLabel: "Feldschule – Feuerlöscher 1",
-    geometry: { kind: "ellipse", cx: 80.280214, cy: 68.360661, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 80.359561, cy: 68.654577 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -312,7 +312,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Feldschule.",
     rooms: [],
     ariaLabel: "Feldschule – Feuerlöscher 2",
-    geometry: { kind: "ellipse", cx: 85.005852, cy: 81.098805, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 85.005852, cy: 81.098805 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -326,7 +326,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuermelders im Gebäude Feldschule.",
     rooms: [],
     ariaLabel: "Feldschule – Feuermelder 1",
-    geometry: { kind: "ellipse", cx: 79.558907, cy: 68.948493, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 79.479561, cy: 68.654577 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -340,7 +340,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuermelders im Gebäude Feldschule.",
     rooms: [],
     ariaLabel: "Feldschule – Feuermelder 2",
-    geometry: { kind: "ellipse", cx: 83.972279, cy: 76.270384, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 83.972279, cy: 76.270384 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1608,7 +1608,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 1",
-    geometry: { kind: "ellipse", cx: 66.811755, cy: 36.303189, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 66.811755, cy: 36.303189 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1622,7 +1622,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Brandmelder 1",
-    geometry: { kind: "ellipse", cx: 74.006053, cy: 30.732995, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 74.006053, cy: 30.732995 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1636,7 +1636,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 2",
-    geometry: { kind: "ellipse", cx: 72.113774, cy: 34.13526, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 72.113774, cy: 34.13526 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1650,7 +1650,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 3",
-    geometry: { kind: "ellipse", cx: 81.273836, cy: 26.700165, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 81.273836, cy: 26.700165 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1664,7 +1664,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Brandmelder 2",
-    geometry: { kind: "ellipse", cx: 82.579862, cy: 23.650042, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 82.579862, cy: 23.650042 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1678,7 +1678,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 4",
-    geometry: { kind: "ellipse", cx: 84.746037, cy: 27.116555, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 84.746037, cy: 27.116555 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1692,7 +1692,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 5",
-    geometry: { kind: "ellipse", cx: 84.653013, cy: 25.17983, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 84.653013, cy: 25.17983 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1706,7 +1706,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Brandmelder 3",
-    geometry: { kind: "ellipse", cx: 87.24998, cy: 19.63509, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 87.24998, cy: 19.63509 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1720,7 +1720,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 6",
-    geometry: { kind: "ellipse", cx: 87.940087, cy: 21.210808, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 87.940087, cy: 21.210808 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1734,7 +1734,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 7",
-    geometry: { kind: "ellipse", cx: 91.204405, cy: 14.608525, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 91.204405, cy: 14.608525 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1748,7 +1748,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 1.",
     rooms: [],
     ariaLabel: "Haus 1 – Feuerlöscher 8",
-    geometry: { kind: "ellipse", cx: 93.78457, cy: 17.736121, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 93.78457, cy: 17.736121 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
@@ -1762,7 +1762,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Foyer.",
     rooms: [],
     ariaLabel: "Foyer – Brandmelder 1",
-    geometry: { kind: "ellipse", cx: 88.853201, cy: 28.207074, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 88.36626, cy: 28.095835 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1776,7 +1776,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Foyer.",
     rooms: [],
     ariaLabel: "Foyer – Brandmelder 2",
-    geometry: { kind: "ellipse", cx: 89.181143, cy: 28.499856, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 89.24626, cy: 28.095835 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1790,7 +1790,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 1",
-    geometry: { kind: "ellipse", cx: 100.597818, cy: 44.385796, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 100.597818, cy: 44.385796 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1804,7 +1804,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 2",
-    geometry: { kind: "ellipse", cx: 103.583228, cy: 41.941754, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 103.356882, cy: 41.514324 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1818,7 +1818,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 1",
-    geometry: { kind: "ellipse", cx: 102.919961, cy: 45.281894, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 102.919961, cy: 45.281894 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1832,7 +1832,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 3",
-    geometry: { kind: "ellipse", cx: 107.605229, cy: 48.633359, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 107.605229, cy: 48.633359 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1846,7 +1846,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 2",
-    geometry: { kind: "ellipse", cx: 106.776258, cy: 50.477484, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 106.776258, cy: 50.477484 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1860,7 +1860,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 4",
-    geometry: { kind: "ellipse", cx: 104.257475, cy: 40.884733, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 104.236882, cy: 41.514324 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1874,7 +1874,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 3",
-    geometry: { kind: "ellipse", cx: 104.57606, cy: 40.62392, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 104.823, cy: 40.42176 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1888,7 +1888,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 4",
-    geometry: { kind: "ellipse", cx: 109.304438, cy: 36.442182, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 109.304438, cy: 36.442182 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1902,7 +1902,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 5",
-    geometry: { kind: "ellipse", cx: 113.695959, cy: 31.409586, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 113.600289, cy: 31.127696 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1916,7 +1916,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 5",
-    geometry: { kind: "ellipse", cx: 114.384619, cy: 30.845806, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 114.480289, cy: 31.127696 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1930,7 +1930,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Feuerlöschers im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Feuerlöscher 6",
-    geometry: { kind: "ellipse", cx: 123.268331, cy: 23.573048, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "feuerloescher", cx: 123.268331, cy: 23.573048 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },
@@ -1944,7 +1944,7 @@ export const buildings: BuildingData[] = [
     description: "Standort eines Brandmelders (Feuermelder) im Gebäude Haus 2.",
     rooms: [],
     ariaLabel: "Haus 2 – Brandmelder 6",
-    geometry: { kind: "ellipse", cx: 126.4252, cy: 22.464912, rx: 0.116134, ry: 0.115093 },
+    geometry: { kind: "icon", icon: "brandmelder", cx: 126.4252, cy: 22.464912 },
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "visible", clickable: true },

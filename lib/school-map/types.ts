@@ -150,7 +150,16 @@ export interface FloorState {
 export type ShapeGeometry =
   | { kind: "path"; d: string }
   | { kind: "rect"; width: number; height: number; x: number; y: number; transform?: string }
-  | { kind: "ellipse"; cx: number; cy: number; rx: number; ry: number; transform?: string }
+  | { kind: "icon"; icon: SafetyIcon; cx: number; cy: number }
+
+export type SafetyIcon = "brandmelder" | "feuerloescher"
+
+// cut masks wall strokes (door openings, windows); walls/lines are drawn on top
+export interface FloorPlanDecor {
+  cut: string
+  walls: string
+  lines: string
+}
 
 export interface BuildingData {
   id: BuildingId

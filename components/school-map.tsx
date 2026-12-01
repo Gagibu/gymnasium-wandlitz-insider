@@ -27,12 +27,13 @@ import {
   FELDSCHULE_TEILBARE_WAND_WEISS_D,
   FELDSCHULE_UMRISS_D,
 } from "@/lib/school-map/feldschule-decor"
-import { HAUS2_FENSTER_D } from "@/lib/school-map/haus2-decor"
+import { HAUS1_OG_DECOR } from "@/lib/school-map/haus1-decor"
+import { HAUS2_EG_DECOR, HAUS2_FENSTER_D } from "@/lib/school-map/haus2-decor"
 import { HAUS3_FENSTER_D } from "@/lib/school-map/haus3-decor"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import { clampPan, getTouchDist, getTouchMid } from "@/lib/school-map/zoom"
-import { renderBuildingShape } from "@/lib/school-map/render"
+import { renderBuildingShape, renderFloorPlanDecor } from "@/lib/school-map/render"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 
 export function SchoolMap() {
@@ -673,6 +674,8 @@ export function SchoolMap() {
                     aria-hidden="true"
                   />
                 )}
+                {floor === 2 && renderFloorPlanDecor("haus2-eg", HAUS2_EG_DECOR, zoom)}
+                {floor === 3 && renderFloorPlanDecor("haus1-og", HAUS1_OG_DECOR, zoom)}
                 {selected
                   ? renderBuildingShape({
                       building: buildingsById[selected],
