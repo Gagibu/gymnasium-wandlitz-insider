@@ -217,6 +217,15 @@ Ablauf jeder Sitzung:
   px 894→−32 … 1294→−18,76. Im Browser kurz geprüft (Ebene 2, alle 17 Einträge da, Anordnung wie Foto).
   Offen für M11: Türlagen mit Rasterausschnitten nachmessen (bisher aus einer Übersicht geschätzt), Treppe
   im Verbindungsgang prüfen, Haus 5 OG (Ebene 3) fehlt noch ein Foto.
+- 06.12.2026, 19:15–20:05 (geplanter Lauf): M11 weitergeführt, **noch nicht abgeschlossen**. In `plans/haus5-eg.ts`
+  Türen, Treppe und Schutzeinrichtungen des Haupttrakts mit `grid-crop` (Ausschnitt px 240–920 / py 220–860,
+  Zoom 1,4) nachgemessen; Umrechnung y = −53,92 + (px − 262)·0,03468, x = 45,24 + (py − 240)·0,03596. Neu:
+  Außentüren Musik und Präsentationsraum, Tür Musik ↔ Vorbereitung, Tür WC 2 ↔ Vorraum, drei zweiflügelige
+  Flurtüren, Feuerlöscher im Elektroraum. Annahme: der unbeschriftete Raum zwischen den WCs ist der Vorraum
+  (nur über WC 2 erreichbar); die Elektro-Tür ist weiter geschätzt. Typprüfung ok; **im Browser nicht geprüft**
+  (Zeit überschritten – die Uhrzeitprüfung lag zwischen zwei Schritten zu weit auseinander).
+  Nächste Sitzung: Haus 5 EG im Browser prüfen, Verbindungsgang (Treppe, Feuerlöscher/Brandmelder) mit
+  Ausschnitt px 820–1420 / py 480–860 nachmessen, dann M11 abhaken → M12 Neubau-Sporthalle → M14 → M15.
 
 ## 11. Offene Fragen
 

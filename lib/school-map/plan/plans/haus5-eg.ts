@@ -1,6 +1,6 @@
 // Haus 5, Erdgeschoss (Ebene 2) – nach 05_Haus5/Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg.
-// Foto rechts = +y (Richtung Haus 2), Foto unten = +x. Erste Fassung aus einer Übersichtsaufnahme gemessen;
-// Türlagen geschätzt. Local metres in CAMPUS_FRAME.
+// Foto rechts = +y (Richtung Haus 2), Foto unten = +x. Wände aus einer Übersichtsaufnahme, Türen,
+// Treppe und Schutzeinrichtungen im Haupttrakt am 06.12.2026 mit Rasterausschnitten nachgemessen. Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -30,28 +30,40 @@ export const haus5Eg: FloorPlan = {
     { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
   doors: [
-    { hinge: [52.07, -46.5], close: [52.07, -45.6], into: [-1, 0] }, // Musik
-    { hinge: [54.5, -48.72], close: [55.4, -48.72], into: [0, -1] }, // Vorbereitung Musik
-    { hinge: [59.5, -48.72], close: [60.4, -48.72], into: [0, -1] }, // DS-Sammlung
-    { hinge: [61.75, -45.5], close: [61.75, -44.6], into: [1, 0] }, // Präsentationsraum
-    { hinge: [61.75, -36.5], close: [61.75, -35.6], into: [1, 0] }, // Allg. Unterricht
-    { hinge: [59.48, -42.5], close: [59.48, -41.6], into: [-1, 0] }, // Sammlung
-    { hinge: [59.48, -39.7], close: [59.48, -39.0], into: [-1, 0] }, // WC
-    { hinge: [59.48, -35.6], close: [59.48, -34.9], into: [-1, 0] }, // WC 2
-    { hinge: [64.66, -33.6], close: [64.66, -32.8], into: [1, 0] }, // Elektro
-    { hinge: [52.3, -43.63], close: [52.85, -43.63], into: [0, 1] }, // Ausgang am Treppenflur (nach außen)
-    { hinge: [53.4, -43.63], close: [52.85, -43.63], into: [0, 1] },
+    // gemessen am 06.12.2026 mit grid-crop (Foto-Pixel → Meter: y = −53,92 + (px − 262)·0,03468, x = 45,24 + (py − 240)·0,03596)
+    { hinge: [50.67, -53.92], close: [49.77, -53.92], into: [0, 1] }, // Musik, Außentür
+    { hinge: [52.07, -48.49], close: [52.07, -47.62], into: [-1, 0] }, // Musik ↔ Flur
+    { hinge: [52.07, -49.48], close: [52.07, -50.35], into: [1, 0] }, // Musik ↔ Vorbereitung Musik
+    { hinge: [56.21, -48.72], close: [55.31, -48.72], into: [0, -1] }, // Vorbereitung Musik
+    { hinge: [61.2, -48.72], close: [60.3, -48.72], into: [0, -1] }, // DS-Sammlung
+    { hinge: [61.75, -48.2], close: [61.75, -47.37], into: [1, 0] }, // Präsentationsraum
+    { hinge: [62.1, -53.92], close: [63.0, -53.92], into: [0, 1] }, // Präsentationsraum, Außentür
+    { hinge: [61.75, -38.45], close: [61.75, -39.2], into: [1, 0] }, // Allg. Unterricht
+    { hinge: [59.48, -42.3], close: [59.48, -41.44], into: [-1, 0] }, // Sammlung
+    { hinge: [59.48, -40.08], close: [59.48, -39.32], into: [1, 0] }, // WC (schlägt in den Flur)
+    { hinge: [59.48, -35.75], close: [59.48, -34.88], into: [-1, 0] }, // WC 2
+    { hinge: [57.86, -36.12], close: [56.96, -36.12], into: [0, -1] }, // WC 2 ↔ Vorraum
+    { hinge: [64.66, -33.6], close: [64.66, -32.8], into: [1, 0] }, // Elektro (geschätzt)
+    { hinge: [59.48, -43.63], close: [60.6, -43.63], into: [0, 1] }, // Flurtür (zweiflügelig)
+    { hinge: [61.75, -43.63], close: [60.6, -43.63], into: [0, 1] },
+    { hinge: [59.48, -33.98], close: [60.6, -33.98], into: [0, -1] }, // Flurtür am Flurstich (zweiflügelig)
+    { hinge: [61.75, -33.98], close: [60.6, -33.98], into: [0, -1] },
+    { hinge: [58.4, -33.98], close: [58.4, -32.99], into: [-1, 0] }, // Tür im Flurstich (zweiflügelig)
+    { hinge: [58.4, -32], close: [58.4, -32.99], into: [-1, 0] },
+    { hinge: [52.2, -43.63], close: [53.0, -43.63], into: [0, 1] }, // Ausgang am Treppenflur (nach außen)
+    { hinge: [53.8, -43.63], close: [53.0, -43.63], into: [0, 1] },
     { hinge: [55.59, -33.7], close: [55.59, -32.85], into: [-1, 0] }, // Ausgang am Flurstich (nach außen)
     { hinge: [55.59, -32.1], close: [55.59, -32.85], into: [-1, 0] },
   ],
   stairs: [
-    { rect: [52.5, -46.53, 58.4, -45.45], up: "x" },
+    { rect: [52.2, -46.5, 59.5, -45.3], up: "x" },
     { rect: [61.5, -27.5, 64.6, -24.2], up: "y" },
   ],
   safety: [
-    { icon: "brandmelder", at: [53.3, -47.6] },
-    { icon: "feuerloescher", at: [58.2, -48.0] },
-    { icon: "feuerloescher", at: [60.3, -35.2] },
+    { icon: "brandmelder", at: [52.7, -47.2] },
+    { icon: "feuerloescher", at: [57.7, -48.0] },
+    { icon: "feuerloescher", at: [60.6, -35.2] },
+    { icon: "feuerloescher", at: [66.1, -32.5] },
     { icon: "feuerloescher", at: [62.3, -21.9] },
     { icon: "brandmelder", at: [63.6, -20.4] },
   ],
