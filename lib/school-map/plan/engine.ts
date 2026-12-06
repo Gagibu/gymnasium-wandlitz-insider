@@ -1,0 +1,369 @@
+import type { BuildingData, Floor } from "../types"
+import { PLAN_STYLE as S } from "./style"
+import type { FloorPlan, Frame, PlanRoom, RoomKind, Vec } from "./types"
+
+export interface PlanLabel {
+  x: number
+  y: number
+  angle: number
+  size: number
+  lines: string[]
+}
+
+export interface PlanGeometry {
+  planId: string
+  // thick exterior walls (always visible)
+  exterior: string
+  // interior walls that are not room outlines (always visible)
+  walls: string
+  // masks in background colour that open walls for doors and windows (detail level)
+  cuts: string
+  // doors, windows, stairs, lifts, free lines (detail level)
+  details: string
+  labels: PlanLabel[]
+}
+
+export interface BuiltPlan {
+  buildings: BuildingData[]
+  geometry: PlanGeometry
+}
+
+// ---------- vector helpers (local metres) ----------
+const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]]
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
+const mul = (a: Vec, k: number): Vec => [a[0] * k, a[1] * k]
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1]
+const len = (a: Vec) => Math.hypot(a[0], a[1])
+const unit = (a: Vec): Vec => mul(a, 1 / len(a))
+const perp = (a: Vec): Vec => [-a[1], a[0]]
+const EPS = 0.05
+
+export function toMap(frame: Frame, [x, y]: Vec): Vec {
+  const a = (frame.angle * Math.PI) / 180
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  // local +y is local +x rotated a quarter turn against SVG's y-down axis
+  return [frame.origin[0] + x * c + y * s, frame.origin[1] + x * s - y * c]
+}
+
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4
+
+function pathOf(frame: Frame, pts: Vec[], closed: boolean) {
+  const d = pts.map((p) => toMap(frame, p)).map(([x, y]) => `${r4(x)},${r4(y)}`)
+  return `M${d.join("L")}${closed ? "Z" : ""}`
+}
+
+export const rect = (x1: number, y1: number, x2: number, y2: number): Vec[] => [
+  [x1, y1],
+  [x2, y1],
+  [x2, y2],
+  [x1, y2],
+]
+
+function bbox(pts: Vec[]) {
+  const xs = pts.map((p) => p[0])
+  const ys = pts.map((p) => p[1])
+  return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) }
+}
+
+function inside(p: Vec, poly: Vec[]) {
+  let hit = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]
+    const [xj, yj] = poly[j]
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) hit = !hit
+  }
+  return hit
+}
+
+// Largest axis-aligned rectangle inside a rectilinear polygon (grid of its own coordinates),
+// so labels of L- or T-shaped rooms land in the room's main part instead of its bbox centre.
+function labelBox(poly: Vec[]) {
+  const xs = [...new Set(poly.map((p) => p[0]))].sort((a, b) => a - b)
+  const ys = [...new Set(poly.map((p) => p[1]))].sort((a, b) => a - b)
+  const cell = xs.slice(0, -1).map((x, i) => ys.slice(0, -1).map((y, j) => inside([(x + xs[i + 1]) / 2, (y + ys[j + 1]) / 2], poly)))
+  let best = bbox(poly)
+  let bestArea = -1
+  for (let i0 = 0; i0 < xs.length - 1; i0++)
+    for (let i1 = i0 + 1; i1 < xs.length; i1++)
+      for (let j0 = 0; j0 < ys.length - 1; j0++)
+        for (let j1 = j0 + 1; j1 < ys.length; j1++) {
+          let ok = true
+          for (let i = i0; i < i1 && ok; i++) for (let j = j0; j < j1 && ok; j++) ok = cell[i][j]
+          if (!ok) continue
+          const w = xs[i1] - xs[i0]
+          const h = ys[j1] - ys[j0]
+          // prefer roomy boxes over long thin strips
+          const score = w * h * Math.min(w, h)
+          if (score > bestArea) {
+            bestArea = score
+            best = { x1: xs[i0], y1: ys[j0], x2: xs[i1], y2: ys[j1] }
+          }
+        }
+  return best
+}
+
+function edges(poly: Vec[]): [Vec, Vec][] {
+  return poly.map((p, i) => [p, poly[(i + 1) % poly.length]] as [Vec, Vec])
+}
+
+// distance of p from the infinite line through a-b
+function lineDistance(p: Vec, a: Vec, b: Vec) {
+  const d = unit(sub(b, a))
+  const v = sub(p, a)
+  return Math.abs(v[0] * d[1] - v[1] * d[0])
+}
+
+type Interval = [number, number]
+
+function subtract(intervals: Interval[], cut: Interval): Interval[] {
+  const out: Interval[] = []
+  for (const [a, b] of intervals) {
+    if (cut[1] <= a || cut[0] >= b) out.push([a, b])
+    else {
+      if (cut[0] > a) out.push([a, cut[0]])
+      if (cut[1] < b) out.push([cut[1], b])
+    }
+  }
+  return out
+}
+
+// ---------- naming ----------
+const FLOOR_NAMES: Record<Floor, string> = { 1: "Untergeschoss", 2: "Erdgeschoss", 3: "Obergeschoss" }
+
+const KIND_TEXT: Record<RoomKind, string> = {
+  unterricht: "Unterrichtsraum",
+  fachraum: "Fachraum",
+  buero: "Büro",
+  flur: "Flur",
+  foyer: "Eingangsbereich",
+  treppe: "Treppenhaus",
+  wc: "Toiletten",
+  aufzug: "Aufzug (im Brandfall nicht benutzen)",
+  technik: "Technikraum",
+  lager: "Neben- bzw. Lagerraum",
+  halle: "Halle",
+  sonstiges: "Raum",
+}
+
+const TRAFFIC: RoomKind[] = ["flur", "foyer", "treppe"]
+
+function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
+  const name = `${plan.buildingName} – ${room.name}`
+  const where = `${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}`
+  const description =
+    room.description ?? `${KIND_TEXT[room.kind]} im ${where}${room.number ? `, Raum ${room.number}` : ""}.`
+  const floors = { 1: { visual: "hidden", clickable: false }, 2: { visual: "hidden", clickable: false }, 3: { visual: "hidden", clickable: false } } as BuildingData["floors"]
+  floors[plan.floor] = { visual: "visible", clickable: true }
+  return {
+    id: `${plan.id}-${room.key}`,
+    name,
+    shortName: room.number ? `${room.number} ${room.label ?? room.name}` : `${room.label ?? room.name} (${plan.buildingName})`,
+    description,
+    rooms: [],
+    ariaLabel: name,
+    geometry: { kind: "path", d: pathOf(plan.frame, room.poly, true) },
+    floors,
+    style: TRAFFIC.includes(room.kind) ? "traffic" : "room",
+  }
+}
+
+// ---------- build ----------
+export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
+  const f = plan.frame
+  const cuts: string[] = []
+  const details: string[] = []
+  const line = (pts: Vec[], closed = false) => details.push(pathOf(f, pts, closed))
+
+  const outlineEdges = plan.outline.flatMap(edges)
+  const onExterior = (a: Vec, b: Vec) =>
+    outlineEdges.some(([p, q]) => lineDistance(a, p, q) < EPS && lineDistance(b, p, q) < EPS)
+
+  const opening = (a: Vec, b: Vec, thickness: number) => {
+    const n = mul(perp(unit(sub(b, a))), (thickness + S.cutMargin) / 2)
+    cuts.push(pathOf(f, [add(a, n), add(b, n), sub(b, n), sub(a, n)], true))
+  }
+
+  // doors
+  const exteriorDoors: [Vec, Vec][] = []
+  for (const door of plan.doors ?? []) {
+    const { hinge: h, close: c } = door
+    const w = len(sub(c, h))
+    const exterior = onExterior(h, c)
+    if (exterior) exteriorDoors.push([h, c])
+    opening(h, c, exterior ? S.exteriorWall : S.interiorWall)
+    const into = unit(door.into)
+    line([h, add(h, mul(into, w))])
+    const a0 = Math.atan2(into[1], into[0])
+    const cd = unit(sub(c, h))
+    let da = Math.atan2(cd[1], cd[0]) - a0
+    while (da > Math.PI) da -= 2 * Math.PI
+    while (da < -Math.PI) da += 2 * Math.PI
+    const arc: Vec[] = []
+    for (let i = 0; i <= 12; i++) {
+      const t = a0 + (da * i) / 12
+      arc.push(add(h, [Math.cos(t) * w, Math.sin(t) * w]))
+    }
+    line(arc)
+  }
+
+  for (const [a, b] of plan.openings ?? []) {
+    const exterior = onExterior(a, b)
+    if (exterior) exteriorDoors.push([a, b])
+    opening(a, b, exterior ? S.exteriorWall : S.interiorWall)
+  }
+
+  // windows: per room along the exterior walls
+  const blocked = [...exteriorDoors, ...(plan.noWindows ?? [])]
+  for (const room of plan.rooms) {
+    if (room.windows === false || (room.windows === undefined && (room.kind === "technik" || room.kind === "aufzug")))
+      continue
+    for (const [p, q] of edges(room.poly)) {
+      for (const [a, b] of outlineEdges) {
+        if (lineDistance(p, a, b) > EPS || lineDistance(q, a, b) > EPS) continue
+        const dir = unit(sub(b, a))
+        const L = len(sub(b, a))
+        const tp = dot(sub(p, a), dir)
+        const tq = dot(sub(q, a), dir)
+        let free: Interval[] = [[Math.max(Math.min(tp, tq), 0), Math.min(Math.max(tp, tq), L)]]
+        if (free[0][1] - free[0][0] < 0.8) continue
+        for (const [ba, bb] of blocked) {
+          if (lineDistance(ba, a, b) > EPS || lineDistance(bb, a, b) > EPS) continue
+          const ta = dot(sub(ba, a), dir)
+          const tb = dot(sub(bb, a), dir)
+          free = subtract(free, [Math.min(ta, tb) - 0.25, Math.max(ta, tb) + 0.25])
+        }
+        for (const [s0, s1] of free) placeWindows(room, s0, s1, a, dir)
+      }
+    }
+  }
+
+  function placeWindows(room: PlanRoom, s0: number, s1: number, origin: Vec, dir: Vec) {
+    const L = s1 - s0
+    const W = S.window
+    let spans: Interval[] = []
+    const even = (count: number, wl: number) => {
+      const gap = (L - count * wl) / (count + 1)
+      for (let i = 0; i < count; i++) {
+        const start = s0 + gap * (i + 1) + wl * i
+        spans.push([start, start + wl])
+      }
+    }
+    if (typeof room.windows === "number") even(room.windows, Math.min(1.2, (L / room.windows) * 0.6))
+    else if (TRAFFIC.includes(room.kind)) {
+      if (L >= 1) even(Math.max(1, Math.round(L / W.corridorSpacing)), Math.min(W.length, L * 0.5))
+    } else if (room.kind === "wc" || room.kind === "lager") {
+      if (L >= 1.2) even(1, Math.min(1, L * 0.5))
+    } else {
+      const usable = L - 2 * W.margin
+      const count = Math.floor((usable + W.pier) / (W.length + W.pier))
+      if (count >= 1) {
+        const total = count * W.length + (count - 1) * W.pier
+        let start = s0 + (L - total) / 2
+        for (let i = 0; i < count; i++) {
+          spans.push([start, start + W.length])
+          start += W.length + W.pier
+        }
+      } else if (L >= 1) even(1, L * 0.5)
+    }
+    spans = spans.filter(([a, b]) => b - a > 0.2)
+    const n = mul(perp(dir), S.glassGap)
+    for (const [t0, t1] of spans) {
+      const p0 = add(origin, mul(dir, t0))
+      const p1 = add(origin, mul(dir, t1))
+      opening(p0, p1, S.exteriorWall)
+      line([add(p0, n), add(p1, n)])
+      line([sub(p0, n), sub(p1, n)])
+    }
+  }
+
+  // stairs
+  for (const st of plan.stairs ?? []) {
+    const [x1, y1, x2, y2] = st.rect
+    line(rect(x1, y1, x2, y2), true)
+    const alongX = st.up.endsWith("x")
+    const from = alongX ? x1 : y1
+    const to = alongX ? x2 : y2
+    for (let t = from + S.stairStep; t < to - 0.05; t += S.stairStep)
+      line(alongX ? [[t, y1], [t, y2]] : [[x1, t], [x2, t]])
+    if (st.up.length === 1) continue
+    const mid = alongX ? (y1 + y2) / 2 : (x1 + x2) / 2
+    const width = alongX ? y2 - y1 : x2 - x1
+    const forward = st.up === "+x" || st.up === "+y"
+    const start = forward ? from + 0.15 : to - 0.15
+    const end = forward ? to - 0.15 : from + 0.15
+    const pt = (t: number, o: number): Vec => (alongX ? [t, mid + o] : [mid + o, t])
+    line([pt(start, 0), pt(end, 0)])
+    const head = Math.min(0.4, width * 0.3)
+    const back = forward ? end - head : end + head
+    line([pt(back, -head * 0.7), pt(end, 0), pt(back, head * 0.7)])
+  }
+
+  // lifts: cross through the shaft
+  for (const room of plan.rooms.filter((r) => r.kind === "aufzug")) {
+    const b = bbox(room.poly)
+    line([[b.x1 + 0.1, b.y1 + 0.1], [b.x2 - 0.1, b.y2 - 0.1]])
+    line([[b.x1 + 0.1, b.y2 - 0.1], [b.x2 - 0.1, b.y1 + 0.1]])
+  }
+
+  for (const l of plan.lines ?? []) line(l)
+
+  // labels
+  const labels: PlanLabel[] = []
+  for (const room of plan.rooms) {
+    if (room.kind === "aufzug") continue
+    const b = labelBox(room.poly)
+    const w = b.x2 - b.x1
+    const h = b.y2 - b.y1
+    const vertical = h > w * 1.25
+    const along = vertical ? h : w
+    const across = vertical ? w : h
+    const text = room.label ?? room.name
+    const lines = room.number ? [text, room.number] : [text]
+    const longest = Math.max(...lines.map((l) => l.length))
+    const size = Math.min(S.label.maxSize, (along * 0.88) / (longest * S.label.charWidth), (across * 0.8) / (lines.length * 1.25))
+    if (size < S.label.minSize) continue
+    const [x, y] = toMap(f, [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2])
+    let angle = f.angle + (vertical ? -90 : 0)
+    while (angle > 90) angle -= 180
+    while (angle <= -90) angle += 180
+    labels.push({ x: r4(x), y: r4(y), angle: r4(angle), size: r4(size), lines })
+  }
+
+  // buildings: rooms + safety signs
+  const buildings: BuildingData[] = plan.rooms.map((r) => roomBuilding(plan, r))
+  const counts = { feuerloescher: 0, brandmelder: 0 }
+  for (const s of plan.safety ?? []) {
+    const k = ++counts[s.icon]
+    const label = s.icon === "feuerloescher" ? "Feuerlöscher" : "Brandmelder"
+    const name = `${plan.buildingName} – ${label} ${k}`
+    const [cx, cy] = toMap(f, s.at)
+    const floors = { 1: { visual: "hidden", clickable: false }, 2: { visual: "hidden", clickable: false }, 3: { visual: "hidden", clickable: false } } as BuildingData["floors"]
+    floors[plan.floor] = { visual: "visible", clickable: true }
+    buildings.push({
+      id: `${plan.id}-${s.icon}-${k}`,
+      name,
+      shortName: `${label} ${k} (${plan.buildingName})`,
+      description:
+        s.icon === "feuerloescher"
+          ? `Standort eines Feuerlöschers im ${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}.`
+          : `Standort eines Brandmelders (Feuermelder) im ${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}.`,
+      rooms: [],
+      ariaLabel: name,
+      geometry: { kind: "icon", icon: s.icon, cx: r4(cx), cy: r4(cy) },
+      floors,
+    })
+  }
+
+  return {
+    buildings,
+    geometry: {
+      planId: plan.id,
+      exterior: plan.outline.map((o) => pathOf(f, o, true)).join(""),
+      walls: (plan.walls ?? []).map((w) => pathOf(f, w, false)).join(""),
+      cuts: cuts.join(""),
+      details: details.join(""),
+      labels,
+    },
+  }
+}

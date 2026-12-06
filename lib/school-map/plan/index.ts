@@ -1,0 +1,23 @@
+import type { BuildingData, Floor } from "../types"
+import { buildFloorPlan, type PlanGeometry } from "./engine"
+import { feldschuleEg } from "./plans/feldschule-eg"
+import { haus1Eg } from "./plans/haus1-eg"
+import { haus1Og } from "./plans/haus1-og"
+import { haus2Eg } from "./plans/haus2-eg"
+import { haus2Og } from "./plans/haus2-og"
+import { haus3Plan } from "./plans/haus3"
+import type { FloorPlan } from "./types"
+
+export const FLOOR_PLANS: FloorPlan[] = [haus1Og, haus1Eg, haus2Eg, haus2Og, feldschuleEg, haus3Plan]
+
+const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan) }))
+
+export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
+
+export const planGeometryByFloor: Record<Floor, PlanGeometry[]> = { 1: [], 2: [], 3: [] }
+for (const b of built) planGeometryByFloor[b.plan.floor].push(b.geometry)
+
+// buildings whose overall outline is replaced by a detailed plan on that floor
+export const plannedFloors: { building: string; floor: Floor }[] = FLOOR_PLANS.flatMap((p) =>
+  p.replaces.map((building) => ({ building, floor: p.floor }))
+)

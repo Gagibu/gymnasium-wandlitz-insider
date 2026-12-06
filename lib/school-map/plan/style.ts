@@ -1,0 +1,23 @@
+// Design system of the floor plans. All lengths in map units (≈ metres).
+// The map zooms with a CSS transform, so these widths grow with the zoom like a printed plan.
+
+export const PLAN_STYLE = {
+  exteriorWall: 0.3,
+  interiorWall: 0.12,
+  selectedWall: 0.2,
+  // masks cut through walls slightly wider than the wall itself
+  cutMargin: 0.06,
+  detailLine: 0.04,
+  glassLine: 0.035,
+  glassGap: 0.06,
+  window: { length: 1.35, pier: 0.45, margin: 0.35, corridorSpacing: 3 },
+  stairStep: 0.3,
+  safetyIconSize: 0.8,
+  label: { maxSize: 0.9, minSize: 0.35, charWidth: 0.58 },
+} as const
+
+// zoom thresholds (1 = whole campus visible)
+export const PLAN_LOD = {
+  details: 1.8,
+  labels: 2.6,
+} as const

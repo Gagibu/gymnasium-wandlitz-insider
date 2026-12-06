@@ -1,0 +1,207 @@
+# Schulplan – Neubau mit einheitlichem Design
+
+Arbeitsplan für den interaktiven Schulplan (`/schulplan`). Er ist so geschrieben, dass eine neue
+Claude-Sitzung ohne Vorwissen direkt weiterarbeiten kann. **Den Fortschritt immer in der Checkliste
+(Abschnitt 8) und im Protokoll (Abschnitt 10) nachtragen.**
+
+## 1. Auftrag (vom Nutzer, 05.12.2026)
+
+- Fotos der Flucht- und Rettungspläne sinnvoll benennen und sortieren (erledigt, siehe 2).
+- Prüfen, welche Teile der Schule im Schulplan noch fehlen, und alles nachbauen, was sich aus den
+  Fotos entnehmen lässt.
+- Vorher ein **einheitliches grafisches Konzept** festlegen und **alle bestehenden Räume nach demselben
+  Konzept neu bauen**, damit am Ende alles einheitlich aussieht: dickere Außenwände (damit Fenster
+  erkennbar sind), sinnvolle Zoom-Stufen (was ist ab welcher Größe sichtbar), einheitliche Treppen,
+  Türen mit Aufschlagrichtung, Fenster und Außentüren.
+- „Baue wegen mir alles von Grund auf neu“ – Neubau ausdrücklich erlaubt.
+- Arbeit über mehrere Sitzungen; eine geplante Aufgabe setzt die Arbeit fort (siehe 9).
+
+## 2. Quellen
+
+Alle Fotos liegen sortiert in `C:\Users\Enduser\Downloads\takeout-1-001\` (Zuordnung alt → neu in
+`_Zuordnung.txt`). Dateinamen: `<Gebäude>_<Geschoss>-Ebene<N>_Fluchtplan_<Stand>[_PlanXvY][_Zusatz]`.
+
+| Ordner | Inhalt | wichtigste Datei(en) |
+|---|---|---|
+| 00_Uebersicht | Lageplan, Etagentafel mit Raumnummern-Bereichen, isometrische Raumnummern-Karte | `Uebersicht_Raumnummern_isometrisch.jpg` (Raumnummern!), `Uebersicht_Etagentafel_Raumnummern.jpg` |
+| 01_Haus1 | UG 2011, EG 2012, OG 2011 + 2026 | `Haus1_UG-Ebene1_…_Plan1v2.jpg`, `Haus1_EG-Ebene2_…_Plan1v2.jpg`, `Haus1_OG-Ebene3_…_2026_Plan2v2.jpg` |
+| 02_Haus2 | UG 2011, EG 2011 + 2026 (3 Pläne), OG 2011 | `Haus2_EG-Ebene2_…_2026_Plan1v3.jpg`, `…_2026_Plan3v3.jpg` (Sporttrakt-Flur), `Haus2_OG-Ebene3_…_Plan3v3.jpg` / `…_Plan1v3_Foto2.jpg`, `Haus2_UG-Ebene1_…_Foto2.webp` |
+| 03_Haus3 | EG (= Ebene 1) 2014 | `Haus3_EG-Ebene1_…_Plan2v2.jpg` |
+| 04_Haus4_Feldschule | EG (= Ebene 2) | `Haus4_EG-Ebene2_Fluchtplan.jpg` |
+| 05_Haus5 | EG 2026 | `Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg` |
+| 06_Sporttrakt_kleine_Turnhalle | EG 2011 + 2026 | `Sporttrakt_EG-Ebene2_Fluchtplan_2026.jpg`, `…_2011_Foto2.jpg` |
+| 07_Sporthalle_Neubau | Neubau-Sporthalle 2022 | `Sporthalle-Neubau_EG_Fluchtplan_2022_Foto2.jpg` |
+| 08_Erweiterung_2024 | Erweiterungsbau (SSB, 04.2024) EG Plan 1+2, OG Plan 5 | Lage auf dem Gelände noch klären (siehe 11) |
+| 09_Verbinder | Verbinder UG (= Ebene 1) 2011 | `Verbinder_UG-Ebene1_…_Foto2.webp` |
+
+Weitere Grundlage: die Gebäudeumrisse in `lib/school-map/data.ts` stammen aus der Original-Vektorgrafik
+des Nutzers (`Besser-Grundriss-gesammt - Orginal.svg`) und sind **maßgeblich** für Lage und Außenmaße.
+Grundrisse aus Fotos werden in diese Umrisse eingepasst, nicht umgekehrt.
+
+## 3. Etagen und Gebäude in der App
+
+- Ebene 1 = Untergeschoss, Ebene 2 = Erdgeschoss, Ebene 3 = Obergeschoss (Etagentafel).
+  Ausnahme Gelände: Haus 3 heißt im eigenen Plan „Erdgeschoss“, liegt aber auf Ebene 1.
+- Raumnummern (Etagentafel): UG Haus 1 001–023 (Cafeteria/Kiosk 002), Haus 2 024–039 (Mediathek 038,
+  Bibliothek 039), Haus 3 040–046 (isometrische Karte zeigt 041–049); EG Haus 1 101–118, Haus 2 119–136
+  (Sekretariat 120, Schulleiter 121), Sporttrakt 137–147 (Sporthalle 145, Umkleiden 138–144), Haus 4 1–6
+  (isometrisch 050–055); OG Haus 1 201–207 (isometrisch 203–215), Haus 2 218–238 (Aula 236).
+- Gebäude-IDs in `data.ts`: `haus1`, `haus2`, `foyer` (Eingangshalle/Verbinder EG), `Foyer2`
+  („unterm Foyer“, Ebene 1), `Archiv` (Verbinder UG), `Bibliothek` (Haus 2 UG), `haus3`, `building2`
+  (Feldschule = Haus 4), `haus5`, `building1` (Turnhalle = Neubau-Sporthalle?), `essenraum`
+  (Cafeteria/Mensa?), `uUukH` (unter Umkleiden und kleine Halle), Hilfsumrisse `L1oB`, `nTal`,
+  `Bergs-komp`, `haus25`, `zaub`.
+
+## 4. Design-System (verbindlich für alle Gebäude)
+
+Maßstab: 1 Karteneinheit ≈ 1 m. Alle Maße unten in Karteneinheiten. Gezoomt wird per CSS-Transform
+(`scale(zoom)`, 1–5); Linien in Karteneinheiten wachsen also mit, wie bei einem echten Bauplan.
+Zentrale Werte stehen in `lib/school-map/plan/style.ts` – **nur dort ändern**.
+
+| Element | Darstellung |
+|---|---|
+| Außenwand | Gebäudeumriss als Linie, 0,30 dick, Vordergrundfarbe |
+| Innenwand | Raumumriss als Linie, 0,12 dick |
+| Fenster | Öffnung in der Außenwand (Maske in Kartenfarbe, 0,36 breit) + zwei dünne Glaslinien (0,035) mittig. Werden **automatisch** pro Raum entlang der Außenwand verteilt (Regeln je Raumart, s. u.) |
+| Tür | Öffnung in der Wand + Türblatt (Linie) + Viertelkreis-Bogen auf der Aufschlagseite, Linien 0,04. Doppeltüren = zwei Flügel. Außentüren schneiden die dicke Außenwand |
+| Treppe | dünner Umriss der Laufbahn, Stufenlinien alle 0,3 quer zur Laufrichtung, Lauflinie in der Mitte mit Pfeilspitze am oberen Ende |
+| Aufzug | Schacht als Raum + diagonales Kreuz |
+| Außentreppen/Rampen | dünne Linien (frei definiert) |
+| Schutzeinrichtungen | Schilder Brandmelder/Feuerlöscher (0,8 groß, aufrecht), standardmäßig eingeblendet, über das Menü (⋮) „Schutzeinrichtungen aus-/einblenden“ schaltbar |
+| Raumbeschriftung | Kurzname (+ Raumnummer, falls bekannt), entlang der Gebäudeachse, Schrift automatisch an Raumgröße angepasst, max. 0,9 |
+| Flure, Treppenhäuser, Foyers | ganz leicht hinterlegt (Verkehrsflächen), alle anderen Räume transparent |
+
+Fensterregeln je Raumart: Unterricht/Fachraum/Büro/Halle: Fensterband (Fenster 1,35, Pfeiler 0,45);
+Flur/Treppe/Foyer: Fenster alle ~3 m; WC/Lager/Sammlung: ein Fenster pro Außenwandstück;
+Technik/Aufzug/Elektro: keine. Einzelne Abweichungen werden im Grundriss überschrieben.
+
+Detailstufen (Level of Detail) nach Zoomfaktor:
+
+| Zoom | sichtbar |
+|---|---|
+| immer | Gebäude, Außenwände, Räume (Innenwände), Auswahl/Suche |
+| ab 1,8 | Türen, Fenster, Treppen, Aufzüge, Außentreppen, Schutzeinrichtungs-Schilder (wenn eingeblendet) |
+| ab 2,6 | Raumbeschriftungen |
+
+## 5. Architektur
+
+- `lib/school-map/plan/types.ts` – Datenmodell eines Geschoss-Grundrisses (`FloorPlan`).
+- `lib/school-map/plan/style.ts` – Design-Werte und Zoom-Schwellen.
+- `lib/school-map/plan/engine.ts` – erzeugt aus einem `FloorPlan` die klickbaren Räume (`BuildingData`)
+  und die Detail-Geometrie (Wände, Fenster, Türen, Treppen, Beschriftung). Reine Funktionen.
+- `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`).
+- `lib/school-map/plan/index.ts` – Liste aller Grundrisse, fertige Räume und Detail-Ebenen je Etage.
+- `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen.
+- Grundrisse arbeiten in einem **lokalen Koordinatensystem in Metern**: x entlang der Gebäudeachse,
+  y quer dazu („oben“ auf dem Fluchtplan-Foto). Ein `Frame` (Ursprung + Winkel) bildet auf die Karte ab.
+  Der gemeinsame Campus-Rahmen `CAMPUS_FRAME` passt für Haus 1, Foyer und Haus 2 (Ursprung = südliche
+  Ecke von Haus 1, Achse Haus 1). Gebäude mit anderer Drehung bekommen einen eigenen Frame.
+- Wird ein Gebäude-Geschoss als Grundriss gebaut, wird der Gesamtumriss dieses Gebäudes auf der Ebene
+  auf `visual: "none"` gestellt (bleibt über die Suche auffindbar) und die alten Einzelräume/Deko
+  dieses Geschosses werden aus `data.ts` bzw. den alten `*-decor.ts` entfernt.
+
+## 6. Werkzeuge (`tools/schulplan/`, nur Entwicklung)
+
+- `grid-crop.mjs <foto> <out.png> <x> <y> <w> <h> [zoom] [raster]` – Ausschnitt eines Fotos mit
+  Pixelraster zum Ablesen von Koordinaten.
+- `to-meters.mjs` – `axis(anker)`: Foto-Pixel → lokale Meter über Ankerpunkte (Foto-Pixel ↔ bekannte
+  Umriss-Meter); `localFromMap([x, y])`: Kartenkoordinate (z. B. Umrisspunkt aus `data.ts`) → lokale Meter
+  im Campus-Frame. Kommandozeile: `node tools/schulplan/to-meters.mjs <x> <y>`.
+- Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
+- Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
+  umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
+  Datei schreiben und in `plan/index.ts` eintragen → `npx tsc --noEmit` → im Browser prüfen (Etage
+  wählen, zoomen, Klicktest) → Checkliste/Protokoll aktualisieren.
+
+## 7. Regeln für die Arbeit
+
+- Nach jedem `npx tsc --noEmit` die Datei `tsconfig.tsbuildinfo` mit `git checkout -- tsconfig.tsbuildinfo`
+  zurücksetzen (sie ist eingecheckt).
+- **Nicht selbstständig committen oder pushen** – der Nutzer entscheidet darüber. Änderungen im
+  Arbeitsverzeichnis lassen und im Protokoll festhalten, welche Meilensteine noch nicht committet sind.
+  Falls der Nutzer einen Commit wünscht: Nachricht endet mit
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; Branch `feldschule-putzmittelraum-fix` (PR #28).
+- Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`); vorher Service Worker/Caches leeren,
+  Seite `/schulplan`.
+- Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
+
+## 8. Meilensteine / Checkliste
+
+- [x] M0 Fotos sortiert und benannt
+- [x] M0 Plan geschrieben, Fortsetzungs-Aufgabe angelegt
+- [x] M1 Engine + Design-System + Zoom-Stufen + Beschriftung + Schutzeinrichtungen-Schalter
+- [x] M2 Haus 1 OG (Ebene 3) ins neue System übertragen (bisherige Räume ersetzen)
+- [x] M3 Foyer + Haus 2 EG (Ebene 2) ins neue System übertragen
+- [x] M4 Sporttrakt + kleine Turnhalle (Ebene 2) nach Fotos 2026/2011 (ersetzt die geschätzten „Umkleideräume“/„Kleine Turnhalle“)
+- [x] M5 Haus 1 EG (Ebene 2) neu
+- [x] M6 Haus 2 OG (Ebene 3) neu nach Fotos (ersetzt die aus der Vektorgrafik übernommenen Räume)
+- [x] M7 Haus 4 / Feldschule EG (Ebene 2) neu nach Foto (ersetzt die übernommenen Räume)
+- [x] M8 Haus 3 (Ebene 1) neu nach Foto (ersetzt die übernommenen Räume)
+- [ ] M9 Haus 1 UG (Ebene 1) neu
+- [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu
+- [ ] M11 Haus 5 EG (Ebene 2) neu
+- [ ] M12 Neubau-Sporthalle (Ebene des Gebäudes `building1`) neu
+- [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
+- [ ] M14 Raumnummern aus der isometrischen Karte zuordnen
+- [ ] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
+
+## 9. Fortsetzung über mehrere Sitzungen
+
+Eine geplante Aufgabe („Schulplan weiterbauen“) startet am 06.12.2026 um 03:53 eine neue Sitzung im
+Projektordner. Ablauf jeder Sitzung:
+1. Diese Datei vollständig lesen, `git status` und `git log --oneline -10` prüfen.
+2. Mit dem ersten offenen Meilenstein weitermachen (Reihenfolge in 8).
+3. Nach jedem Meilenstein: Checkliste abhaken, Protokoll ergänzen, committen und pushen.
+4. Zum Schluss im Protokoll festhalten, was offen ist und was als Nächstes kommt.
+
+## 10. Protokoll
+
+- 05.12.2026: Fotos sortiert (43 verschoben, 19 Chat-Anhänge kopiert), Plan erstellt.
+- 05.12.2026: M1–M3 fertig (nicht committet – Commit/Push wurde ohne ausdrückliche Zustimmung des
+  Nutzers abgelehnt). Engine unter `lib/school-map/plan/`; Haus 1 OG (`plans/haus1-og.ts`) und Foyer +
+  Haus 2 EG (`plans/haus2-eg.ts`) aus den bisherigen Messungen übernommen; alte Einzelräume und
+  `haus1-decor.ts` entfernt, `BuildingId` ist jetzt ein String. Treppen ohne bekannte Laufrichtung haben
+  keinen Pfeil (`up: "x"`/`"y"`). Fenster werden automatisch verteilt. Beschriftungen sitzen im größten
+  Rechteck des Raums. Unsicher: Türen von Umkleiden und kleiner Turnhalle (werden in M4 ersetzt).
+- 05.12.2026: M4 fertig (in `plans/haus2-eg.ts`). Achsen Foto „Sporttrakt 2026“: Foto rechts = +y
+  (Richtung Haus 2), Foto unten = +x; Foto leicht verkippt (y' = y + 0,0164·(x − 930)). Anker x: 630→−53,18,
+  931→−43,14, 1490→−25,12; Anker y': 260→8,32, 568→19,42, 856→28,75. Der Karten-Umriss des Sporttrakts
+  schließt ein Vordach ein; die echte Außenwand liegt bei x = 25,64, das Vordach ist als Linie bei x = 27,94
+  gezeichnet. Angenommen: Türen WC/Duschen ↔ Umkleiden und Technik ↔ Flur. Neu: `openings` (Tor ohne Türblatt).
+  Browser-Tipp: Karte per JS verschieben (mousedown/mousemove/mouseup auf dem SVG) und per WheelEvent zoomen;
+  der Screenshot zeigt nur einen Ausschnitt der Seite (Faktor ≈ 1,36 zwischen CSS-Pixeln und Screenshot).
+- 05.12.2026: M5–M8 fertig (nicht committet).
+  - M5 `plans/haus1-eg.ts`: Anker x 330→0, 372→1,65, 750→14,23, 945→22,43, 1105→29,06, 1448→42,08;
+    y 283→12,74, 340→10,33, 604→0. Die Eingangshalle bleibt Teil von `haus2-eg.ts` (keine doppelten Türen).
+  - M6 `plans/haus2-og.ts`: Wandlagen aus den früher übernommenen Vektor-Räumen (lokale Bounding-Boxen),
+    Namen/Türen nach Fotos. Bühne an der Stirnseite der Aula geschätzt (B −40,3 … −37,66). Alte Räume
+    `haus2Raum*`/`haus2Treppe*` und `haus2-decor.ts` entfernt.
+  - M7 `plans/feldschule-eg.ts` mit eigenem `FELDSCHULE_FRAME` (Winkel −129,3°): Wandlagen und Nummern aus
+    der Vektorgrafik, Türbögen der alten Zeichnung als Türen übernommen, Windfang nach Foto. Alte
+    `feldschule*`-Einträge und `feldschule-decor.ts` entfernt.
+  - M8 `plans/haus3.ts` mit `HAUS3_FRAME` (Winkel 140,7°). Raumnummern 041–049 aus der isometrischen
+    Karte abgeleitet (Etagentafel sagt 040–046 → unsicher). Alte `haus3*`-Räume und `haus3-decor.ts` entfernt.
+  - Vorgehen für Gebäude mit eigener Drehung: Umriss aus `data.ts` lesen, längste Kante = x-Achse,
+    Ursprung = Startpunkt dieser Kante; alte Räume per Bounding-Box in lokale Meter umrechnen (siehe
+    `localFromMap` in `tools/schulplan/to-meters.mjs`, dort den Frame übergeben).
+- 06.12.2026 (Nacht): M9 analysiert, aber **zurückgestellt** (siehe Offene Fragen). Reihenfolge für die
+  nächste Sitzung: M11 (Haus 5) → M12 (Neubau-Sporthalle) → M14 (Raumnummern) → M15 (Aufräumen/Abnahme);
+  M9, M10 und M13 erst nach Rückfrage beim Nutzer. Werkzeug `grid-crop.mjs` rundet jetzt die Zielgröße
+  (Zoomfaktoren wie 1,4 gingen vorher nicht). Klicktest aller Etagen: keine verdeckten Räume, keine Konsolenfehler.
+
+## 11. Offene Fragen
+
+- **Haus 1 UG / Verbinder UG (M9, M10) – Lage unklar, Nutzer fragen.** Das Foto
+  `Haus1_UG-Ebene1_Fluchtplan_2011_Plan1v2.jpg` hängt um 180° gedreht (Übersichtsplan steht kopf). Der
+  senkrechte Gang mit Pumi, WC-D und zwei Treppenräumen gehört laut Verbinder-Plan unter das Foyer, also auf
+  die Südost-Seite (lokal y < 0) bei x 22,2–29,9. Legt man ihn dorthin, reicht das Gebäude auf dem Foto aber
+  bis etwa x = −7,5 statt 0, also rund 7 m über Haus 1 hinaus. Der Fachraum Musik ragt auf dem Foto 2,4 m
+  über die Flucht hinaus, auch das passt nicht zum Umriss `L1oB` (Ebene 1 ohne Bibliothek). Am besten den
+  Nutzer fragen, wo Cafeteria, Küche und der Gang mit den Treppenräumen liegen, oder ein weiteres Foto anfordern.
+  Messwerte: Haus-1-Hauptblock auf dem Foto x 690–1432, Cafeteria/Küche x 395–690, Gang x 545–670
+  (y 240–520), Außenwand oben y ≈ 527, unten y ≈ 785 (Musik bis 846); 10,33 m ≙ 258 px.
+
+- Erweiterung 2024 (SSB-Pläne Nr. 1, 2, 5): welches Gebäude auf dem Gelände? Übersichtspläne auf den
+  Fotos vergleichen; evtl. `essenraum` (Mensa) bzw. Anbau an Haus 5.
+- Haus 5 OG und Neubau-Sporthalle: Ebene in der App prüfen (Gebäude `haus5`, `building1`).
+- Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.

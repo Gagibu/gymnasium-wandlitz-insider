@@ -16,24 +16,17 @@ import {
   DEFAULT_VIEWPORT_HEIGHT,
   MAX_ZOOM,
   MIN_ZOOM,
-  STROKE_WIDTH,
   SVG_VIEWBOX_HEIGHT,
   SVG_VIEWBOX_WIDTH,
   floorLabels,
 } from "@/lib/school-map/constants"
 import { buildings, buildingsById } from "@/lib/school-map/data"
-import {
-  FELDSCHULE_HINTERGRUND_D,
-  FELDSCHULE_TEILBARE_WAND_WEISS_D,
-  FELDSCHULE_UMRISS_D,
-} from "@/lib/school-map/feldschule-decor"
-import { HAUS1_OG_DECOR } from "@/lib/school-map/haus1-decor"
-import { HAUS2_EG_DECOR, HAUS2_FENSTER_D } from "@/lib/school-map/haus2-decor"
-import { HAUS3_FENSTER_D } from "@/lib/school-map/haus3-decor"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import { clampPan, getTouchDist, getTouchMid } from "@/lib/school-map/zoom"
-import { renderBuildingShape, renderFloorPlanDecor } from "@/lib/school-map/render"
+import { planGeometryByFloor } from "@/lib/school-map/plan"
+import { PLAN_LOD } from "@/lib/school-map/plan/style"
+import { renderBuildingShape, renderPlanGeometry } from "@/lib/school-map/render"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 
 export function SchoolMap() {
@@ -49,7 +42,7 @@ export function SchoolMap() {
 
   const [isExpandToggled, setIsExpandToggled] = useState(false)
   const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false)
-  const [showProtectiveEquipment, setShowProtectiveEquipment] = useState(false)
+  const [showProtectiveEquipment, setShowProtectiveEquipment] = useState(true)
   const optionsMenuRef = useRef<HTMLDivElement>(null)
 
   const [zoom, setZoom] = useState(1)
@@ -601,15 +594,6 @@ export function SchoolMap() {
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
-                {floor === 2 && (
-                  <path
-                    d={FELDSCHULE_UMRISS_D}
-                    className="fill-transparent stroke-foreground pointer-events-none"
-                    style={{ strokeWidth: STROKE_WIDTH }}
-                    vectorEffect="non-scaling-stroke"
-                    aria-hidden="true"
-                  />
-                )}
                 {buildings
                   .filter((b) => b.floors[floor].visual === "disabled")
                   .map((b) =>
@@ -623,7 +607,7 @@ export function SchoolMap() {
                     })
                   )}
                 {buildings
-                  .filter((b) => b.floors[floor].visual === "visible")
+                  .filter((b) => b.floors[floor].visual === "visible" && b.geometry.kind !== "icon")
                   .map((b) =>
                     renderBuildingShape({
                       building: b,
@@ -646,36 +630,21 @@ export function SchoolMap() {
                       onSelect: handleSelect,
                     })
                   )}
-                {floor === 2 && (
-                  <>
-                    <path
-                      d={FELDSCHULE_HINTERGRUND_D}
-                      className="fill-card pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <path
-                      d={FELDSCHULE_TEILBARE_WAND_WEISS_D}
-                      className="fill-white pointer-events-none"
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
-                {floor === 3 && (
-                  <path
-                    d={HAUS2_FENSTER_D}
-                    className="fill-card pointer-events-none"
-                    aria-hidden="true"
-                  />
-                )}
-                {floor === 1 && (
-                  <path
-                    d={HAUS3_FENSTER_D}
-                    className="fill-card pointer-events-none"
-                    aria-hidden="true"
-                  />
-                )}
-                {floor === 2 && renderFloorPlanDecor("haus2-eg", HAUS2_EG_DECOR, zoom)}
-                {floor === 3 && renderFloorPlanDecor("haus1-og", HAUS1_OG_DECOR, zoom)}
+                {planGeometryByFloor[floor].map((g) => renderPlanGeometry(g, zoom))}
+                {showProtectiveEquipment &&
+                  zoom >= PLAN_LOD.details &&
+                  buildings
+                    .filter((b) => b.floors[floor].visual === "visible" && b.geometry.kind === "icon")
+                    .map((b) =>
+                      renderBuildingShape({
+                        building: b,
+                        mode: "visible",
+                        floor,
+                        selected,
+                        zoom,
+                        onSelect: handleSelect,
+                      })
+                    )}
                 {selected
                   ? renderBuildingShape({
                       building: buildingsById[selected],

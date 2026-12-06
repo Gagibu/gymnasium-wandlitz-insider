@@ -1,0 +1,84 @@
+import type { Floor, SafetyIcon } from "../types"
+
+// Local floor-plan coordinates in metres: x runs along the building axis, y across it
+// ("up" on the escape-plan photo). A Frame maps them onto the map's SVG coordinates.
+export type Vec = [number, number]
+
+export interface Frame {
+  // map coordinates of the local origin
+  origin: Vec
+  // direction of local +x on the map, in degrees (SVG y points down)
+  angle: number
+}
+
+export type RoomKind =
+  | "unterricht"
+  | "fachraum"
+  | "buero"
+  | "flur"
+  | "foyer"
+  | "treppe"
+  | "wc"
+  | "aufzug"
+  | "technik"
+  | "lager"
+  | "halle"
+  | "sonstiges"
+
+export interface PlanRoom {
+  // unique within the plan; the map id becomes `${plan.id}-${key}`
+  key: string
+  name: string
+  // short label drawn on the map; defaults to `name`
+  label?: string
+  number?: string
+  kind: RoomKind
+  poly: Vec[]
+  description?: string
+  // overrides the automatic window rule: false = none, number = windows per exterior wall segment
+  windows?: false | number
+}
+
+export interface PlanDoor {
+  hinge: Vec
+  // the point the leaf closes onto; hinge→close is the opening
+  close: Vec
+  // direction the leaf swings into (local), e.g. [0, -1]
+  into: Vec
+}
+
+export interface PlanStair {
+  // run rectangle [x1, y1, x2, y2]
+  rect: [number, number, number, number]
+  // walking axis; with a sign the walking line gets an arrow pointing upstairs
+  up: "+x" | "-x" | "+y" | "-y" | "x" | "y"
+}
+
+export interface PlanSafety {
+  icon: SafetyIcon
+  at: Vec
+}
+
+export interface FloorPlan {
+  id: string
+  // buildings whose overall outline this plan replaces on its floor (set to visual "none")
+  replaces: string[]
+  // display name of the building, used in room names ("Haus 1 – Chemie")
+  buildingName: string
+  floor: Floor
+  frame: Frame
+  // exterior wall polygons (local), usually the building outline
+  outline: Vec[][]
+  rooms: PlanRoom[]
+  doors?: PlanDoor[]
+  // wall openings without a door leaf (gates, passages)
+  openings?: [Vec, Vec][]
+  stairs?: PlanStair[]
+  // interior walls that are not part of any room outline
+  walls?: Vec[][]
+  // free thin lines (exterior steps, ramps, railings)
+  lines?: Vec[][]
+  // wall segments that must never get windows
+  noWindows?: [Vec, Vec][]
+  safety?: PlanSafety[]
+}

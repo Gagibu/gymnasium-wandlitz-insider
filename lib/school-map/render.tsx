@@ -1,6 +1,8 @@
-import type { BuildingData, Floor, FloorPlanDecor, RenderMode, BuildingId } from "./types"
+import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
+import type { PlanGeometry } from "./plan/engine"
+import { PLAN_LOD, PLAN_STYLE } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
 
 type Args = {
@@ -11,9 +13,6 @@ type Args = {
   zoom: number
   onSelect: (id: BuildingId) => void
 }
-
-// edge length of a safety sign in map units
-const SAFETY_ICON_SIZE = 0.8
 
 export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   switch (mode) {
@@ -28,12 +27,48 @@ export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   }
 }
 
-export function renderFloorPlanDecor(key: string, decor: FloorPlanDecor, zoom: number) {
+// Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the zoom.
+export function renderPlanGeometry(geo: PlanGeometry, zoom: number) {
+  const showDetails = zoom >= PLAN_LOD.details
   return (
-    <g key={key} className="pointer-events-none" aria-hidden="true">
-      <path d={decor.cut} className="fill-card" />
-      <path d={decor.walls} className="fill-none stroke-foreground" style={{ strokeWidth: STROKE_WIDTH / zoom }} vectorEffect="non-scaling-stroke" />
-      <path d={decor.lines} className="fill-none stroke-foreground" style={{ strokeWidth: (STROKE_WIDTH * 0.6) / zoom }} vectorEffect="non-scaling-stroke" />
+    <g key={geo.planId} className="pointer-events-none" aria-hidden="true">
+      <path d={geo.exterior} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.exteriorWall }} />
+      {geo.walls && <path d={geo.walls} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.interiorWall }} />}
+      {showDetails && (
+        <>
+          <path d={geo.cuts} className="fill-card" />
+          <path
+            d={geo.details}
+            className="fill-none stroke-foreground"
+            style={{ strokeWidth: PLAN_STYLE.detailLine }}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {zoom >= PLAN_LOD.labels &&
+        geo.labels.map((l, i) => (
+          <text
+            key={i}
+            x={l.x}
+            y={l.y}
+            transform={`rotate(${l.angle} ${l.x} ${l.y})`}
+            textAnchor="middle"
+            className="fill-muted-foreground font-medium"
+            style={{ fontSize: l.size }}
+          >
+            {l.lines.map((line, j) => (
+              <tspan
+                key={j}
+                x={l.x}
+                dy={j === 0 ? `${0.35 - (l.lines.length - 1) * 0.6}em` : "1.2em"}
+                style={j > 0 ? { fontSize: l.size * 0.8 } : undefined}
+              >
+                {line}
+              </tspan>
+            ))}
+          </text>
+        ))}
     </g>
   )
 }
@@ -53,7 +88,14 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
   if (mode === "hidden" && !clickable) return null
 
   const isSelected = mode === "selected"
-  const strokeWidth = isSelected ? (STROKE_WIDTH * 1.35) / zoom : STROKE_WIDTH / zoom
+  const isPlanRoom = building.style !== undefined
+  const strokeWidth = isPlanRoom
+    ? isSelected
+      ? PLAN_STYLE.selectedWall
+      : PLAN_STYLE.interiorWall
+    : isSelected
+      ? (STROKE_WIDTH * 1.35) / zoom
+      : STROKE_WIDTH / zoom
   const interactive = clickable && mode !== "disabled"
   const pointerClass = interactive ? "cursor-pointer pointer-events-auto" : "pointer-events-none"
 
@@ -76,7 +118,7 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
   if (building.geometry.kind === "icon") {
     const { icon, cx, cy } = building.geometry
     const art = SAFETY_ICONS[icon]
-    const s = SAFETY_ICON_SIZE
+    const s = PLAN_STYLE.safetyIconSize
     return (
       <g
         key={`${building.id}-${mode}`}
@@ -103,8 +145,13 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
 
   const commonProps = {
     ...interactionProps,
-    className: cn(getVisualClass(mode, clickable), pointerClass),
-    vectorEffect: "non-scaling-stroke" as const,
+    className: cn(
+      getVisualClass(mode, clickable),
+      building.style === "traffic" && mode === "visible" && "fill-foreground/[0.05]",
+      pointerClass
+    ),
+    // plan rooms draw walls in map units so they grow with the zoom like a printed plan
+    vectorEffect: isPlanRoom ? undefined : ("non-scaling-stroke" as const),
     style: { strokeWidth },
   }
 

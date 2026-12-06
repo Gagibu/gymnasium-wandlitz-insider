@@ -1,0 +1,72 @@
+// Haus 1, Erdgeschoss (Ebene 2) – nach Fluchtplan 2012 (01_Haus1/Haus1_EG-Ebene2_Fluchtplan_2012_Plan2v2.jpg).
+// Local metres in CAMPUS_FRAME. Die Eingangshalle unterhalb von Haus 1 gehört zum Grundriss von Haus 2 (Foyer).
+
+import { rect } from "../engine"
+import { CAMPUS_FRAME } from "../frames"
+import type { FloorPlan } from "../types"
+
+export const haus1Eg: FloorPlan = {
+  id: "h1-eg",
+  replaces: ["haus1"],
+  buildingName: "Haus 1",
+  floor: 2,
+  frame: CAMPUS_FRAME,
+  outline: [[[0, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33]]],
+  // the foyer (Eingangshalle) is attached here
+  noWindows: [[[22.24, 0], [29.89, 0]]],
+  rooms: [
+    { key: "treppe-west", name: "Treppenhaus West", label: "Treppe W", kind: "treppe", poly: rect(0, 5.24, 1.65, 10.33) },
+    { key: "lehrmittel-1", name: "Lehrmittel", kind: "lager", poly: rect(1.65, 7.79, 3.75, 10.33) },
+    { key: "wc-h", name: "WC Herren", label: "WC-H", kind: "wc", poly: rect(3.75, 7.79, 7.81, 10.33) },
+    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", kind: "lager", poly: rect(7.81, 7.79, 9.8, 10.33) },
+    { key: "wc-d", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(9.8, 7.79, 14.23, 10.33) },
+    { key: "stellv-schulleiter", name: "Stellv. Schulleiter", label: "Stellv. SL", kind: "buero", poly: rect(14.23, 7.79, 18.44, 12.74) },
+    { key: "oberstufenkoordinator", name: "Oberstufenkoordinator", label: "Oberst.-Koord.", kind: "buero", poly: rect(18.44, 7.79, 22.43, 12.74) },
+    { key: "foyer", name: "Foyer Haus 1", label: "Foyer", kind: "foyer", poly: rect(22.43, 0, 29.06, 10.33) },
+    { key: "beratung-1", name: "Beratungsraum 1", label: "Beratung", kind: "buero", poly: rect(29.06, 7.79, 32.36, 10.33) },
+    { key: "beratung-2", name: "Beratungsraum 2", label: "Beratung", kind: "buero", poly: rect(32.36, 7.79, 35.97, 10.33) },
+    { key: "lehrerzimmer", name: "Lehrerzimmer", kind: "buero", poly: rect(35.97, 5.24, 42.08, 10.33) },
+    { key: "flur-west", name: "Flur West", label: "Flur", kind: "flur", poly: rect(1.65, 5.24, 22.43, 7.79) },
+    { key: "flur-ost", name: "Flur Ost", label: "Flur", kind: "flur", poly: rect(29.06, 5.24, 35.97, 7.79) },
+    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", kind: "unterricht", poly: rect(1.65, 0, 8.01, 5.24) },
+    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", kind: "unterricht", poly: rect(8.01, 0, 14.52, 5.24) },
+    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", kind: "unterricht", poly: rect(14.52, 0, 22.43, 5.24) },
+    { key: "vorbereitung-physik", name: "Vorbereitung Physik", label: "Vorb. Physik", kind: "lager", poly: rect(29.06, 0, 32.78, 5.24) },
+    { key: "physik", name: "Fachraum Physik", label: "Physik", kind: "fachraum", poly: rect(32.78, 0, 42.08, 5.24) },
+  ],
+  doors: [
+    { hinge: [3.58, 7.79], close: [2.91, 7.79], into: [0, 1] },
+    { hinge: [7.57, 7.79], close: [6.91, 7.79], into: [0, 1] },
+    { hinge: [9.67, 7.79], close: [9.07, 7.79], into: [0, 1] },
+    { hinge: [14.13, 7.79], close: [13.46, 7.79], into: [0, 1] },
+    { hinge: [18.01, 7.79], close: [17.17, 7.79], into: [0, 1] },
+    { hinge: [18.86, 7.79], close: [19.7, 7.79], into: [0, 1] },
+    { hinge: [31.26, 7.79], close: [30.5, 7.79], into: [0, 1] },
+    { hinge: [34.56, 7.79], close: [33.92, 7.79], into: [0, 1] },
+    { hinge: [35.97, 6.81], close: [35.97, 5.83], into: [-1, 0] },
+    { hinge: [3.58, 5.24], close: [2.81, 5.24], into: [0, 1] },
+    { hinge: [10, 5.24], close: [9.24, 5.24], into: [0, 1] },
+    { hinge: [16.75, 5.24], close: [15.91, 5.24], into: [0, 1] },
+    { hinge: [31.41, 5.24], close: [30.65, 5.24], into: [0, 1] },
+    { hinge: [34.56, 5.24], close: [33.8, 5.24], into: [0, 1] },
+    { hinge: [32.78, 4.85], close: [32.78, 4.19], into: [1, 0] },
+    { hinge: [22.43, 7.59], close: [22.43, 6.22], into: [1, 0] },
+    { hinge: [29.06, 6.03], close: [29.06, 7], into: [-1, 0] },
+    { hinge: [1.65, 6.42], close: [1.65, 7.51], into: [-1, 0] },
+  ],
+  stairs: [
+    { rect: [23.18, 8.37, 28.85, 10.13], up: "y" },
+    { rect: [0.08, 8.18, 1.57, 10.13], up: "y" },
+    { rect: [0.08, 5.32, 1.57, 6.42], up: "y" },
+  ],
+  safety: [
+    { icon: "feuerloescher", at: [2.48, 7.28] },
+    { icon: "feuerloescher", at: [8.57, 5.75] },
+    { icon: "brandmelder", at: [11.27, 7.28] },
+    { icon: "feuerloescher", at: [17.38, 5.75] },
+    { icon: "brandmelder", at: [22.93, 4.97] },
+    { icon: "brandmelder", at: [28.52, 4.97] },
+    { icon: "feuerloescher", at: [29.9, 5.75] },
+    { icon: "brandmelder", at: [35.02, 4.5] },
+  ],
+}
