@@ -6,9 +6,10 @@ import { haus1Og } from "./plans/haus1-og"
 import { haus2Eg } from "./plans/haus2-eg"
 import { haus2Og } from "./plans/haus2-og"
 import { haus3Plan } from "./plans/haus3"
+import { haus5Eg } from "./plans/haus5-eg"
 import type { FloorPlan } from "./types"
 
-export const FLOOR_PLANS: FloorPlan[] = [haus1Og, haus1Eg, haus2Eg, haus2Og, feldschuleEg, haus3Plan]
+export const FLOOR_PLANS: FloorPlan[] = [haus1Og, haus1Eg, haus2Eg, haus2Og, feldschuleEg, haus3Plan, haus5Eg]
 
 const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan) }))
 

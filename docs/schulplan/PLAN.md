@@ -188,6 +188,33 @@ Projektordner. Ablauf jeder Sitzung:
   nächste Sitzung: M11 (Haus 5) → M12 (Neubau-Sporthalle) → M14 (Raumnummern) → M15 (Aufräumen/Abnahme);
   M9, M10 und M13 erst nach Rückfrage beim Nutzer. Werkzeug `grid-crop.mjs` rundet jetzt die Zielgröße
   (Zoomfaktoren wie 1,4 gingen vorher nicht). Klicktest aller Etagen: keine verdeckten Räume, keine Konsolenfehler.
+- 06.12.2026: Stand bis M8 committet und gepusht (`7f5a2b0`). Der geplante Lauf um 03:53 ist an einer
+  Berechtigungsabfrage für ein Shell-Kommando hängen geblieben (niemand konnte freigeben) und hat nichts geändert.
+- 06.12.2026, 14:55: Vorarbeit M11 (Haus 5). Haus 5 liegt achsparallel im `CAMPUS_FRAME` (kein eigener Frame
+  nötig). Umriss lokal: `[[64.7,-18.76],[61.39,-18.76],[61.39,-32],[55.59,-32],[55.59,-43.63],[45.24,-43.63],
+  [45.24,-53.92],[66.67,-53.92],[66.67,-32],[64.7,-32]]`, also schmaler Verbindungsgang x 61,39–64,7 vom Ostende
+  des Haus-2-Flügels (y −18,76) bis y −32, dann Hauptblock x 55,59–66,67 bis y −43,63 und Fuß x 45,24–66,67 bis
+  y −53,92. In `data.ts`: Ebene 1 disabled, Ebene 2 und 3 hidden/klickbar. Grundlage für das EG:
+  `05_Haus5/Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg` (Musik, Vorbereitung Musik, DS-Sammlung,
+  Präsentationsraum, Allg. Unterricht, Sammlung, 2 WC, Elektro, Flur mit Treppe, drei unbeschriftete große Räume).
+  Nächster Schritt: Foto rastern, Ausrichtung über den Verbindungsgang zu Haus 2 bestimmen, `plans/haus5-eg.ts` bauen.
+  Erste Sichtung des Fotos (Foto-Pixel, Vollauflösung): linker Block x 260–830 / y 240–800 mit Musik (oben links),
+  Vorbereitung Musik, DS-Sammlung, Treppenflur mit Treppe (x 410–550, y 430–680), Mittelreihe Sammlung/WC/WC
+  (x 560–830, y 545–630), Flur y 630–690, unten Präsentationsraum und Allg. Unterricht (y 690–800); rechts davon
+  ein senkrechter Flurstich nach oben zu einem Ausgang (x 840–900) und ein langer schmaler Flur (x 830–1290,
+  y 700–780) mit Treppe (x 1030–1130), am rechten Ende ein Treppenbereich (x 1250–1390). Die drei großen Räume
+  oberhalb des langen Flurs sind nur angedeutet (evtl. Teil der Erweiterung 2024).
+  **Ausrichtung bestimmt:** Foto rechts = lokal +y (Richtung Haus 2), Foto unten = lokal +x (echte Drehung,
+  keine Spiegelung). Begründung: die leere Ecke oben rechts im linken Block entspricht der Aussparung des
+  L-Umrisses (kleines x, großes y), und der lange schmale Flur rechts unten ist der Verbindungsgang
+  (x 61,39–64,7, y −32 … −18,76). Erste Anker: Block px 260→y −53,92, px 830→y −32; py 240→x 45,24,
+  py 800→x 66,67 (≈ 0,038 m/px). Der Verbindungsgang ist auf dem Foto gestaucht (eigene Anker nötig,
+  px 830→y −32, Ende am Haus-2-Flügel → y −18,76; py-Lage auf den Umriss x 61,39–64,7 einpassen).
+- 06.12.2026, 14:56: **M11 erste Fassung** `plans/haus5-eg.ts` (nicht committet). Anker: px 262→y −53,92,
+  px 894→y −32 (rechte Blockkante inkl. Flurstich/Elektro); py 240→x 45,24, py 836→x 66,67; Verbindungsgang
+  px 894→−32 … 1294→−18,76. Im Browser kurz geprüft (Ebene 2, alle 17 Einträge da, Anordnung wie Foto).
+  Offen für M11: Türlagen mit Rasterausschnitten nachmessen (bisher aus einer Übersicht geschätzt), Treppe
+  im Verbindungsgang prüfen, Haus 5 OG (Ebene 3) fehlt noch ein Foto.
 
 ## 11. Offene Fragen
 
