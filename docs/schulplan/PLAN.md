@@ -117,10 +117,11 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 
 - Nach jedem `npx tsc --noEmit` die Datei `tsconfig.tsbuildinfo` mit `git checkout -- tsconfig.tsbuildinfo`
   zurücksetzen (sie ist eingecheckt).
-- **Nicht selbstständig committen oder pushen** – der Nutzer entscheidet darüber. Änderungen im
-  Arbeitsverzeichnis lassen und im Protokoll festhalten, welche Meilensteine noch nicht committet sind.
-  Falls der Nutzer einen Commit wünscht: Nachricht endet mit
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; Branch `feldschule-putzmittelraum-fix` (PR #28).
+- **Committen und pushen ist erlaubt** (Freigabe des Nutzers vom 06.12.2026 für die Arbeit an diesem
+  Projekt): nach jedem abgeschlossenen Meilenstein und am Ende jeder Sitzung committen und auf den Branch
+  `feldschule-putzmittelraum-fix` (PR #28) pushen. Nur gezielt die Projektdateien stagen (nie
+  `tsconfig.tsbuildinfo`, keine Fotos, keine Geheimnisse). Commit-Nachricht endet mit
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Nicht force-pushen, nicht mergen.
 - Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`); vorher Service Worker/Caches leeren,
   Seite `/schulplan`.
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
@@ -147,8 +148,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
-Eine geplante Aufgabe („Schulplan weiterbauen“) startet am 06.12.2026 um 03:53 eine neue Sitzung im
-Projektordner. Ablauf jeder Sitzung:
+Eine geplante Aufgabe („Schulplan weiterbauen“) startet eine neue Sitzung im Projektordner – zuletzt
+geplant für den 06.12.2026, 19:15–20:02 Uhr (der Lauf um 03:53 blieb an einer Berechtigungsabfrage hängen).
+Ablauf jeder Sitzung:
 1. Diese Datei vollständig lesen, `git status` und `git log --oneline -10` prüfen.
 2. Mit dem ersten offenen Meilenstein weitermachen (Reihenfolge in 8).
 3. Nach jedem Meilenstein: Checkliste abhaken, Protokoll ergänzen, committen und pushen.
