@@ -50,6 +50,7 @@ import {
   renderPlanGeometry,
 } from "@/lib/school-map/render"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
+import { DESIGN_EVENT } from "@/lib/design"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
 const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
@@ -91,6 +92,7 @@ export function SchoolMap() {
   const containerRef = useRef<HTMLDivElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const mapShiftRef = useRef(0)
   const animationRef = useRef<number | null>(null)
   const [unitPx, setUnitPx] = useState(0)
@@ -116,16 +118,23 @@ export function SchoolMap() {
   const sheet = useBottomSheet({ enabled: isFullscreen, viewportHeight: windowHeight })
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
-  // Fensterhöhe seit dem letzten resize-Ereignis geändert hat.
+  // Fensterhöhe seit dem letzten resize-Ereignis geändert hat. Im App-Design endet
+  // die Vollbild-Karte über der Leiste unten, daher zählt deren Unterkante.
   useEffect(() => {
-    const update = () => setWindowHeight(window.visualViewport?.height ?? window.innerHeight)
+    const update = () => {
+      const viewport = window.visualViewport?.height ?? window.innerHeight
+      const root = isFullscreen ? rootRef.current?.getBoundingClientRect().bottom : undefined
+      setWindowHeight(root ? Math.min(viewport, root) : viewport)
+    }
     update()
     window.addEventListener("resize", update)
     window.addEventListener("orientationchange", update)
+    window.addEventListener(DESIGN_EVENT, update)
     window.visualViewport?.addEventListener("resize", update)
     return () => {
       window.removeEventListener("resize", update)
       window.removeEventListener("orientationchange", update)
+      window.removeEventListener(DESIGN_EVENT, update)
       window.visualViewport?.removeEventListener("resize", update)
     }
   }, [isFullscreen])
@@ -696,9 +705,10 @@ export function SchoolMap() {
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         isFullscreen
-          ? "fixed inset-0 z-[60] overflow-hidden bg-background"
+          ? "fixed right-0 top-0 bottom-(--app-bar-bottom) left-(--app-bar-left) z-[60] overflow-hidden bg-background"
           : "flex flex-col gap-8"
       )}
     >

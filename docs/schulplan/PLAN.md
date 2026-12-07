@@ -174,7 +174,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Engine kann Luftraum (schraffiert) und mobile Trennwände (gestrichelt)
 - [x] M18c Außenanlagen: Wirtschaftshof, Zugangswege, Parkplätze, Müll, F in Hof 3, Weitsprung, Außen-Essbereich
 - [x] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
-- [ ] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
+- [x] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -455,6 +455,16 @@ Ablauf jeder Sitzung:
   CSS-Variable `--map-bg` am SVG (Karte: `--card`, Vollbild: `--background`); auch die Türaussparungen nutzen sie
   jetzt, vorher waren sie im Vollbild etwas heller als der Hintergrund. Geprüft auf Ebene 0, 1 und 2 (auch der Fall
   aus Bild 45: Haus 5 OG neben dem Sporttrakt).
+- 08.12.2026: M18e Einstellungen im Burger-Menü: „Darstellung“ App / Web. Die Wahl steht in `localStorage`
+  (`gwi-design`) und als `data-design` an `<html>`; ein kleines Skript im `<head>` (`lib/design.ts`) setzt sie vor dem
+  ersten Zeichnen, damit nichts flackert. Ohne gespeicherte Wahl startet die installierte App (PWA, standalone) im
+  App-Design, der Browser im Webdesign (wie bisher).
+  - App-Design: Leiste unten mit Startseite, Schulplan, Anmelden, Impressum; im Querformat als Leiste links.
+    Platzbedarf über `--app-bar-bottom` / `--app-bar-left` (globals.css); `body` bekommt den Abstand, `min-h-page`
+    ersetzt `min-h-screen` auf den Seiten. Die Vollbild-Karte endet an der Leiste, die Leiste bleibt also sichtbar;
+    die Höhe für das Bottom-Sheet misst jetzt die Unterkante der Karte statt der Fensterhöhe.
+  - Startseite: Fußzeile im normalen Fluss statt `absolute` (überlappte im Querformat den Text).
+  - Geprüft im Browser: 375 × 812 (hoch) und 812 × 375 (quer), Webdesign unverändert.
 
 ## 11. Offene Fragen
 

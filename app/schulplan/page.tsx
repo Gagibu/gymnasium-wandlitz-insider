@@ -5,7 +5,7 @@ import { SchoolMap } from "@/components/school-map"
 
 export default function SchulplanPage() {
   return (
-    <main className="min-h-screen bg-background py-12 px-4">
+    <main className="min-h-page bg-background py-12 px-4">
       <SiteNavigation />
       <div className="max-w-3xl mx-auto">
         {/* Back link */}

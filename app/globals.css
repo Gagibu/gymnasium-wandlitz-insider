@@ -123,3 +123,34 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* App design (data-design="app" on <html>): navigation bar at the bottom, in landscape on the left.
+   --app-bar-bottom / --app-bar-left are the space the bar takes; both are 0 in web design. */
+:root {
+  --app-bar-bottom: 0px;
+  --app-bar-left: 0px;
+}
+html[data-design="app"] {
+  --app-bar-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) {
+  html[data-design="app"] {
+    --app-bar-bottom: 0px;
+    --app-bar-left: calc(5rem + env(safe-area-inset-left));
+  }
+}
+html[data-design="app"] body {
+  padding-bottom: var(--app-bar-bottom);
+  padding-left: var(--app-bar-left);
+}
+.app-tabbar {
+  display: none;
+}
+html[data-design="app"] .app-tabbar {
+  display: flex;
+}
+
+/* full page height minus the app bar */
+@utility min-h-page {
+  min-height: calc(100vh - var(--app-bar-bottom, 0px));
+}

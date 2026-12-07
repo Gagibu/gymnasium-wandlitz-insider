@@ -4,7 +4,7 @@ import { SiteNavigation } from "@/components/site-navigation"
 
 export default function ImpressumPage() {
   return (
-    <main className="min-h-screen bg-background py-12 px-4">
+    <main className="min-h-page bg-background py-12 px-4">
       <SiteNavigation />
       <div className="max-w-2xl mx-auto">
         {/* Back link */}
