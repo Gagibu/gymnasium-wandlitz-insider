@@ -1,6 +1,6 @@
 import { outdoorBuildings } from "./outdoor"
-import { planBuildings, plannedFloors } from "./plan"
-import type { BuildingData } from "./types"
+import { planBuildings, planFootprintsByFloor, plannedFloors } from "./plan"
+import type { BuildingData, Floor } from "./types"
 
 const baseBuildings: BuildingData[] = [
   {
@@ -60,7 +60,7 @@ const baseBuildings: BuildingData[] = [
     name: "Haus 2 – ???",
     shortName: "Haus 2",
     description:
-      "Sprachenbereich und zugehörige Unterrichtsräume. Hier werden die Sprachen Deutsch, Englisch, Französisch, Spanisch und selten auch (Latein) unterrichtet",
+      "Sprachenbereich und zugehörige Unterrichtsräume. Hier werden die Sprachen Deutsch, Englisch, Französisch, Spanisch und selten auch (Latein) unterrichtet. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
     ariaLabel: "Haus 2",
     geometry: {
@@ -75,12 +75,12 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       2: {
         description:
-          "Im Erdgeschoss liegt die kleine Sporthalle, das Sekretariat direkt am Durchgang zum Foyer und die Unterrichtsräume vorallem für die Sprachen Französisch und Spanisch.",
+          "Im Erdgeschoss liegt die kleine Sporthalle, das Sekretariat direkt am Durchgang zum Foyer und die Unterrichtsräume vorallem für die Sprachen Französisch und Spanisch. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["130", "131", "132", "133", "134", "kleine Sporthalle", "Sekretariat mit Krankenzimmer (120)", "Toiletten"],
       },
       3: {
         description:
-          "Im 1. Obergeschoss von Haus 2 liegen weitere Unterrichtsräume, sowie die Aula. Hier werden vorallem die Sprachen Deutsch und Englisch unterrichtet",
+          "Im 1. Obergeschoss von Haus 2 liegen weitere Unterrichtsräume, sowie die Aula. Hier werden vorallem die Sprachen Deutsch und Englisch unterrichtet. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["230", "231", "232", "233", "234", "Kopierraum (221)", "Raum der Stille (222)", "Aula (236)", "Toiletten"],
       },
     },
@@ -89,7 +89,7 @@ const baseBuildings: BuildingData[] = [
     id: "haus3",
     name: "Haus 3 - ???",
     shortName: "Haus 3",
-    description: "Neben- und Fachbereich im Campusplan.",
+    description: "Neben- und Fachbereich im Campusplan. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
     ariaLabel: "Haus 3",
     geometry: {
@@ -106,7 +106,7 @@ const baseBuildings: BuildingData[] = [
     id: "haus5",
     name: "Haus 5 - ???",
     shortName: "Haus 5",
-    description: "Weitere Unterrichts- und Funktionsräume.",
+    description: "Weitere Unterrichts- und Funktionsräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
     ariaLabel: "Haus 5",
     geometry: {
@@ -121,12 +121,12 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       2: {
         description:
-          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik (155) mit Vorbereitungsraum, der Theaterraum mit kleiner Bühne, die DS-Sammlung mit den Kostümen, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
+          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik (155) mit Vorbereitungsraum, der Theaterraum mit kleiner Bühne, die DS-Sammlung mit den Kostümen, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["Fachraum Musik (155)", "Vorbereitung Musik", "Theaterraum", "DS-Sammlung (Kostüme)", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
       3: {
         description:
-          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine mobile Trennwand teilbarer Gruppen- und Konferenzraum, ein Lehrerzimmer mit Teeküche, die Sofaecke am Flur und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zu Haus 2.",
+          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine mobile Trennwand teilbarer Gruppen- und Konferenzraum, ein Lehrerzimmer mit Teeküche, die Sofaecke am Flur und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zu Haus 2. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["Informatik (255)", "Gruppenraum", "Konferenzraum", "Lehrerzimmer mit Teeküche", "Sofaecke („Temu-Sofa“)", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
     },
@@ -169,7 +169,7 @@ const baseBuildings: BuildingData[] = [
     id: "haus1",
     name: "Haus 1 - ???",
     shortName: "Haus 1",
-    description: "Verbindungs- und Unterrichtsbereich.",
+    description: "Verbindungs- und Unterrichtsbereich. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
     ariaLabel: "Haus 1",
     geometry: {
@@ -184,17 +184,17 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       1: {
         description:
-          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die beiden Kunsträume 011 und 013 (früher Musik) mit zwei Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume.",
+          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die beiden Kunsträume 011 und 013 (früher Musik) mit zwei Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Kunst (011)", "Fachraum Kunst 2 (013)", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
       },
       2: {
         description:
-          "Im Erdgeschoss von Haus 1 liegen drei Unterrichtsräume (104–106), der Fachraum Physik, das Lehrerzimmer, zwei Beratungsräume und die Büros des stellvertretenden Schulleiters und des Oberstufenkoordinators.",
+          "Im Erdgeschoss von Haus 1 liegen drei Unterrichtsräume (104–106), der Fachraum Physik, das Lehrerzimmer, zwei Beratungsräume und die Büros des stellvertretenden Schulleiters und des Oberstufenkoordinators. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["Unterricht 104–106", "Fachraum Physik (117)", "Lehrerzimmer (116)", "Beratungsräume (114, 115)", "Stellv. Schulleiter (111)", "Oberstufenkoordinator (112)", "Toiletten"],
       },
       3: {
         description:
-          "Im Obergeschoss von Haus 1 liegen die Fachräume Informatik, Biologie und Chemie mit Vorbereitung und Sammlungen, der Demoraum Chemie und zwei Unterrichtsräume.",
+          "Im Obergeschoss von Haus 1 liegen die Fachräume Informatik, Biologie und Chemie mit Vorbereitung und Sammlungen, der Demoraum Chemie und zwei Unterrichtsräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
         rooms: ["Unterricht 204, 205", "Demo Chemie (203)", "Informatik (210)", "Biologie (213)", "Chemie (215)", "Toiletten"],
       },
     },
@@ -365,6 +365,15 @@ export const buildings: BuildingData[] = [...baseBuildings, ...planBuildings, ..
 // overall outlines of all buildings (map units, one path each – they use relative commands);
 // the outdoor layer is cut out under them
 export const buildingFootprints: string[] = baseBuildings.flatMap((b) => (b.geometry.kind === "path" ? [b.geometry.d] : []))
+
+// outlines of the buildings that exist on each floor: detailed plans plus overall outlines drawn as present
+export const floorFootprints: Record<Floor, string[]> = { 1: [], 2: [], 3: [] }
+for (const f of [1, 2, 3] as Floor[]) {
+  floorFootprints[f] = [
+    ...planFootprintsByFloor[f],
+    ...baseBuildings.flatMap((b) => (b.geometry.kind === "path" && b.floors[f].visual === "visible" ? [b.geometry.d] : [])),
+  ]
+}
 
 export const buildingsById = Object.fromEntries(buildings.map((b) => [b.id, b])) as Record<
   BuildingData["id"],

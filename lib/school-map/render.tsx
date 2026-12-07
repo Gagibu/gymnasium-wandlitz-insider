@@ -1,12 +1,15 @@
 import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
-import { buildingFootprints } from "./data"
-import { fenceShape, outdoorShapes, WORLD_BOUNDS } from "./outdoor"
+import { buildingFootprints, floorFootprints } from "./data"
+import { fenceShape, outdoorShapes, WORLD_BOUNDS, type OutdoorSign } from "./outdoor"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
 import { OUTDOOR_STYLE, PLAN_LOD, PLAN_STYLE } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
+
+// colour behind the map (set as --map-bg on the map's svg: card inline, page background in fullscreen)
+export const MAP_BACKGROUND = "var(--map-bg, var(--card))"
 
 type Args = {
   building: BuildingData
@@ -50,7 +53,7 @@ export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0
       )}
       {showDetails && (
         <>
-          <path d={geo.cuts} className="fill-card" />
+          <path d={geo.cuts} style={{ fill: MAP_BACKGROUND }} />
           {geo.partitions && (
             <path
               d={geo.partitions}
@@ -212,6 +215,25 @@ export function renderOutdoorMask(maskId: string) {
   )
 }
 
+// Buildings that do not exist on the shown floor look like faint roofs; the buildings of the shown
+// floor cover them in the map's background colour, so no level shows the holes of another level.
+export function renderFootprints(floor: Floor) {
+  return (
+    <g className="pointer-events-none" aria-hidden="true">
+      <g className="fill-foreground" opacity={0.07}>
+        {[...buildingFootprints, ...planFootprints].map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      <g style={{ fill: MAP_BACKGROUND }}>
+        {floorFootprints[floor].map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+    </g>
+  )
+}
+
 type OutdoorArgs = {
   maskId: string
   onSelect: (id: BuildingId) => void
@@ -286,6 +308,20 @@ const keptStreetLabel = (labels: [number, number][], index: number, room: number
     .slice(0, index)
     .every(([px, py], j) => !keptStreetLabel(labels, j, room) || Math.hypot(px - labels[index][0], py - labels[index][1]) >= room)
 
+// square sign ("P", "F") at a map point, upright and constant in size on screen
+function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], rotation: number, u: number) {
+  const sign = OUTDOOR_STYLE.signs[kind]
+  const size = OUTDOOR_STYLE.signPx * u
+  return (
+    <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
+      <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
+      <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className="fill-white font-bold" style={{ fontSize: size * 0.78 }}>
+        {sign.text}
+      </text>
+    </g>
+  )
+}
+
 // Names of streets and areas plus parking and fire-brigade signs – constant size on screen, always upright.
 export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArgs) {
   if (!(u > 0) || !Number.isFinite(u)) return null
@@ -294,24 +330,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
       {outdoorShapes.flatMap((shape) =>
         shape.labels.map(([x, y], i) => {
           const key = `${shape.id}-${i}`
-          if (shape.kind === "parkplatz" || shape.kind === "feuerwehr") {
-            const sign = OUTDOOR_STYLE.signs[shape.kind]
-            const size = OUTDOOR_STYLE.signPx * u
-            return (
-              <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
-                <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
-                <text
-                  y={size * 0.04}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="fill-white font-bold"
-                  style={{ fontSize: size * 0.78 }}
-                >
-                  {sign.text}
-                </text>
-              </g>
-            )
-          }
+          if (shape.kind === "parkplatz") return renderSign(key, "parkplatz", [x, y], rotation, u)
           if (shape.kind === "strasse") {
             const size = OUTDOOR_STYLE.streetLabelPx * u
             // a repeat of the name needs room for the text plus a gap to every name shown before it
@@ -337,7 +356,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
           }
           // area names only where they fit into the area
           const size = OUTDOOR_STYLE.areaLabelPx * u
-          if (shape.label.length * size * 0.6 > shape.span * 0.95) return null
+          if (!shape.label || shape.label.length * size * 0.6 > shape.span * 0.95) return null
           return (
             <text
               key={key}
@@ -354,6 +373,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
           )
         })
       )}
+      {outdoorShapes.map((shape) => (shape.sign ? renderSign(`${shape.id}-schild`, shape.sign.kind, shape.sign.at, rotation, u) : null))}
     </g>
   )
 }

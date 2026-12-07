@@ -172,8 +172,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Vollbild, Schutzeinrichtungen standardmäßig aus, kleinerer Vollbild-Knopf mit großer Touch-Fläche
 - [x] M18b Antworten des Nutzers eingearbeitet (Haus 1 UG, Haus 2, Haus 3, Haus 5, Feldschule, Aufzüge, Verbinder UG);
   Engine kann Luftraum (schraffiert) und mobile Trennwände (gestrichelt)
-- [ ] M18c Außenanlagen: Wirtschaftshof, Zugangswege, Parkplätze, Müll, F in Hof 3, Weitsprung, Außen-Essbereich
-- [ ] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
+- [x] M18c Außenanlagen: Wirtschaftshof, Zugangswege, Parkplätze, Müll, F in Hof 3, Weitsprung, Außen-Essbereich
+- [x] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
 - [ ] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
 
 ## 9. Fortsetzung über mehrere Sitzungen
@@ -436,6 +436,25 @@ Ablauf jeder Sitzung:
   - Engine: `voids` (Luftraum, schraffiert, mit Beschriftung) und `partitions` (mobile Trennwand, gestrichelt).
   - Werkzeug: Pläne lassen sich ohne Browser prüfen – `jiti` lädt `lib/school-map/plan/index.ts`, ein kleines
     Skript zeichnet eine Ebene als PNG (sharp).
+- 08.12.2026: M18c Außenanlagen nach den Antworten und dem DOP20-Luftbild (nur im Browser angesehen, nichts
+  heruntergeladen; 1 Karteneinheit ≈ 1,31 m):
+  - Neu: Wirtschaftshof (eingezäunt, mit Parkplatz und Müllplatz), Zugangswege als gepufferte Linien
+    (`OUTDOOR_PATHS`: Tor Langer Grund → zwischen Sporthalle und Haus 3 → Hof 1, Parkplatz an der Sporthalle,
+    Fahrradständer → Wirtschaftshof, Feuerwehrzufahrt Prenzlauer Chaussee → Hof 3, Zufahrt Parkplatz Süd, Zufahrt
+    Sprintbahn), Schilder P (alle Parkplätze) und F (Hof 3 = Feuerwehrstellplatz und Sammelplatz), Weitsprung-Anlauf
+    bis in den Beach-Volleyball-Sand, Außen-Essbereich nördlich des Mensa-Vorraums.
+  - Geändert: Garten zwischen Haus 1 und Haus 3 ist nur noch eine Grünfläche ohne Namen; der Hof nördlich von Haus 2
+    gehört zum Wirtschaftshof; Fahrradständer beidseitig, rund 75 m; Straße Langer Grund 1–2 Einheiten nach Süden
+    verschoben (passt jetzt zum Luftbild); Parkplatz NW heißt „Parkplatz an der Sporthalle“.
+  - Haus 1, 2, 3 und 5 nennen in der Beschreibung die Bergschule (damit die Suche den Begriff findet).
+- 08.12.2026: M18d Überschneidungen der Ebenen. Bisher schnitt die Maske der Außenanlagen die Umrisse *aller* Ebenen
+  aus – Gebäude, die es auf der gezeigten Ebene nicht gibt, erschienen als schwarze Löcher. Jetzt zeichnet
+  `renderFootprints(floor)` alle Umrisse als dezente „Dachflächen“ (7 % Vordergrundfarbe, als Gruppe, damit sich
+  Überlappungen nicht verstärken) und deckt darüber die Gebäude der gezeigten Ebene (`floorFootprints`: Pläne dieser
+  Ebene + Gesamtumrisse mit Zustand „visible“) in der Hintergrundfarbe der Karte ab. Die Farbe kommt aus der
+  CSS-Variable `--map-bg` am SVG (Karte: `--card`, Vollbild: `--background`); auch die Türaussparungen nutzen sie
+  jetzt, vorher waren sie im Vollbild etwas heller als der Hintergrund. Geprüft auf Ebene 0, 1 und 2 (auch der Fall
+  aus Bild 45: Haus 5 OG neben dem Sporttrakt).
 
 ## 11. Offene Fragen
 
@@ -450,8 +469,8 @@ Ablauf jeder Sitzung:
 ### Weitere offene Punkte
 - **Haus 2 OG:** Hat der Flur vor dem früheren Treppenraum Ost noch eine Tür? (Gezeichnet: offen, halbhohe Mauer
   zum Luftraum.) Wie tief ist die Bühne im Theaterraum von Haus 5 (geschätzt 1,6 m)?
-- **Mensa (M13):** Der Bereich nördlich des Vorraums ist laut Nutzer ein Außen-Essbereich für den Sommer (wird mit
-  den Außenanlagen eingetragen).
+- **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
+  Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
 - Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
   Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.

@@ -43,6 +43,7 @@ import { planGeometryByFloor } from "@/lib/school-map/plan"
 import { PLAN_LOD } from "@/lib/school-map/plan/style"
 import {
   renderBuildingShape,
+  renderFootprints,
   renderOutdoorAreas,
   renderOutdoorLabels,
   renderOutdoorMask,
@@ -861,12 +862,13 @@ export function SchoolMap() {
               <svg
                 viewBox={`0 0 ${SVG_VIEWBOX.width} ${SVG_VIEWBOX.height}`}
                 className={cn("block", isFullscreen ? "h-full w-full" : "h-auto w-full")}
-                style={{ overflow: "visible" }}
+                style={{ overflow: "visible", "--map-bg": isFullscreen ? "var(--background)" : "var(--card)" } as React.CSSProperties}
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
                 {renderOutdoorMask(outdoorMaskId)}
                 {renderOutdoorAreas({ maskId: outdoorMaskId, onSelect: handleSelect })}
+                {renderFootprints(floor)}
                 {renderOutdoorLabels({ rotation, unitsPerPx: unitPx > 0 ? 1 / (zoom * unitPx) : 0 })}
                 {buildings
                   .filter((b) => b.floors[floor].visual === "disabled")

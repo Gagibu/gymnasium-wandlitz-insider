@@ -5,7 +5,11 @@
 //   a = 0,168486, b = −0,000540, tx = −22,653, ty = −28,248  (5,94 px/m, Drehung −0,18°)
 // Höfe, die an Gebäude grenzen, folgen den Umrissen aus `data.ts`; Flächen unter Gebäuden blendet die Karte aus.
 // Straßen: Mittellinie durch die Straßennamen des Luftbilds, an beiden Enden 20 m über das Luftbild hinaus
-// verlängert; Breite geschätzt. Alle Werte in Karteneinheiten (≈ m).
+// verlängert; Breite geschätzt. Alle Werte in Karteneinheiten.
+// Maßstab (12/2026 am amtlichen Luftbild DOP20 der LGB Brandenburg gemessen, nur im Browser angesehen):
+// 1 Karteneinheit ≈ 1,31 m – Meterangaben in den Beschreibungen sind entsprechend umgerechnet.
+// Wirtschaftshof, Zugangswege, Parkplätze, Müllplatz, Weitsprung-Anlaufbahn und die Lage des Langen Grunds wurden
+// 12/2026 auf einem Mosaik aus georeferenzierten DOP20-Ausschnitten nachgezeichnet (Abweichung ≈ 1 Einheit).
 // Abgleich mit der Skizze des Nutzers (PDF „Gymnasium Wandlitz Karte“, 28.07.2026, Seite 8 mit Legende auf Seite 9):
 // Namen Hof 1–3, Sprintbahn, Beach-Volleyballfeld, Basketballplatz, Fahrradständer, Außentreppen, Zaun mit Toren und
 // Feuerwehrstellplatz. Die Seiten der PDF liegen über einem gedrehten Luftbild; das wurde per Merkmalsabgleich (SIFT,
@@ -16,7 +20,21 @@ import type { BuildingData, Floor } from "./types"
 
 type Vec = [number, number]
 
-export type OutdoorKind = "hof" | "gruen" | "sport" | "sand" | "fahrrad" | "treppe" | "feuerwehr" | "parkplatz" | "strasse"
+export type OutdoorKind =
+  | "hof"
+  | "gruen"
+  | "sport"
+  | "sand"
+  | "fahrrad"
+  | "treppe"
+  | "parkplatz"
+  | "strasse"
+  | "weg"
+  | "wirtschaft"
+  | "muell"
+
+// square signs drawn on the map (parking areas show "P" instead of their name)
+export type OutdoorSign = "parkplatz" | "feuerwehr"
 
 export interface OutdoorArea {
   id: string
@@ -31,7 +49,66 @@ export interface OutdoorArea {
   labelAt?: Vec
   // label along the area (degrees) instead of level on screen, for long narrow areas
   labelAngle?: number
+  // an extra sign inside the area (e.g. "F" for the fire-brigade area in Hof 3)
+  sign?: { kind: OutdoorSign; at: Vec }
 }
+
+// paths and driveways: centre line with a width, drawn under all other areas
+export interface OutdoorPath {
+  id: string
+  name: string
+  description: string
+  line: Vec[]
+  width: number
+}
+
+// Zugangswege und Zufahrten (Luftbild DOP20): sie verbinden die Tore mit den Straßen und den Höfen.
+export const OUTDOOR_PATHS: OutdoorPath[] = [
+  {
+    id: "weg-sporthalle-hof1",
+    name: "Weg vom Langen Grund zu Hof 1",
+    description:
+      "Gepflasterter Zugang vom Langen Grund durch das Tor an der Sporthalle, zwischen Sporthalle und Haus 3 hindurch bis zu Hof 1; an Haus 3 liegen zwei Außentreppen am Weg.",
+    line: [[24.0, 2.2], [24.7, 6.3], [30, 11.5], [36.5, 19], [43, 26], [51, 31.5], [60.5, 37]],
+    width: 3,
+  },
+  {
+    id: "weg-parkplatz-sporthalle",
+    name: "Weg vom Parkplatz an der Sporthalle",
+    description: "Weg vom Schulparkplatz an der Sporthalle durch das Tor zum Zugang zwischen Sporthalle und Haus 3.",
+    line: [[10.5, 17.6], [13.5, 17.3], [18, 13.5], [22.8, 9.4]],
+    width: 2.5,
+  },
+  {
+    id: "weg-fahrrad-wirtschaftshof",
+    name: "Weg am Zaun zum Wirtschaftshof",
+    description: "Weg entlang des Zauns am Langen Grund, vom Fahrradständer bis zum Wirtschaftshof.",
+    line: [[88.5, -6.6], [100.6, -10.2]],
+    width: 2,
+  },
+  {
+    id: "zufahrt-feuerwehr",
+    name: "Feuerwehrzufahrt zu Hof 3",
+    description:
+      "Zufahrt von der Prenzlauer Chaussee durch das nördliche Tor an Haus 5 vorbei in Hof 3 (Feuerwehrstellplatz).",
+    line: [[159, 65.8], [152.6, 64.7], [141.9, 62.5], [133, 62.6]],
+    width: 3.5,
+  },
+  {
+    id: "zufahrt-parkplatz",
+    name: "Zufahrt zum Parkplatz an der Prenzlauer Chaussee",
+    description: "Einfahrt von der Prenzlauer Chaussee durch das südliche Tor auf den Schulparkplatz.",
+    line: [[123.3, 101.7], [128.4, 105.5]],
+    width: 5,
+  },
+  {
+    id: "zufahrt-sprintbahn",
+    name: "Zufahrt an der Sprintbahn",
+    description: "Zufahrt von der Prenzlauer Chaussee durch das Tor am Ende der Sprintbahn zum Parkplatz.",
+    line: [[104.6, 128.2], [109.1, 131.5]],
+    width: 3.5,
+  },
+]
 
 export interface Street {
   id: string
@@ -61,40 +138,87 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
   },
   {
     id: "innenhof",
-    name: "Hof 3 (Innenhof mit Sammelplatz)",
+    name: "Hof 3 (Feuerwehrstellplatz und Sammelplatz)",
     label: "Hof 3",
     kind: "hof",
     description:
-      "Hof 3 zwischen Haus 2, dem Sporttrakt und Haus 5 mit halbrundem Platz und Beeten, zur Prenzlauer Chaussee hin offen. Laut Fluchtplan der Erweiterung 2024 liegt hier der Sammelplatz; an der Südwestecke von Haus 5 ist der Feuerwehrstellplatz.",
+      "Hof 3 zwischen Haus 2, dem Sporttrakt und Haus 5 mit halbrundem Platz und Beeten. Der ganze Hof ist Feuerwehrstellplatz; die Feuerwehr kommt von der Prenzlauer Chaussee durch das nördliche Tor an Haus 5 vorbei. Laut Fluchtplan der Erweiterung 2024 liegt hier auch der Sammelplatz.",
     poly: [
       [107.45, 45.16], [133.32, 23.96], [137.69, 29.29], [133.2, 32.96], [140.57, 41.96], [132.56, 48.52],
       [139.07, 56.48], [125.84, 66.35], [119.49, 58.58], [118.83, 59.06],
     ],
     labelAt: [126, 44],
+    sign: { kind: "feuerwehr", at: [132.6, 57.4] },
   },
   {
     id: "garten-h3",
-    name: "Garten zwischen Haus 1 und Haus 3",
-    label: "Garten",
+    name: "Grünfläche zwischen Haus 1 und Haus 3",
+    // ohne Namen auf der Karte (laut Nutzer kein eigener Name und kein Pausenbereich)
+    label: "",
+    shortName: "Grünfläche",
     kind: "gruen",
-    description: "Grünfläche zwischen Haus 3 und Haus 1.",
+    description: "Grünfläche mit Bäumen zwischen Haus 3 und Haus 1, an der Südseite begrenzt vom Weg zu Hof 1; kein Pausenbereich.",
     poly: [
       [74.16, 11.07], [81.8, 20.4], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41],
-      [63.37, 35.42], [47.47, 32.92],
+      [63.37, 35.42], [61.4, 35.75], [51.85, 30.26], [51.24, 29.84],
     ],
     labelAt: [66, 24.5],
   },
   {
-    id: "hof-nord",
-    name: "Hof nördlich von Haus 2",
-    label: "Hof",
-    kind: "gruen",
-    description: "Grünfläche mit Wegen zwischen Haus 1, Foyer, Haus 2 und Haus 5.",
+    id: "aussen-essbereich",
+    name: "Außen-Essbereich der Mensa",
+    label: "Außen-Essbereich",
+    shortName: "Außen-Essbereich",
+    kind: "hof",
+    description:
+      "Eingefasster Bereich nördlich des Vorraums der Mensa mit Tür zum Speisesaal; im Sommer wird hier draußen gegessen.",
+    // Mensa-Plan (lokal x 26,65–30,52, y 18,07–21,94 im CAMPUS_FRAME) auf die Karte umgerechnet
+    poly: [[79.09, 12.55], [82.08, 10.1], [79.63, 7.11], [76.63, 9.56]],
+  },
+  {
+    id: "wirtschaftshof",
+    name: "Wirtschaftshof",
+    label: "Wirtschaftshof",
+    kind: "wirtschaft",
+    description:
+      "Wirtschaftshof mit Zufahrt vom Langen Grund durch das Tor an der Nordostecke: Lieferverkehr, Parkplatz und Müllplatz. Dazu gehört der Hof nördlich von Haus 2 (steiler Hang mit Mauer, betoniert an Haus 1), vielleicht ein Abstellplatz für Lkw.",
     poly: [
-      [102.47, 16.76], [93.04, 24.48], [94.27, 25.99], [92.77, 27.22], [99.91, 35.95], [101.41, 34.71],
-      [102.66, 36.25], [127.04, 16.29], [129.3, 19.04], [131.86, 16.95], [131.6, 15.9], [102.8, 16],
+      [101.0, -14.85], [108.6, -16.85], [111.0, -13.5], [111.0, -8.0], [108.3, 3.1], [108.5, 8.5], [115.2, 15.9],
+      [117.5, 24.1], [102.66, 36.25], [101.41, 34.71], [99.91, 35.95], [92.77, 27.22], [94.27, 25.99], [93.04, 24.48],
+      [102.47, 16.76], [95.92, 8.77], [97.6, 3.0], [99.4, -5.0],
     ],
-    labelAt: [110, 22],
+    labelAt: [103, -2],
+    labelAngle: -77,
+  },
+  {
+    id: "parkplatz-wirtschaftshof",
+    name: "Parkplatz auf dem Wirtschaftshof",
+    label: "P",
+    shortName: "Parkplatz",
+    kind: "parkplatz",
+    description: "Parkplatz auf dem eingezäunten Wirtschaftshof, Zufahrt vom Langen Grund.",
+    poly: [[108.5, 8.5], [115.2, 15.9], [111.6, 19.0], [105.0, 11.6]],
+  },
+  {
+    id: "muellplatz",
+    name: "Müllplatz",
+    label: "Müll",
+    shortName: "Müllplatz",
+    kind: "muell",
+    description: "Müllplatz (Müllboxen) auf dem Wirtschaftshof.",
+    poly: [[106.6, 5.7], [108.4, 7.6], [105.3, 10.3], [103.6, 8.3]],
+  },
+  {
+    id: "gruen-wirtschaftshof",
+    name: "Grünfläche am Wirtschaftshof",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description: "Rasen mit Bäumen und Böschung zwischen dem Wirtschaftshof und dem Zaun zu den Nachbargrundstücken.",
+    poly: [
+      [111.0, -13.5], [113.3, -13.5], [137.5, 17.0], [131.86, 16.95], [129.3, 19.04], [127.04, 16.29], [117.5, 24.1],
+      [115.2, 15.9], [108.5, 8.5], [108.3, 3.1], [111.0, -8.0],
+    ],
   },
   {
     id: "kleinspielfeld",
@@ -102,7 +226,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     label: "Hof 2",
     kind: "sport",
     description:
-      "Ballsportplatz (Kleinspielfeld) mit rotem Kunststoffbelag, etwa 22 × 26 m, markiert unter anderem für Basketball.",
+      "Ballsportplatz (Kleinspielfeld) mit rotem Kunststoffbelag, etwa 28 × 34 m, markiert unter anderem für Basketball.",
     poly: [[56.1, 44.3], [69.6, 61.3], [50.3, 78.7], [35.4, 60.9]],
   },
   {
@@ -110,7 +234,8 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Beach-Volleyballfeld",
     label: "Beachvolleyball",
     kind: "sand",
-    description: "Sandfeld für Beach-Volleyball zwischen Hof 2, der Feldschule und der Sprintbahn.",
+    description:
+      "Sandfeld für Beach-Volleyball zwischen Hof 2, der Feldschule und der Sprintbahn; die Weitsprung-Anlaufbahn endet in diesem Sand.",
     poly: [[56.0, 87.3], [69.4, 77.1], [81.0, 91.9], [69.8, 101.8]],
   },
   {
@@ -118,9 +243,19 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Sprintbahn",
     label: "Sprintbahn",
     kind: "sport",
-    description: "Gerade Kunststoff-Laufbahn (Sprintbahn, rund 90 m lang) am Feldrand südwestlich der Schule.",
+    description:
+      "Gerade Kunststoff-Laufbahn (Sprintbahn, rund 120 m lang) am Feldrand südwestlich der Schule; an ihrer Nordostseite ein gepflasterter Streifen mit der Weitsprung-Anlaufbahn.",
     poly: [[28.4, 62.6], [97.6, 125.4], [94.9, 128.4], [25.7, 65.6]],
     labelAngle: 42.2,
+  },
+  {
+    id: "weitsprung",
+    name: "Weitsprung-Anlaufbahn",
+    label: "Weitsprung",
+    kind: "sport",
+    description: "Anlaufbahn für den Weitsprung (rund 40 m) neben der Sprintbahn; sie endet im Sand des Beach-Volleyballfelds.",
+    poly: [[34.39, 66.81], [56.48, 87.23], [57.36, 86.27], [35.27, 65.85]],
+    labelAngle: 42.7,
   },
   {
     id: "basketball",
@@ -135,8 +270,9 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Fahrradständer am Langen Grund",
     label: "Fahrradständer",
     kind: "fahrrad",
-    description: "Lange Reihe Fahrradständer am Weg entlang des Langen Grunds, nördlich von Haus 3.",
-    poly: [[31.2, 6.4], [32.3, 10.4], [86.2, -3.5], [85.1, -7.4]],
+    description:
+      "Lange Reihe Fahrradständer (beidseitig, rund 75 m) am Zaun entlang des Langen Grunds, nördlich von Haus 3 und Haus 1.",
+    poly: [[31.2, 6.4], [32.3, 10.4], [89.2, -4.27], [88.1, -8.17]],
     labelAngle: -14.4,
   },
   {
@@ -170,16 +306,6 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     poly: [[49.44, 35.61], [52.0, 33.52], [48.39, 29.11], [45.83, 31.2]],
   },
   {
-    id: "feuerwehr",
-    name: "Feuerwehrstellplatz",
-    label: "F",
-    shortName: "Feuerwehrstellplatz",
-    kind: "feuerwehr",
-    description:
-      "Stellplatz für die Feuerwehr in Hof 3 an der Südwestecke von Haus 5 (laut Skizze; Größe der Fläche nicht bekannt).",
-    poly: [[135.25, 53.58], [138.42, 57.45], [134.55, 60.62], [131.38, 56.75]],
-  },
-  {
     id: "parkplatz-sued",
     name: "Parkplatz an der Prenzlauer Chaussee",
     label: "P",
@@ -194,11 +320,12 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
   },
   {
     id: "parkplatz-nw",
-    name: "Parkplatz am Langen Grund",
+    name: "Parkplatz an der Sporthalle",
     label: "P",
     shortName: "Parkplatz",
     kind: "parkplatz",
-    description: "Parkplatz westlich der Sporthalle mit Zufahrt vom Langen Grund, außerhalb des Schulzauns.",
+    description:
+      "Schulparkplatz westlich der Sporthalle mit Zufahrt vom Langen Grund; er liegt außerhalb des Schulzauns, ein Tor führt zum Weg zwischen Sporthalle und Haus 3.",
     poly: [[-22.5, 13.4], [10.8, 11.1], [11.7, 20.5], [6.5, 25.9], [-0.9, 30], [-22.5, 30]],
     labelAt: [-6, 21],
   },
@@ -229,9 +356,10 @@ export const STREETS: Street[] = [
     id: "langer-grund",
     name: "Langer Grund",
     description: "Straße nördlich der Schule am Zaun entlang; Zufahrt zum Parkplatz an der Sporthalle.",
-    line: [[-41.9, 15.4], [160.7, -33.5]],
+    // Lage am DOP20 nachgemessen: der Straßenrand liegt direkt am Zaun
+    line: [[-41.9, 15.71], [160.7, -31.54]],
     width: 5,
-    labels: [[60, -9.2], [10, 2.9], [115, -22.5]],
+    labels: [[60, -8.06], [10, 3.6], [115, -20.88]],
   },
   {
     id: "prenzlauer-chaussee",
@@ -260,6 +388,43 @@ export const streetPolygon = ({ line: [[x1, y1], [x2, y2]], width }: Street): Ve
 }
 
 export const streetAngle = ({ line: [[x1, y1], [x2, y2]] }: Street) => (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
+
+// outline of a path: its centre line widened to both sides, mitred at the bends
+export const pathPolygon = ({ line, width }: OutdoorPath): Vec[] => {
+  const half = width / 2
+  const normal = (a: Vec, b: Vec): Vec => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    return [-(b[1] - a[1]) / len, (b[0] - a[0]) / len]
+  }
+  const offsets = line.map((p, i): Vec => {
+    const n0 = i > 0 ? normal(line[i - 1], p) : normal(p, line[i + 1])
+    const n1 = i < line.length - 1 ? normal(p, line[i + 1]) : n0
+    const mx = n0[0] + n1[0]
+    const my = n0[1] + n1[1]
+    // miter length 1 / cos(half the bend), limited for sharp bends
+    const k = Math.min(2, 2 / Math.max(0.5, mx * n0[0] + my * n0[1] + mx * n1[0] + my * n1[1]))
+    return [mx * k * half, my * k * half]
+  })
+  const left = line.map(([x, y], i): Vec => [x + offsets[i][0], y + offsets[i][1]])
+  const right = line.map(([x, y], i): Vec => [x - offsets[i][0], y - offsets[i][1]])
+  return [...left, ...right.reverse()]
+}
+
+// direction of a straight path or the longest leg of a bent one (degrees), for its label
+const pathAngle = ({ line }: OutdoorPath) => {
+  let best = 0
+  let angle = 0
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [x1, y1] = line[i]
+    const [x2, y2] = line[i + 1]
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    if (len > best) {
+      best = len
+      angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
+    }
+  }
+  return angle
+}
 
 const polygonPath = (poly: Vec[]) =>
   `M ${poly.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join(" L ")} Z`
@@ -301,6 +466,8 @@ export interface OutdoorShape {
   span: number
   // step lines of outdoor stairs
   steps?: string
+  // square sign drawn at a point (besides the parking signs, which replace the label)
+  sign?: { kind: OutdoorSign; at: Vec }
 }
 
 export const OUTDOOR_ID_PREFIX = "aussen-"
@@ -333,6 +500,18 @@ export const outdoorShapes: OutdoorShape[] = [
       span: Infinity,
     }
   }),
+  // paths first, so courtyards and other areas lie on top of them
+  ...OUTDOOR_PATHS.map((p) => ({
+    id: OUTDOOR_ID_PREFIX + p.id,
+    name: p.name,
+    kind: "weg" as const,
+    d: polygonPath(pathPolygon(p)),
+    // paths are explained by their info card, not by a label on the map
+    label: "",
+    labels: [],
+    angle: pathAngle(p),
+    span: 0,
+  })),
   ...OUTDOOR_AREAS.map((a) => ({
     id: OUTDOOR_ID_PREFIX + a.id,
     name: a.name,
@@ -344,6 +523,7 @@ export const outdoorShapes: OutdoorShape[] = [
     // narrow areas with a label along them offer their length, all others roughly their width
     span: a.labelAngle === undefined ? Math.sqrt(polygonArea(a.poly)) : 0.8 * diameter(a.poly),
     steps: a.kind === "treppe" && a.poly.length === 4 ? stairSteps(a.poly) : undefined,
+    sign: a.sign,
   })),
 ]
 
@@ -363,6 +543,17 @@ export const outdoorBuildings: BuildingData[] = [
     rooms: [],
     ariaLabel: s.name,
     geometry: { kind: "path" as const, d: polygonPath(streetPolygon(s)) },
+    floors: allFloors(),
+    style: "outdoor" as const,
+  })),
+  ...OUTDOOR_PATHS.map((p) => ({
+    id: OUTDOOR_ID_PREFIX + p.id,
+    name: p.name,
+    shortName: p.name,
+    description: p.description,
+    rooms: [],
+    ariaLabel: p.name,
+    geometry: { kind: "path" as const, d: polygonPath(pathPolygon(p)) },
     floors: allFloors(),
     style: "outdoor" as const,
   })),

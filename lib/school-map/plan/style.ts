@@ -38,7 +38,9 @@ export const OUTDOOR_STYLE = {
     sand: "fill-amber-300/[0.3]",
     fahrrad: "fill-emerald-500/[0.16]",
     treppe: "fill-foreground/[0.1]",
-    feuerwehr: "fill-red-500/[0.14]",
+    weg: "fill-foreground/[0.09]",
+    wirtschaft: "fill-orange-200/[0.07]",
+    muell: "fill-zinc-400/[0.3]",
   },
   edge: "stroke-foreground/15",
   edgeWidth: 0.12,
@@ -54,7 +56,7 @@ export const OUTDOOR_STYLE = {
   gateWidth: 0.6,
   streetLabelPx: 11,
   areaLabelPx: 10,
-  // square signs instead of a name: parking and the fire-brigade area
+  // square signs: "P" instead of a parking area's name, "F" for the fire-brigade area in Hof 3
   signPx: 14,
   signs: {
     parkplatz: { text: "P", className: "fill-blue-600" },

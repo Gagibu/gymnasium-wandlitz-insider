@@ -43,6 +43,12 @@ export const planFootprints: string[] = FLOOR_PLANS.flatMap((p) =>
   p.outline.map((ring) => `M${ring.map((pt) => toMap(p.frame, pt).map((v) => +v.toFixed(3)).join(",")).join("L")}Z`)
 )
 
+// the same outlines per floor – the buildings that exist on that floor
+export const planFootprintsByFloor: Record<Floor, string[]> = { 1: [], 2: [], 3: [] }
+for (const p of FLOOR_PLANS)
+  for (const ring of p.outline)
+    planFootprintsByFloor[p.floor].push(`M${ring.map((pt) => toMap(p.frame, pt).map((v) => +v.toFixed(3)).join(",")).join("L")}Z`)
+
 // buildings whose overall outline is replaced by a detailed plan on that floor
 export const plannedFloors: { building: string; floor: Floor }[] = FLOOR_PLANS.flatMap((p) =>
   p.replaces.map((building) => ({ building, floor: p.floor }))
