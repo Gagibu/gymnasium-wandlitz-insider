@@ -21,3 +21,22 @@ export const PLAN_LOD = {
   details: 1.8,
   labels: 2.6,
 } as const
+
+// Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) unter den Gebäuden.
+// Flächen als Tailwind-Klassen (zurückhaltend auf dem dunklen Kartengrund), Kanten in Karteneinheiten,
+// Beschriftung in Bildschirmpixeln – sie bleibt beim Zoomen und Drehen gleich groß und aufrecht.
+export const OUTDOOR_STYLE = {
+  fill: {
+    strasse: "fill-foreground/[0.13]",
+    parkplatz: "fill-foreground/[0.07]",
+    hof: "fill-amber-200/[0.08]",
+    gruen: "fill-lime-400/[0.09]",
+    sport: "fill-red-400/[0.22]",
+  },
+  edge: "stroke-foreground/15",
+  edgeWidth: 0.12,
+  hover: "hover:fill-primary/15",
+  streetLabelPx: 11,
+  areaLabelPx: 10,
+  parkingSignPx: 14,
+} as const

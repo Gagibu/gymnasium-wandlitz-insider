@@ -1,3 +1,4 @@
+import { outdoorBuildings } from "./outdoor"
 import { planBuildings, plannedFloors } from "./plan"
 import type { BuildingData } from "./types"
 
@@ -359,7 +360,11 @@ for (const { building, floor } of plannedFloors) {
   if (b) b.floors[floor] = { visual: "none", clickable: true }
 }
 
-export const buildings: BuildingData[] = [...baseBuildings, ...planBuildings]
+export const buildings: BuildingData[] = [...baseBuildings, ...planBuildings, ...outdoorBuildings]
+
+// overall outlines of all buildings (map units, one path each – they use relative commands);
+// the outdoor layer is cut out under them
+export const buildingFootprints: string[] = baseBuildings.flatMap((b) => (b.geometry.kind === "path" ? [b.geometry.d] : []))
 
 export const buildingsById = Object.fromEntries(buildings.map((b) => [b.id, b])) as Record<
   BuildingData["id"],

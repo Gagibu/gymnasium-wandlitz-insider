@@ -1,8 +1,11 @@
 import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
+import { buildingFootprints } from "./data"
+import { outdoorShapes, WORLD_BOUNDS } from "./outdoor"
+import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
-import { PLAN_LOD, PLAN_STYLE } from "./plan/style"
+import { OUTDOOR_STYLE, PLAN_LOD, PLAN_STYLE } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
 
 type Args = {
@@ -11,7 +14,15 @@ type Args = {
   floor: Floor
   selected: BuildingId | null
   zoom: number
+  // map rotation (degrees, clockwise) – signs stay upright
+  rotation?: number
   onSelect: (id: BuildingId) => void
+}
+
+// Keeps text readable on a rotated map: a label that would end up upside down is turned by 180°.
+export const uprightAngle = (angle: number, rotation: number) => {
+  const screen = ((((angle + rotation) % 360) + 540) % 360) - 180
+  return screen > 90 || screen <= -90 ? angle + 180 : angle
 }
 
 export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
@@ -28,7 +39,7 @@ export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
 }
 
 // Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the zoom.
-export function renderPlanGeometry(geo: PlanGeometry, zoom: number) {
+export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0) {
   const showDetails = zoom >= PLAN_LOD.details
   return (
     <g key={geo.planId} className="pointer-events-none" aria-hidden="true">
@@ -52,7 +63,7 @@ export function renderPlanGeometry(geo: PlanGeometry, zoom: number) {
             key={i}
             x={l.x}
             y={l.y}
-            transform={`rotate(${l.angle} ${l.x} ${l.y})`}
+            transform={`rotate(${uprightAngle(l.angle, rotation)} ${l.x} ${l.y})`}
             textAnchor="middle"
             className="fill-muted-foreground font-medium"
             style={{ fontSize: l.size }}
@@ -80,7 +91,7 @@ const shouldRenderShapeInMode = (building: BuildingData, floor: Floor, selected:
   return state.visual === mode
 }
 
-export function renderBuildingShape({ building, mode, floor, selected, zoom, onSelect }: Args) {
+export function renderBuildingShape({ building, mode, floor, selected, zoom, rotation = 0, onSelect }: Args) {
   if (!shouldRenderShapeInMode(building, floor, selected, mode)) return null
 
   const state = building.floors[floor]
@@ -124,7 +135,7 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
         key={`${building.id}-${mode}`}
         {...interactionProps}
         className={cn("group outline-none", mode === "disabled" && "opacity-50", pointerClass)}
-        transform={`translate(${cx - s / 2} ${cy - s / 2})`}
+        transform={`translate(${cx - s / 2} ${cy - s / 2}) rotate(${-rotation} ${s / 2} ${s / 2})`}
       >
         <rect
           width={s}
@@ -166,5 +177,146 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, onS
       y={building.geometry.y}
       transform={building.geometry.transform}
     />
+  )
+}
+
+// ---------- Außenanlagen ----------
+
+const MASK_MARGIN = 100
+
+// Mask that hides the outdoor layer under every building (all floors), so courtyards may touch the outlines.
+export function renderOutdoorMask(maskId: string) {
+  const x = WORLD_BOUNDS.minX - MASK_MARGIN
+  const y = WORLD_BOUNDS.minY - MASK_MARGIN
+  const width = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX + 2 * MASK_MARGIN
+  const height = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY + 2 * MASK_MARGIN
+  return (
+    <defs>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
+        <rect x={x} y={y} width={width} height={height} fill="white" />
+        {[...buildingFootprints, ...planFootprints].map((d, i) => (
+          <path key={i} d={d} fill="black" />
+        ))}
+      </mask>
+    </defs>
+  )
+}
+
+type OutdoorArgs = {
+  maskId: string
+  onSelect: (id: BuildingId) => void
+}
+
+// Clickable outdoor areas below the buildings.
+export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
+  return (
+    <g mask={`url(#${maskId})`}>
+      {outdoorShapes.map((shape) => (
+        <path
+          key={shape.id}
+          d={shape.d}
+          role="button"
+          tabIndex={0}
+          aria-label={shape.name}
+          className={cn(
+            "cursor-pointer outline-none transition-colors duration-200",
+            OUTDOOR_STYLE.fill[shape.kind],
+            OUTDOOR_STYLE.edge,
+            OUTDOOR_STYLE.hover
+          )}
+          style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
+          onClick={() => onSelect(shape.id)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              onSelect(shape.id)
+            }
+          }}
+        />
+      ))}
+    </g>
+  )
+}
+
+type OutdoorLabelArgs = {
+  rotation: number
+  // map units per screen pixel at the current zoom
+  unitsPerPx: number
+}
+
+// greedy choice of street labels: a label is kept when it is far enough from every kept label before it
+const keptStreetLabel = (labels: [number, number][], index: number, room: number): boolean =>
+  labels
+    .slice(0, index)
+    .every(([px, py], j) => !keptStreetLabel(labels, j, room) || Math.hypot(px - labels[index][0], py - labels[index][1]) >= room)
+
+// Names of streets and areas plus parking signs – constant size on screen, always upright.
+export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArgs) {
+  if (!(u > 0) || !Number.isFinite(u)) return null
+  return (
+    <g className="pointer-events-none select-none" aria-hidden="true">
+      {outdoorShapes.flatMap((shape) =>
+        shape.labels.map(([x, y], i) => {
+          const key = `${shape.id}-${i}`
+          if (shape.kind === "parkplatz") {
+            const size = OUTDOOR_STYLE.parkingSignPx * u
+            return (
+              <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
+                <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className="fill-blue-600" />
+                <text
+                  y={size * 0.04}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="fill-white font-bold"
+                  style={{ fontSize: size * 0.78 }}
+                >
+                  P
+                </text>
+              </g>
+            )
+          }
+          if (shape.kind === "strasse") {
+            const size = OUTDOOR_STYLE.streetLabelPx * u
+            // a repeat of the name needs room for the text plus a gap to every name shown before it
+            const room = shape.label.length * size * 0.6 * 1.6
+            const crowded = shape.labels
+              .slice(0, i)
+              .some(([px, py], j) => keptStreetLabel(shape.labels, j, room) && Math.hypot(px - x, py - y) < room)
+            if (crowded) return null
+            return (
+              <text
+                key={key}
+                x={x}
+                y={y}
+                transform={`rotate(${uprightAngle(shape.angle ?? 0, rotation)} ${x} ${y})`}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-muted-foreground font-medium"
+                style={{ fontSize: size }}
+              >
+                {shape.label}
+              </text>
+            )
+          }
+          // area names only where they fit into the area
+          const size = OUTDOOR_STYLE.areaLabelPx * u
+          if (shape.label.length * size * 0.6 > shape.span * 0.95) return null
+          return (
+            <text
+              key={key}
+              x={x}
+              y={y}
+              transform={`rotate(${shape.angle === undefined ? -rotation : uprightAngle(shape.angle, rotation)} ${x} ${y})`}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="fill-muted-foreground/80 italic"
+              style={{ fontSize: size }}
+            >
+              {shape.label}
+            </text>
+          )
+        })
+      )}
+    </g>
   )
 }

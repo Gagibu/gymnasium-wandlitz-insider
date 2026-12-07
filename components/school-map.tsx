@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   ChevronDown,
   ChevronUp,
@@ -16,6 +16,8 @@ import {
   DEFAULT_VIEWPORT_HEIGHT,
   MAX_ZOOM,
   MIN_ZOOM,
+  NORTH_UP_ROTATION,
+  SVG_VIEWBOX,
   SVG_VIEWBOX_HEIGHT,
   SVG_VIEWBOX_WIDTH,
   floorLabels,
@@ -23,11 +25,33 @@ import {
 import { buildings, buildingsById } from "@/lib/school-map/data"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
-import { clampPan, getTouchDist, getTouchMid } from "@/lib/school-map/zoom"
+import {
+  DEFAULT_VIEW,
+  clampPan,
+  getTouchAngle,
+  getTouchDist,
+  getTouchMid,
+  isDefaultView,
+  normalizeAngle,
+  rotateAt,
+  zoomAt,
+  type MapView,
+} from "@/lib/school-map/zoom"
 import { planGeometryByFloor } from "@/lib/school-map/plan"
 import { PLAN_LOD } from "@/lib/school-map/plan/style"
-import { renderBuildingShape, renderPlanGeometry } from "@/lib/school-map/render"
+import {
+  renderBuildingShape,
+  renderOutdoorAreas,
+  renderOutdoorLabels,
+  renderOutdoorMask,
+  renderPlanGeometry,
+} from "@/lib/school-map/render"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
+
+const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
+const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
+const isMapControl = (target: EventTarget | null) =>
+  target instanceof Element && Boolean(target.closest("[data-map-control]"))
 
 export function SchoolMap() {
   const [selected, setSelected] = useState<BuildingId | null>(null)
@@ -45,19 +69,27 @@ export function SchoolMap() {
   const [showProtectiveEquipment, setShowProtectiveEquipment] = useState(true)
   const optionsMenuRef = useRef<HTMLDivElement>(null)
 
-  const [zoom, setZoom] = useState(1)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
+  // Ansicht: Zoom, Verschiebung (px) und Drehung (Grad, im Uhrzeigersinn). Die Standardansicht
+  // (Zoom 1, keine Verschiebung, keine Drehung) zeigt genau den viewBox-Ausschnitt.
+  const [view, setView] = useState<MapView>(DEFAULT_VIEW)
+  const viewRef = useRef<MapView>(DEFAULT_VIEW)
+  const { zoom, pan, rotation } = view
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const mapShiftRef = useRef(0)
+  const animationRef = useRef<number | null>(null)
+  const [unitPx, setUnitPx] = useState(0)
+  const outdoorMaskId = `aussen-maske-${useId().replace(/:/g, "")}`
 
-  const isPinchingRef = useRef(false)
-  const lastPinchDistRef = useRef(0)
-  const isDraggingRef = useRef(false)
-  const lastMousePosRef = useRef({ x: 0, y: 0 })
-  const isTouchPanningRef = useRef(false)
-  const lastTouchPosRef = useRef({ x: 0, y: 0 })
-  const zoomRef = useRef(1)
+  const dragRef = useRef<{ mode: "pan" | "rotate"; x: number; y: number; angle: number; moved: number } | null>(null)
+  const pinchRef = useRef<{ dist: number; angle: number; mid: { x: number; y: number }; rotating: boolean; twist: number } | null>(null)
+  const touchPanRef = useRef<{ x: number; y: number; moved: number } | null>(null)
+  const suppressClickRef = useRef(false)
+  const compassRef = useRef<{ cx: number; cy: number; sx: number; sy: number; angle: number; moved: boolean } | null>(null)
+  const compassDraggedRef = useRef(false)
+  const pendingRevealRef = useRef<BuildingId | null>(null)
 
   const [viewportWidth, setViewportWidth] = useState(0)
   const [windowHeight, setWindowHeight] = useState(0)
@@ -67,10 +99,6 @@ export function SchoolMap() {
   const isFullscreen = isExpandToggled
 
   const sheet = useBottomSheet({ enabled: isFullscreen, viewportHeight: windowHeight })
-
-  useEffect(() => {
-    zoomRef.current = zoom
-  }, [zoom])
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
   // Fensterhöhe seit dem letzten resize-Ereignis geändert hat.
@@ -144,7 +172,7 @@ export function SchoolMap() {
     return getFloorDetails(buildingsById[selected], floor)
   }, [selected, floor])
 
-  const searchResults = useMemo(() => searchBuildings(query), [query])
+  const searchResults = useMemo(() => searchBuildings(query, floor), [query, floor])
 
   const closeSearchResults = useCallback(() => {
     setIsSearchOpen(false)
@@ -154,6 +182,7 @@ export function SchoolMap() {
   const handleResultSelect = useCallback((result: SearchResult) => {
     setFloor(result.floor)
     setSelected(result.id)
+    pendingRevealRef.current = result.id
     setQuery("")
     setIsSearchOpen(false)
     setActiveIndex(-1)
@@ -226,43 +255,126 @@ export function SchoolMap() {
     }
   }, [isOptionsMenuOpen])
 
-  const zoomTowards = useCallback(
-    (newZoom: number, clientX: number, clientY: number) => {
-      const container = containerRef.current
-      if (!container) return
+  // Pixel je Karteneinheit bei Zoom 1 (die SVG passt den viewBox ein)
+  const getUnit = useCallback(() => {
+    const layer = layerRef.current
+    if (!layer) return 0
+    return Math.min(layer.offsetWidth / SVG_VIEWBOX.width, layer.offsetHeight / SVG_VIEWBOX.height)
+  }, [])
 
-      const rect = container.getBoundingClientRect()
-      const cw = rect.width
-      const ch = rect.height
-      const prevZoom = zoomRef.current
-      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom))
+  // Bildschirmpunkt, um den gezoomt und gedreht wird (Mitte der Kartenebene ohne Transform)
+  const getOrigin = useCallback(() => {
+    const container = containerRef.current
+    const layer = layerRef.current
+    if (!container || !layer) return null
+    const rect = container.getBoundingClientRect()
+    return {
+      x: rect.left + layer.offsetWidth / 2,
+      y: rect.top + mapShiftRef.current + layer.offsetHeight / 2,
+    }
+  }, [])
 
-      const px = clientX - rect.left - cw / 2
-      const py = clientY - rect.top - ch / 2
-      const scale = clamped / prevZoom
-
-      setPan((prevPan) =>
-        clampPan(scale * (prevPan.x - px) + px, scale * (prevPan.y - py) + py, clamped, cw, ch)
-      )
-      zoomRef.current = clamped
-      setZoom(clamped)
+  const commitView = useCallback(
+    (next: MapView) => {
+      const v = { ...next, zoom: clampZoom(next.zoom) }
+      const clamped = { ...v, pan: clampPan(v, getUnit()) }
+      viewRef.current = clamped
+      setView(clamped)
     },
-    []
+    [getUnit]
   )
 
-  const resetZoom = () => {
-    zoomRef.current = 1
-    setZoom(1)
-    setPan({ x: 0, y: 0 })
-  }
+  const cancelAnimation = useCallback(() => {
+    if (animationRef.current !== null) cancelAnimationFrame(animationRef.current)
+    animationRef.current = null
+  }, [])
+
+  const animate = useCallback(
+    (frame: (t: number) => MapView, duration = 320) => {
+      cancelAnimation()
+      const start = performance.now()
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration)
+        commitView(frame(1 - Math.pow(1 - t, 3)))
+        animationRef.current = t < 1 ? requestAnimationFrame(step) : null
+      }
+      animationRef.current = requestAnimationFrame(step)
+    },
+    [cancelAnimation, commitView]
+  )
+
+  useEffect(() => cancelAnimation, [cancelAnimation])
+
+  const zoomTowards = useCallback(
+    (newZoom: number, clientX: number, clientY: number) => {
+      const origin = getOrigin()
+      if (!origin) return
+      commitView(zoomAt(viewRef.current, clampZoom(newZoom), { x: clientX - origin.x, y: clientY - origin.y }))
+    },
+    [commitView, getOrigin]
+  )
+
+  // dreht um einen Bildschirmpunkt (ohne Angabe: um die Kartenmitte)
+  const rotateBy = useCallback(
+    (delta: number, clientX?: number, clientY?: number) => {
+      const origin = getOrigin()
+      if (!origin) return
+      const q = clientX === undefined || clientY === undefined ? { x: 0, y: 0 } : { x: clientX - origin.x, y: clientY - origin.y }
+      const v = rotateAt(viewRef.current, delta, q)
+      commitView({ ...v, rotation: normalizeAngle(v.rotation) })
+    },
+    [commitView, getOrigin]
+  )
+
+  const panBy = useCallback(
+    (dx: number, dy: number) => {
+      const v = viewRef.current
+      commitView({ ...v, pan: { x: v.pan.x + dx, y: v.pan.y + dy } })
+    },
+    [commitView]
+  )
+
+  // Norden nach oben – dreht um die Kartenmitte, Zoom und Ausschnitt bleiben
+  const orientNorth = useCallback(() => {
+    const from = viewRef.current
+    const delta = normalizeAngle(NORTH_UP_ROTATION - from.rotation)
+    animate((t) => {
+      const v = rotateAt(from, delta * t, { x: 0, y: 0 })
+      return t >= 1 ? { ...v, rotation: normalizeAngle(v.rotation) } : v
+    })
+  }, [animate])
+
+  // zurück zur Standardansicht (wie vor dem Drehen/Verschieben)
+  const resetView = useCallback(() => {
+    const from = viewRef.current
+    const delta = normalizeAngle(-from.rotation)
+    animate((t) => ({
+      zoom: from.zoom + (1 - from.zoom) * t,
+      pan: { x: from.pan.x * (1 - t), y: from.pan.y * (1 - t) },
+      rotation: t >= 1 ? 0 : from.rotation + delta * t,
+    }))
+  }, [animate])
 
   // Beim Wechsel zwischen Vollbild und eingebetteter Ansicht ändert sich das
   // Seitenverhältnis – ein verschobener Ausschnitt würde danach verrutscht wirken.
+  // Die Drehung bleibt erhalten.
   useEffect(() => {
-    zoomRef.current = 1
-    setZoom(1)
-    setPan({ x: 0, y: 0 })
-  }, [isFullscreen])
+    cancelAnimation()
+    const next = { zoom: 1, pan: { x: 0, y: 0 }, rotation: viewRef.current.rotation }
+    viewRef.current = next
+    setView(next)
+  }, [isFullscreen, cancelAnimation])
+
+  // Maßstab für die Beschriftung der Außenanlagen (bleibt auf dem Bildschirm gleich groß)
+  useEffect(() => {
+    const el = layerRef.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const update = () => setUnitPx(getUnit())
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [getUnit, isFullscreen])
 
   // Im Vollbild scrollt nur noch das Sheet, nicht die Seite dahinter.
   useEffect(() => {
@@ -312,84 +424,159 @@ export function SchoolMap() {
   const handleWheel = useCallback(
     (e: WheelEvent) => {
       e.preventDefault()
+      cancelAnimation()
+      // Umschalt + Mausrad dreht die Karte um den Mauszeiger
+      if (e.shiftKey) {
+        rotateBy((e.deltaY || e.deltaX) * 0.15, e.clientX, e.clientY)
+        return
+      }
       const delta = -e.deltaY * 0.0015
-      const targetZoom = zoomRef.current + delta * zoomRef.current
-      zoomTowards(targetZoom, e.clientX, e.clientY)
+      zoomTowards(viewRef.current.zoom * (1 + delta), e.clientX, e.clientY)
     },
-    [zoomTowards]
+    [cancelAnimation, rotateBy, zoomTowards]
   )
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (zoomRef.current <= 1) return
-    isDraggingRef.current = true
-    lastMousePosRef.current = { x: e.clientX, y: e.clientY }
-  }, [])
-
-  const handleMouseMove = useCallback(
+  // Linke Maustaste: verschieben (bei jedem Zoom). Rechte Maustaste oder Strg/⌘ + linke Taste: drehen.
+  const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
-      if (!isDraggingRef.current) return
-      const dx = e.clientX - lastMousePosRef.current.x
-      const dy = e.clientY - lastMousePosRef.current.y
-      lastMousePosRef.current = { x: e.clientX, y: e.clientY }
-      const container = containerRef.current
-      if (!container) return
-      const { width: cw, height: ch } = container.getBoundingClientRect()
-      setPan((prev) => clampPan(prev.x + dx, prev.y + dy, zoomRef.current, cw, ch))
+      if (e.button !== 0 && e.button !== 2) return
+      cancelAnimation()
+      suppressClickRef.current = false
+      const origin = getOrigin()
+      dragRef.current = {
+        mode: e.button === 2 || e.ctrlKey || e.metaKey ? "rotate" : "pan",
+        x: e.clientX,
+        y: e.clientY,
+        angle: origin ? angleOf(e.clientX - origin.x, e.clientY - origin.y) : 0,
+        moved: 0,
+      }
     },
-    []
+    [cancelAnimation, getOrigin]
   )
 
-  const handleMouseUp = useCallback(() => {
-    isDraggingRef.current = false
-  }, [])
+  useEffect(() => {
+    const handleMove = (e: MouseEvent) => {
+      const drag = dragRef.current
+      if (!drag) return
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      drag.x = e.clientX
+      drag.y = e.clientY
+      drag.moved += Math.abs(dx) + Math.abs(dy)
+      // nach einem Ziehen soll das Loslassen keinen Raum auswählen
+      if (drag.moved > 4) suppressClickRef.current = true
+      if (drag.mode === "pan") {
+        panBy(dx, dy)
+        return
+      }
+      const origin = getOrigin()
+      if (!origin) return
+      const angle = angleOf(e.clientX - origin.x, e.clientY - origin.y)
+      const delta = normalizeAngle(angle - drag.angle)
+      drag.angle = angle
+      rotateBy(delta)
+    }
+    const handleUp = () => {
+      dragRef.current = null
+    }
+    window.addEventListener("mousemove", handleMove)
+    window.addEventListener("mouseup", handleUp)
+    return () => {
+      window.removeEventListener("mousemove", handleMove)
+      window.removeEventListener("mouseup", handleUp)
+    }
+  }, [getOrigin, panBy, rotateBy])
 
   const isEventInsideCard = (target: EventTarget | null) => {
     if (!(target instanceof Node)) return false
     return Boolean(cardRef.current?.contains(target))
   }
 
-  const handleTouchStart = useCallback((e: TouchEvent) => {
-    if (e.touches.length === 2) {
-      e.preventDefault()
-      isPinchingRef.current = true
-      isTouchPanningRef.current = false
-      lastPinchDistRef.current = getTouchDist(e.touches)
-      return
-    }
+  const startTouchPan = (touch: Touch) => {
+    touchPanRef.current = { x: touch.clientX, y: touch.clientY, moved: 0 }
+  }
 
-    if (e.touches.length === 1 && zoomRef.current > 1 && isEventInsideCard(e.target)) {
-      isTouchPanningRef.current = true
-      lastTouchPosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-    }
-  }, [])
+  // Ein Finger verschiebt, zwei Finger zoomen, verschieben und drehen (Drehen erst ab 12° Verdrehung,
+  // damit ein reines Zoomen die Karte nicht schief stellt).
+  const handleTouchStart = useCallback(
+    (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault()
+        cancelAnimation()
+        touchPanRef.current = null
+        pinchRef.current = {
+          dist: getTouchDist(e.touches),
+          angle: getTouchAngle(e.touches),
+          mid: getTouchMid(e.touches),
+          rotating: false,
+          twist: 0,
+        }
+        return
+      }
+
+      if (e.touches.length === 1 && isEventInsideCard(e.target) && !isMapControl(e.target)) {
+        cancelAnimation()
+        suppressClickRef.current = false
+        startTouchPan(e.touches[0])
+      }
+    },
+    [cancelAnimation]
+  )
 
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
-      if (e.touches.length === 2 && isPinchingRef.current) {
+      const pinch = pinchRef.current
+      if (e.touches.length === 2 && pinch) {
         e.preventDefault()
+        const origin = getOrigin()
+        if (!origin) return
         const dist = getTouchDist(e.touches)
+        const angle = getTouchAngle(e.touches)
         const mid = getTouchMid(e.touches)
-        const scale = dist / Math.max(lastPinchDistRef.current, 1)
-        zoomTowards(zoomRef.current * scale, mid.x, mid.y)
-        lastPinchDistRef.current = dist
-      } else if (e.touches.length === 1 && isTouchPanningRef.current) {
+        const q = { x: mid.x - origin.x, y: mid.y - origin.y }
+
+        let v = viewRef.current
+        v = { ...v, pan: { x: v.pan.x + mid.x - pinch.mid.x, y: v.pan.y + mid.y - pinch.mid.y } }
+        v = zoomAt(v, clampZoom((v.zoom * dist) / Math.max(pinch.dist, 1)), q)
+        const delta = normalizeAngle(angle - pinch.angle)
+        if (!pinch.rotating) {
+          pinch.twist += delta
+          if (Math.abs(pinch.twist) > 12) pinch.rotating = true
+        } else if (delta !== 0) {
+          v = rotateAt(v, delta, q)
+          v = { ...v, rotation: normalizeAngle(v.rotation) }
+        }
+        commitView(v)
+        pinch.dist = dist
+        pinch.angle = angle
+        pinch.mid = mid
+        suppressClickRef.current = true
+        return
+      }
+
+      const touchPan = touchPanRef.current
+      if (e.touches.length === 1 && touchPan) {
         e.preventDefault()
         const touch = e.touches[0]
-        const dx = touch.clientX - lastTouchPosRef.current.x
-        const dy = touch.clientY - lastTouchPosRef.current.y
-        lastTouchPosRef.current = { x: touch.clientX, y: touch.clientY }
-        const container = containerRef.current
-        if (!container) return
-        const { width: cw, height: ch } = container.getBoundingClientRect()
-        setPan((prev) => clampPan(prev.x + dx, prev.y + dy, zoomRef.current, cw, ch))
+        const dx = touch.clientX - touchPan.x
+        const dy = touch.clientY - touchPan.y
+        touchPan.x = touch.clientX
+        touchPan.y = touch.clientY
+        touchPan.moved += Math.abs(dx) + Math.abs(dy)
+        if (touchPan.moved > 6) suppressClickRef.current = true
+        panBy(dx, dy)
       }
     },
-    [zoomTowards]
+    [commitView, getOrigin, panBy]
   )
 
   const handleTouchEnd = useCallback((e: TouchEvent) => {
-    if (e.touches.length < 2) isPinchingRef.current = false
-    if (e.touches.length === 0) isTouchPanningRef.current = false
+    if (e.touches.length < 2 && pinchRef.current) {
+      pinchRef.current = null
+      // nach dem Zoomen mit dem verbleibenden Finger weiter verschieben
+      if (e.touches.length === 1) startTouchPan(e.touches[0])
+    }
+    if (e.touches.length === 0) touchPanRef.current = null
   }, [])
 
   useEffect(() => {
@@ -409,6 +596,66 @@ export function SchoolMap() {
     }
   }, [handleWheel, handleTouchStart, handleTouchMove, handleTouchEnd])
 
+  // Kompass: Tippen richtet nach Norden aus, Ziehen um den Kompass dreht die Karte frei.
+  const handleCompassPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    cancelAnimation()
+    compassDraggedRef.current = false
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const r = e.currentTarget.getBoundingClientRect()
+    const cx = r.left + r.width / 2
+    const cy = r.top + r.height / 2
+    compassRef.current = { cx, cy, sx: e.clientX, sy: e.clientY, angle: angleOf(e.clientX - cx, e.clientY - cy), moved: false }
+  }
+
+  const handleCompassPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const c = compassRef.current
+    if (!c) return
+    if (!c.moved && Math.hypot(e.clientX - c.sx, e.clientY - c.sy) > 4) c.moved = true
+    if (!c.moved) return
+    const angle = angleOf(e.clientX - c.cx, e.clientY - c.cy)
+    rotateBy(normalizeAngle(angle - c.angle))
+    c.angle = angle
+  }
+
+  const handleCompassPointerUp = () => {
+    compassDraggedRef.current = Boolean(compassRef.current?.moved)
+    compassRef.current = null
+  }
+
+  const handleCompassKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+    e.preventDefault()
+    rotateBy(e.key === "ArrowLeft" ? -15 : 15)
+  }
+
+  // Ein Suchtreffer außerhalb des sichtbaren Ausschnitts (z. B. eine Straße) wird in die Mitte geholt.
+  useEffect(() => {
+    const id = pendingRevealRef.current
+    if (!id || id !== selected) return
+    pendingRevealRef.current = null
+    const el = document.getElementById(id)
+    const container = containerRef.current
+    const origin = getOrigin()
+    const unit = getUnit()
+    if (!(el instanceof SVGGraphicsElement) || !container || !origin || !(unit > 0)) return
+    const box = el.getBBox()
+    const from = viewRef.current
+    const rad = (from.rotation * Math.PI) / 180
+    const ex = box.x + box.width / 2 - SVG_VIEWBOX.width / 2
+    const ey = box.y + box.height / 2 - SVG_VIEWBOX.height / 2
+    const k = from.zoom * unit
+    const sx = origin.x + from.pan.x + k * (Math.cos(rad) * ex - Math.sin(rad) * ey)
+    const sy = origin.y + from.pan.y + k * (Math.sin(rad) * ex + Math.cos(rad) * ey)
+    const rect = container.getBoundingClientRect()
+    const top = isFullscreen ? Math.max(rect.top, searchBottom) : rect.top
+    const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheet.visibleHeight) : rect.bottom
+    // Ziel soll deutlich im Bild liegen, nicht nur am Rand
+    const margin = Math.max(24, 0.15 * Math.min(rect.width, bottom - top))
+    if (sx > rect.left + margin && sx < rect.right - margin && sy > top + margin && sy < bottom - margin) return
+    const target = { x: from.pan.x + origin.x - sx, y: from.pan.y + origin.y - sy }
+    animate((t) => ({ ...from, pan: { x: from.pan.x + (target.x - from.pan.x) * t, y: from.pan.y + (target.y - from.pan.y) * t } }), 420)
+  }, [selected, floor, animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight])
+
   // Im Vollbild wandern die unteren Bedienelemente mit dem Sheet nach oben.
   const controlsBottom = Math.min(sheet.visibleHeight + 12, Math.round(windowHeight * 0.5))
   const sheetMotion = sheet.isDragging ? "none" : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)"
@@ -426,6 +673,9 @@ export function SchoolMap() {
     isFullscreen && windowHeight > 0
       ? Math.round((searchBottom + (windowHeight - sheet.visibleHeight)) / 2 - windowHeight / 2)
       : 0
+  useEffect(() => {
+    mapShiftRef.current = mapShift
+  }, [mapShift])
 
   return (
     <div
@@ -529,7 +779,7 @@ export function SchoolMap() {
                           {result.building.name}
                         </span>
                         <span className="shrink-0 rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
-                          Etage {result.floor}
+                          {result.building.style === "outdoor" ? "Außen" : `Etage ${result.floor}`}
                         </span>
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -561,15 +811,18 @@ export function SchoolMap() {
           <div
             ref={containerRef}
             className={cn(
-              "select-none overflow-hidden touch-none",
-              isFullscreen ? "h-full w-full" : "rounded-lg",
-              zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+              "cursor-grab select-none overflow-hidden touch-none active:cursor-grabbing",
+              isFullscreen ? "h-full w-full" : "rounded-lg"
             )}
             style={isFullscreen ? undefined : { height: baseViewportHeight }}
             onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
+            onContextMenu={(e) => e.preventDefault()}
+            onClickCapture={(e) => {
+              if (!suppressClickRef.current) return
+              suppressClickRef.current = false
+              e.stopPropagation()
+              e.preventDefault()
+            }}
           >
             <div
               className={isFullscreen ? "h-full w-full" : undefined}
@@ -580,20 +833,25 @@ export function SchoolMap() {
               }}
             >
             <div
+              ref={layerRef}
               className={isFullscreen ? "h-full w-full" : undefined}
               style={{
-                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transform: `translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg) scale(${zoom})`,
                 transformOrigin: "center center",
-                transition: isDraggingRef.current ? "none" : "transform 0.05s linear",
                 willChange: "transform",
               }}
             >
+              {/* overflow sichtbar: Straßen, Parkplätze usw. reichen über den Standardausschnitt hinaus */}
               <svg
-                viewBox="0 0 155.79399 88.953056"
+                viewBox={`0 0 ${SVG_VIEWBOX.width} ${SVG_VIEWBOX.height}`}
                 className={cn("block", isFullscreen ? "h-full w-full" : "h-auto w-full")}
+                style={{ overflow: "visible" }}
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
+                {renderOutdoorMask(outdoorMaskId)}
+                {renderOutdoorAreas({ maskId: outdoorMaskId, onSelect: handleSelect })}
+                {renderOutdoorLabels({ rotation, unitsPerPx: unitPx > 0 ? 1 / (zoom * unitPx) : 0 })}
                 {buildings
                   .filter((b) => b.floors[floor].visual === "disabled")
                   .map((b) =>
@@ -630,7 +888,7 @@ export function SchoolMap() {
                       onSelect: handleSelect,
                     })
                   )}
-                {planGeometryByFloor[floor].map((g) => renderPlanGeometry(g, zoom))}
+                {planGeometryByFloor[floor].map((g) => renderPlanGeometry(g, zoom, rotation))}
                 {showProtectiveEquipment &&
                   zoom >= PLAN_LOD.details &&
                   buildings
@@ -642,6 +900,7 @@ export function SchoolMap() {
                         floor,
                         selected,
                         zoom,
+                        rotation,
                         onSelect: handleSelect,
                       })
                     )}
@@ -652,6 +911,7 @@ export function SchoolMap() {
                       floor,
                       selected,
                       zoom,
+                      rotation,
                       onSelect: handleSelect,
                     })
                   : null}
@@ -669,6 +929,7 @@ export function SchoolMap() {
             )}
             role="group"
             aria-label="Kartenoptionen"
+            data-map-control
           >
             <button
               type="button"
@@ -728,6 +989,38 @@ export function SchoolMap() {
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (compassDraggedRef.current) {
+                  compassDraggedRef.current = false
+                  return
+                }
+                orientNorth()
+              }}
+              onPointerDown={handleCompassPointerDown}
+              onPointerMove={handleCompassPointerMove}
+              onPointerUp={handleCompassPointerUp}
+              onPointerCancel={handleCompassPointerUp}
+              onKeyDown={handleCompassKeyDown}
+              className={cn(
+                "flex h-9 w-9 touch-none items-center justify-center rounded-md transition-colors duration-200",
+                "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              )}
+              aria-label="Karte nach Norden ausrichten (Pfeiltasten drehen die Karte)"
+              title="Nach Norden ausrichten – zum Drehen den Kompass ziehen, zwei Finger drehen oder mit Rechtsklick ziehen"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                style={{ transform: `rotate(${rotation - NORTH_UP_ROTATION}deg)` }}
+                aria-hidden="true"
+              >
+                <path d="M12 2.5 L16 12 H8 Z" className="fill-red-500" />
+                <path d="M12 21.5 L8 12 H16 Z" className="fill-current" />
+              </svg>
+            </button>
           </div>
 
           <div
@@ -740,6 +1033,7 @@ export function SchoolMap() {
             style={controlsStyle}
             role="group"
             aria-label="Etagenauswahl"
+            data-map-control
           >
             {([1, 2, 3] as Floor[]).map((f) => (
               <button
@@ -759,9 +1053,11 @@ export function SchoolMap() {
             ))}
           </div>
 
-          {zoom > 1 && (
+          {!isDefaultView(view) && (
             <button
-              onClick={resetZoom}
+              type="button"
+              onClick={resetView}
+              data-map-control
               style={controlsStyle}
               className={cn(
                 "absolute z-20 border px-3 py-1.5 text-xs font-medium transition-all duration-200",
@@ -778,7 +1074,8 @@ export function SchoolMap() {
 
         {!isFullscreen && (
           <p className="text-balance text-center text-sm leading-relaxed text-muted-foreground md:text-base">
-            Klicke auf ein Gebäude oder einen Bereich, um mehr zu erfahren.
+            Klicke auf ein Gebäude oder einen Bereich, um mehr zu erfahren. Ziehen verschiebt die Karte; drehen
+            lässt sie sich mit zwei Fingern, mit Rechtsklick + Ziehen oder am Kompass.
           </p>
         )}
       </div>
@@ -811,7 +1108,9 @@ export function SchoolMap() {
                 </h2>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
                   {selected
-                    ? `${floorLabels[floor]} · ${selectedDetails?.rooms.length ?? 0} Räume & Bereiche`
+                    ? buildingsById[selected].style === "outdoor"
+                      ? "Außenbereich"
+                      : `${floorLabels[floor]} · ${selectedDetails?.rooms.length ?? 0} Räume & Bereiche`
                     : "Tippe auf ein Gebäude, um Details zu sehen"}
                 </p>
               </div>
@@ -854,7 +1153,7 @@ export function SchoolMap() {
             {selected && selectedDetails ? (
               <>
                 <span className="inline-flex rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-                  {floorLabels[floor]}
+                  {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
                 </span>
                 <p className="mt-3 leading-relaxed text-muted-foreground">
                   {selectedDetails.description}
@@ -896,7 +1195,7 @@ export function SchoolMap() {
                 {buildingsById[selected].name}
               </h2>
               <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
-                Etage {floor}
+                {buildingsById[selected].style === "outdoor" ? "Außenbereich" : `Etage ${floor}`}
               </span>
             </div>
             <p className="leading-relaxed text-muted-foreground">{selectedDetails.description}</p>

@@ -54,9 +54,9 @@ Grundrisse aus Fotos werden in diese Umrisse eingepasst, nicht umgekehrt.
 
 ## 4. Design-System (verbindlich für alle Gebäude)
 
-Maßstab: 1 Karteneinheit ≈ 1 m. Alle Maße unten in Karteneinheiten. Gezoomt wird per CSS-Transform
-(`scale(zoom)`, 1–5); Linien in Karteneinheiten wachsen also mit, wie bei einem echten Bauplan.
-Zentrale Werte stehen in `lib/school-map/plan/style.ts` – **nur dort ändern**.
+Maßstab: 1 Karteneinheit ≈ 1 m. Alle Maße unten in Karteneinheiten. Gezoomt, verschoben und gedreht wird per
+CSS-Transform (`translate(pan) rotate(Drehung) scale(zoom)`, Zoom 0,5–5); Linien in Karteneinheiten wachsen also
+mit, wie bei einem echten Bauplan. Zentrale Werte stehen in `lib/school-map/plan/style.ts` – **nur dort ändern**.
 
 | Element | Darstellung |
 |---|---|
@@ -70,6 +70,9 @@ Zentrale Werte stehen in `lib/school-map/plan/style.ts` – **nur dort ändern**
 | Schutzeinrichtungen | Schilder Brandmelder/Feuerlöscher (0,8 groß, aufrecht), standardmäßig eingeblendet, über das Menü (⋮) „Schutzeinrichtungen aus-/einblenden“ schaltbar |
 | Raumbeschriftung | Kurzname (+ Raumnummer, falls bekannt), entlang der Gebäudeachse, Schrift automatisch an Raumgröße angepasst, max. 0,9 |
 | Flure, Treppenhäuser, Foyers | ganz leicht hinterlegt (Verkehrsflächen), alle anderen Räume transparent |
+| Außenanlagen | unter den Gebäuden, auf allen Etagen, unter Gebäudeumrissen ausgeblendet (Maske): Straßen hellgrau, Parkplätze grau mit blauem „P“, Höfe sandfarben, Grünflächen grün, Sportflächen rot – alles stark zurückgenommen (`OUTDOOR_STYLE`) |
+| Beschriftung Außenanlagen | feste Bildschirmgröße (Straßen 11 px, Flächen 10 px kursiv, „P“ 14 px), immer aufrecht; Flächennamen nur, wenn sie hineinpassen; Straßennamen wiederholt, Wiederholungen fallen weg, wenn sie zu dicht stehen |
+| Drehung | Raumnamen und Straßennamen werden um 180° gewendet, sobald sie auf dem Kopf stünden; Schilder und Flächennamen bleiben waagerecht |
 
 Fensterregeln je Raumart: Unterricht/Fachraum/Büro/Halle: Fensterband (Fenster 1,35, Pfeiler 0,45);
 Flur/Treppe/Foyer: Fenster alle ~3 m; WC/Lager/Sammlung: ein Fenster pro Außenwandstück;
@@ -79,7 +82,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 
 | Zoom | sichtbar |
 |---|---|
-| immer | Gebäude, Außenwände, Räume (Innenwände), Auswahl/Suche |
+| immer | Gebäude, Außenwände, Räume (Innenwände), Außenanlagen mit Beschriftung, Auswahl/Suche |
 | ab 1,8 | Türen, Fenster, Treppen, Aufzüge, Außentreppen, Schutzeinrichtungs-Schilder (wenn eingeblendet) |
 | ab 2,6 | Raumbeschriftungen |
 
@@ -91,7 +94,20 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   und die Detail-Geometrie (Wände, Fenster, Türen, Treppen, Beschriftung). Reine Funktionen.
 - `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`).
 - `lib/school-map/plan/index.ts` – Liste aller Grundrisse, fertige Räume und Detail-Ebenen je Etage.
-- `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen.
+- `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen, außerdem die
+  Außenanlagen (Maske unter allen Gebäude- und Grundriss-Umrissen, klickbare Flächen, Beschriftung).
+- `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) in
+  Kartenkoordinaten, aus dem Luftbild abgelesen; `WORLD_BOUNDS` = Ausdehnung des Luftbilds. Die Flächen sind als
+  `BuildingData` mit `style: "outdoor"` auf allen Etagen klickbar (`visual: "none"`, eigene Ebene) und erscheinen in
+  der Suche einmal – auf der gerade gezeigten Etage, Kennzeichen „Außen“.
+- `lib/school-map/zoom.ts` – Ansicht (`MapView`: Zoom, Verschiebung, Drehung) und ihre Mathematik: Zoomen/Drehen um
+  einen Bildschirmpunkt, Begrenzung (der Kartenpunkt in der Bildmitte bleibt in `WORLD_BOUNDS`). Bedienung: Ziehen =
+  verschieben (bei jedem Zoom), Mausrad = zoomen, Umschalt + Mausrad / Rechtsklick + Ziehen / Strg + Ziehen = drehen,
+  zwei Finger = zoomen, verschieben und (ab 12° Verdrehung) drehen, Kompass: Tippen = Norden oben, Ziehen = drehen,
+  Pfeiltasten = ±15°. „Zoom zurücksetzen“ erscheint, sobald die Ansicht von der Standardansicht abweicht, und stellt
+  Zoom 1, keine Verschiebung, keine Drehung wieder her – das ist genau der bisherige Ausschnitt.
+- Norden: Die Karte ist fast genordet; laut Luftbild steht Norden 0,18° gegen den Uhrzeigersinn
+  (`NORTH_UP_ROTATION` = 0,18° in `constants.ts`). Der Kompass dreht auf diesen Winkel.
 - Grundrisse arbeiten in einem **lokalen Koordinatensystem in Metern**: x entlang der Gebäudeachse,
   y quer dazu („oben“ auf dem Fluchtplan-Foto). Ein `Frame` (Ursprung + Winkel) bildet auf die Karte ab.
   Der gemeinsame Campus-Rahmen `CAMPUS_FRAME` passt für Haus 1, Foyer und Haus 2 (Ursprung = südliche
@@ -145,6 +161,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M13 Erweiterung 2024 zugeordnet und gebaut: Plan 1 = Essenraum (Ebene 1), Plan 2/5 = Haus 5 EG/OG
 - [x] M14 Raumnummern aus der isometrischen Karte zuordnen (Haus 1 EG/OG, Haus 2 EG/OG; Haus 3 und Feldschule hatten sie schon)
 - [x] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
+- [x] M16 Karte drehbar (Kompass/Norden, Gesten), verschiebbar bei jedem Zoom, herauszoombar bis 0,5; Außenanlagen
+  (Höfe, Sportflächen, Parkplätze, Prenzlauer Chaussee, Langer Grund) nach Luftbild – **Namen teils vorläufig**
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -335,6 +353,25 @@ Ablauf jeder Sitzung:
     Wänden, Schacht zwischen Werkstatt und Kunst in Haus 1 UG). Browser: Klicktest Ebene 1/2/3 – 79/76/52 klickbare
     Flächen, alle erreichbar; Suche findet die neuen Räume; keine Konsolen- oder Serverfehler.
 
+- 07.12.2026, Mittag (Auftrag: Karte per Knopf nach Norden ausrichten und frei drehen; Höfe, Sportplätze/-anlagen,
+  Parkplätze, Prenzlauer Chaussee und Langer Grund einzeichnen; Standardausschnitt bleibt, aber weiter verschieben und
+  herauszoomen) – **M16 fertig.**
+  - Luftbild (Google Maps, vom Nutzer, Norden oben) über eine Ähnlichkeitstransformation an 17 Gebäudeecken an die
+    Karte angepasst (Restfehler ≤ 2,4 m, 5,94 px/m, Drehung −0,18°). Formel und Werte stehen in `outdoor.ts`.
+  - Flächen: Schulhof, Innenhof mit Sammelplatz (Sammelplatz laut Übersicht auf Erweiterung Plan 5), Hof an der
+    Feldschule, Garten zwischen Haus 1 und Haus 3, Hof nördlich von Haus 2, Kleinspielfeld (≈ 22 × 26 m, rot, u. a.
+    Basketball), Laufbahn (≈ 90 m), Parkplatz an der Prenzlauer Chaussee (mit Zufahrt), Parkplatz am Langen Grund.
+    Höfe folgen den Gebäudeumrissen, die übrigen Flächen sind aus dem Luftbild abgelesen.
+  - Straßen: Mittellinie durch die Straßennamen des Luftbilds, 20 m über das Bild hinaus verlängert; Breite geschätzt
+    (Prenzlauer Chaussee 9 m, Langer Grund 5 m). Der Lange Grund ist auf dem Luftbild kaum als Fahrbahn zu erkennen.
+  - Ansicht: Standardansicht unverändert (gleicher Transform, gleiche SVG-Größe); die SVG zeichnet jetzt über ihren
+    viewBox hinaus (`overflow: visible`), deshalb sind im Vollbild und am unteren Rand der eingebetteten Karte auch
+    Teile der Umgebung zu sehen. Beim Wechsel ins Vollbild bleibt die Drehung erhalten. Suchtreffer außerhalb des
+    sichtbaren Bereichs (z. B. Parkplatz am Langen Grund) werden in die Mitte geholt.
+  - Prüfung im Browser: Klicktest Etage 1/2/3 – weiterhin 79/76/52 Gebäudeflächen erreichbar, dazu je 11 Außenflächen
+    (auch außerhalb des alten Ausschnitts); Drehen per Rechtsklick-Ziehen und Zwei-Finger-Geste, Kompass, Zurücksetzen,
+    Suche, Vollbild auf Handygröße; Raumnamen und Schilder bleiben gedreht lesbar; keine Konsolen- oder Serverfehler.
+
 ## 11. Offene Fragen
 
 - **Haus 1 UG (M9) – bitte bestätigen:** Liegt der Gang mit Pumi, WC-D und den beiden Treppenräumen unter dem Foyer,
@@ -348,3 +385,8 @@ Ablauf jeder Sitzung:
 - Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
   Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
+- **Außenanlagen (M16) – Namen bitte prüfen:** Wie heißen die Höfe an der Schule (Schulhof, Innenhof, Hof an der
+  Feldschule, Garten zwischen Haus 1 und Haus 3, Hof nördlich von Haus 2)? Ist die Sandfläche neben der Feldschule ein
+  Pausenhof oder eine Sportfläche (Beachvolleyball/Weitsprung)? Ist die rote Bahn eine Sprintbahn, und gibt es eine
+  Weitsprunggrube? Ist der Parkplatz am Langen Grund ein Schulparkplatz? Gibt es weitere Parkplätze (z. B. an der
+  Zufahrt vom Langen Grund östlich von Haus 1)?

@@ -1,5 +1,5 @@
 import type { BuildingData, Floor } from "../types"
-import { buildFloorPlan, type PlanGeometry } from "./engine"
+import { buildFloorPlan, toMap, type PlanGeometry } from "./engine"
 import { essenraumEg } from "./plans/essenraum"
 import { feldschuleEg } from "./plans/feldschule-eg"
 import { haus1Eg } from "./plans/haus1-eg"
@@ -37,6 +37,11 @@ export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
 
 export const planGeometryByFloor: Record<Floor, PlanGeometry[]> = { 1: [], 2: [], 3: [] }
 for (const b of built) planGeometryByFloor[b.plan.floor].push(b.geometry)
+
+// outlines of all plans on all floors (map units) – the outdoor layer is cut out under them
+export const planFootprints: string[] = FLOOR_PLANS.flatMap((p) =>
+  p.outline.map((ring) => `M${ring.map((pt) => toMap(p.frame, pt).map((v) => +v.toFixed(3)).join(",")).join("L")}Z`)
+)
 
 // buildings whose overall outline is replaced by a detailed plan on that floor
 export const plannedFloors: { building: string; floor: Floor }[] = FLOOR_PLANS.flatMap((p) =>

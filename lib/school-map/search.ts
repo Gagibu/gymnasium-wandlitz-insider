@@ -14,14 +14,16 @@ export const normalize = (value: string) =>
 export const getFloorDetails = (building: BuildingData, targetFloor: Floor): FloorDetails =>
   building.floorDetails?.[targetFloor] ?? { description: building.description, rooms: building.rooms }
 
-export const searchBuildings = (rawQuery: string): SearchResult[] => {
+// Outdoor areas exist on every floor; they are listed once, on the floor currently shown.
+export const searchBuildings = (rawQuery: string, currentFloor: Floor = 1): SearchResult[] => {
   const query = normalize(rawQuery)
   if (!query) return []
 
   const results: SearchResult[] = []
 
   for (const building of buildings) {
-    const clickableFloors = ALL_FLOORS.filter((f) => building.floors[f].clickable)
+    const clickableFloors =
+      building.style === "outdoor" ? [currentFloor] : ALL_FLOORS.filter((f) => building.floors[f].clickable)
     if (clickableFloors.length === 0) continue
 
     const name = normalize(building.name)
