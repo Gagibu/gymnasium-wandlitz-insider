@@ -46,17 +46,35 @@ export const haus1Ug: FloorPlan = {
     { key: "pumi", name: "Putzmittelraum", label: "Pumi", kind: "lager", poly: rect(25.45, -10.8, 27.94, -9.07) },
     { key: "wc-d", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(25.45, -9.07, 27.94, -5.88) },
     // Mitteltrakt, Südreihe (Foto oben)
-    { key: "vorb-musik", name: "Vorbereitung/Sammlung Musik", label: "Vorb. Musik", kind: "lager", poly: rect(18.24, 0, 22.43, 3.37) },
-    { key: "vorb-kunst", name: "Vorbereitung/Sammlung Kunst", label: "Vorb. Kunst", kind: "lager", poly: rect(14.23, 0, 18.24, 3.37) },
+    // Nutzungen und Nummern nach der Skizze des Nutzers (PDF 28.07.2026, Seite 8): beide Vorbereitungsräume gehören
+    // heute zu Kunst, der Werkstattbereich ist der Hausmeister; die großen Räume sind 011 (Kunst) und 013.
+    {
+      key: "vorb-musik",
+      name: "Vorbereitung Kunst 2",
+      label: "Vorb. Kunst",
+      kind: "lager",
+      description: "Vorbereitungsraum Kunst vor Raum 013; auf dem Fluchtplan von 2011 noch als Vorbereitung/Sammlung Musik eingetragen.",
+      poly: rect(18.24, 0, 22.43, 3.37),
+    },
+    { key: "vorb-kunst", name: "Vorbereitung Kunst", label: "Vorb. Kunst", kind: "lager", poly: rect(14.23, 0, 18.24, 3.37) },
     { key: "serverraum", name: "Serverraum", kind: "technik", windows: 1, poly: [[14.23, 0], [14.23, 3.37], [12.31, 3.37], [12.31, 2.29], [11.35, 2.29], [11.35, 0]] },
     { key: "wc", name: "WC", kind: "wc", poly: rect(10.23, 0, 11.35, 2.29) },
     { key: "vorraum", name: "Vorraum", kind: "flur", poly: [[10.23, 0], [8.1, 0], [8.1, 3.37], [12.31, 3.37], [12.31, 2.29], [10.23, 2.29]] },
-    { key: "werkstatt", name: "Hausmeister/Werkstatt", label: "Werkstatt", kind: "sonstiges", windows: 2, poly: [[1.65, 0], [8.1, 0], [8.1, 3.25], [7.48, 3.25], [7.48, 5.13], [1.65, 5.13]] },
+    { key: "werkstatt", name: "Hausmeister/Werkstatt", label: "Hausmeister", kind: "sonstiges", windows: 2, poly: [[1.65, 0], [8.1, 0], [8.1, 3.25], [7.48, 3.25], [7.48, 5.13], [1.65, 5.13]] },
     { key: "har-elektro", name: "HAR-Elektro (Hausanschlussraum)", label: "HAR-Elektro", kind: "technik", poly: rect(8.23, 3.37, 11.31, 5.13) },
     { key: "flur", name: "Flur", kind: "flur", poly: rect(11.31, 3.37, 22.43, 5.13) },
     // Nordreihe (Foto unten)
-    { key: "musik", name: "Fachraum Musik", label: "Musik", kind: "fachraum", poly: rect(14.23, 5.13, 22.43, 12.74) },
-    { key: "kunst", name: "Fachraum Kunst", label: "Kunst", kind: "fachraum", poly: [[4.92, 5.13], [7.48, 5.13], [7.48, 6.11], [8.23, 6.11], [8.23, 5.13], [14.23, 5.13], [14.23, 10.33], [4.92, 10.33]] },
+    {
+      key: "musik",
+      name: "Fachraum 013",
+      label: "Fachraum",
+      number: "013",
+      kind: "fachraum",
+      description:
+        "Auf dem Fluchtplan von 2011 der Fachraum Musik. Musik ist inzwischen in Haus 5 (Raum 155); die Skizze nennt nur die Nummer 013, die beiden Vorbereitungsräume davor gehören zu Kunst.",
+      poly: rect(14.23, 5.13, 22.43, 12.74),
+    },
+    { key: "kunst", name: "Fachraum Kunst 011", label: "Kunst", number: "011", kind: "fachraum", poly: [[4.92, 5.13], [7.48, 5.13], [7.48, 6.11], [8.23, 6.11], [8.23, 5.13], [14.23, 5.13], [14.23, 10.33], [4.92, 10.33]] },
     { key: "vorb-sammlung", name: "Vorbereitung/Sammlung", label: "Vorb./Sammlung", kind: "lager", poly: rect(1.65, 5.13, 4.92, 10.33) },
     // Ostteil: Cafeteria mit Küche (Raum 002 laut Etagentafel „Cafeteria/Kiosk“)
     {

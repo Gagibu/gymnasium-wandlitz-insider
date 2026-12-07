@@ -121,13 +121,13 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       2: {
         description:
-          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik mit Vorbereitungsraum, die DS-Sammlung, ein Präsentationsraum, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
-        rooms: ["Fachraum Musik", "Vorbereitung Musik", "DS-Sammlung", "Präsentationsraum", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
+          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik (155) mit Vorbereitungsraum, die DS-Sammlung, ein Präsentationsraum, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
+        rooms: ["Fachraum Musik (155)", "Vorbereitung Musik", "DS-Sammlung", "Präsentationsraum", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
       3: {
         description:
-          "Im Obergeschoss von Haus 5 liegen ein Unterrichtsraum, ein großer, durch eine Trennwand teilbarer Gruppen- und Konferenzraum, ein Besprechungsraum mit Teeküche und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zum Treppenraum Ost von Haus 2.",
-        rooms: ["Allg. Unterricht", "Gruppenraum", "Konferenzraum", "Besprechungsraum mit Teeküche", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
+          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine Trennwand teilbarer Gruppen- und Konferenzraum, ein Besprechungsraum mit Teeküche und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zum Treppenraum Ost von Haus 2.",
+        rooms: ["Informatik (255)", "Gruppenraum", "Konferenzraum", "Besprechungsraum mit Teeküche", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
     },
   },
@@ -184,8 +184,8 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       1: {
         description:
-          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die Fachräume Musik und Kunst mit ihren Vorbereitungsräumen, der Serverraum, die Hausmeisterwerkstatt und mehrere Lagerräume.",
-        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Musik", "Fachraum Kunst", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
+          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, der Fachraum Kunst (011) und der Fachraum 013 (früher Musik) mit zwei Kunst-Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume.",
+        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Kunst (011)", "Fachraum 013", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
       },
       2: {
         description:

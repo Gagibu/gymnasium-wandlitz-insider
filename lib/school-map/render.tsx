@@ -2,7 +2,7 @@ import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
 import { buildingFootprints } from "./data"
-import { outdoorShapes, WORLD_BOUNDS } from "./outdoor"
+import { fenceShape, outdoorShapes, WORLD_BOUNDS } from "./outdoor"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
 import { OUTDOOR_STYLE, PLAN_LOD, PLAN_STYLE } from "./plan/style"
@@ -207,10 +207,25 @@ type OutdoorArgs = {
   onSelect: (id: BuildingId) => void
 }
 
-// Clickable outdoor areas below the buildings.
+// Clickable outdoor areas below the buildings, plus the stairs' steps, the school fence and its gates.
 export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
   return (
     <g mask={`url(#${maskId})`}>
+      <path
+        d={fenceShape.d}
+        className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.fence)}
+        style={{ strokeWidth: OUTDOOR_STYLE.fenceWidth, strokeDasharray: OUTDOOR_STYLE.fenceDash }}
+        aria-hidden="true"
+      />
+      {fenceShape.gates.map((gate) => (
+        <path
+          key={gate.name}
+          d={gate.d}
+          className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.gate)}
+          style={{ strokeWidth: OUTDOOR_STYLE.gateWidth, strokeLinecap: "round" }}
+          aria-hidden="true"
+        />
+      ))}
       {outdoorShapes.map((shape) => (
         <path
           key={shape.id}
@@ -234,6 +249,17 @@ export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
           }}
         />
       ))}
+      {outdoorShapes.map((shape) =>
+        shape.steps ? (
+          <path
+            key={`${shape.id}-stufen`}
+            d={shape.steps}
+            className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.steps)}
+            style={{ strokeWidth: OUTDOOR_STYLE.stepsWidth }}
+            aria-hidden="true"
+          />
+        ) : null
+      )}
     </g>
   )
 }
@@ -250,7 +276,7 @@ const keptStreetLabel = (labels: [number, number][], index: number, room: number
     .slice(0, index)
     .every(([px, py], j) => !keptStreetLabel(labels, j, room) || Math.hypot(px - labels[index][0], py - labels[index][1]) >= room)
 
-// Names of streets and areas plus parking signs – constant size on screen, always upright.
+// Names of streets and areas plus parking and fire-brigade signs – constant size on screen, always upright.
 export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArgs) {
   if (!(u > 0) || !Number.isFinite(u)) return null
   return (
@@ -258,11 +284,12 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
       {outdoorShapes.flatMap((shape) =>
         shape.labels.map(([x, y], i) => {
           const key = `${shape.id}-${i}`
-          if (shape.kind === "parkplatz") {
-            const size = OUTDOOR_STYLE.parkingSignPx * u
+          if (shape.kind === "parkplatz" || shape.kind === "feuerwehr") {
+            const sign = OUTDOOR_STYLE.signs[shape.kind]
+            const size = OUTDOOR_STYLE.signPx * u
             return (
               <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
-                <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className="fill-blue-600" />
+                <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
                 <text
                   y={size * 0.04}
                   textAnchor="middle"
@@ -270,7 +297,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
                   className="fill-white font-bold"
                   style={{ fontSize: size * 0.78 }}
                 >
-                  P
+                  {sign.text}
                 </text>
               </g>
             )

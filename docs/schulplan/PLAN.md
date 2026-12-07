@@ -162,7 +162,10 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M14 Raumnummern aus der isometrischen Karte zuordnen (Haus 1 EG/OG, Haus 2 EG/OG; Haus 3 und Feldschule hatten sie schon)
 - [x] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
 - [x] M16 Karte drehbar (Kompass/Norden, Gesten), verschiebbar bei jedem Zoom, herauszoombar bis 0,5; Außenanlagen
-  (Höfe, Sportflächen, Parkplätze, Prenzlauer Chaussee, Langer Grund) nach Luftbild – **Namen teils vorläufig**
+  (Höfe, Sportflächen, Parkplätze, Prenzlauer Chaussee, Langer Grund) nach Luftbild – Namen seit M17 nach der Skizze
+- [x] M17 Abgleich mit der PDF-Skizze des Nutzers (`Gymnasium Wandlitz Karte_260728_230756.pdf`): Raumnummern/-namen
+  Haus 3, Haus 1 UG, Haus 5, Mensa; Hof 1–3, Sprintbahn, Beach-Volleyballfeld, Basketballplatz, Fahrradständer,
+  Außentreppen, Zaun mit Toren, Feuerwehrstellplatz – **offene Punkte in §11**
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -372,21 +375,64 @@ Ablauf jeder Sitzung:
     (auch außerhalb des alten Ausschnitts); Drehen per Rechtsklick-Ziehen und Zwei-Finger-Geste, Kompass, Zurücksetzen,
     Suche, Vollbild auf Handygröße; Raumnamen und Schilder bleiben gedreht lesbar; keine Konsolen- oder Serverfehler.
 
+- 07.12.2026, Nachmittag (Auftrag: alles noch einmal mit den Fotos und der neuen PDF-Skizze abgleichen, am Ende alle
+  Fragen zusammenfassen) – **M17.**
+  - PDF: 11 Seiten. Seite 1 = gedrehtes Luftbild mit Straßennamen, Seiten 2–4 = Ebenen-Überlagerungen, Seite 8 =
+    handgezeichnete Skizze mit Raumnummern/-namen und Außenanlagen, Seite 9 = Legende (rot Zaun, dunkelgrün Tore,
+    hellblau Sportanlagen, lila Treppen, dunkelblau Parkplätze, hellgrün Fahrradständer, rosa/gelb Eingänge, F =
+    Feuerwehrstellplatz) und Drohnenfoto. Die Seiten sind in den Achsen von `CAMPUS_FRAME` gezeichnet.
+  - Bezug zur Karte: Das Luftbild von Seite 1 (eingebettetes Bild, 1272 × 1987 px) per SIFT-Merkmalsabgleich auf das
+    Luftbild der Karte bezogen (1651 Punktpaare, Restfehler 0,5 px, Maßstab 0,588, Drehung −38,2°). Damit lassen sich
+    Seitenpixel direkt in Kartenkoordinaten umrechnen; die Gebäudeecken der Skizze treffen die Karte auf ≤ 1,5 m.
+    Die farbigen Striche wurden nach Farbe getrennt, als Mittellinie umgerechnet und mit dem Luftbild verglichen.
+  - Räume (Skizze = heutiger Stand, Fluchtpläne = Wände):
+    - Haus 3: oben 041 Mathe, 043 „Pb“ (als Politische Bildung eingetragen), 045 Mathe; unten 040, 042, 044 (Kursräume),
+      046 „Raum mit Bühne“ über zwei Raumbreiten (Trennwand des Fluchtplans von 2014 weggelassen, beide Türen
+      bleiben), „Theater-Kostüme“ (ohne Nummer); WC Damen oben, Herren unten. Passt jetzt zur Etagentafel (040–046).
+    - Haus 1 UG: Kunst = 011, der frühere Musikraum = 013 (Name offen), beide Vorbereitungsräume = Kunst,
+      Werkstattbereich = Hausmeister.
+    - Haus 5: Musik = 155, Raum darüber = Informatik 255; WCs unten Herren, oben Damen (barrierefreies WC unverändert).
+    - Essenraum heißt jetzt Mensa.
+    - Unverändert, weil schon passend: Feldschule (alle Nummern, W/M, Lehrerzimmer, Musikschule Barnim,
+      Vorbereitungsraum), Haus 2 (130–134 / 230–234, 220, Sekretariat, Schulleitung, Technik/Reinigung, Aula, Bühne,
+      Umkleiden, kleine Turnhalle), die „A“-Kästchen der Skizze = die beiden Aufzüge an Haus 2 (schon in der Karte).
+  - Außenanlagen: Schulhof → Hof 1, Kleinspielfeld → Hof 2 (Ballsportplatz), Innenhof → Hof 3, Laufbahn → Sprintbahn;
+    „Hof an der Feldschule“ entfällt, stattdessen das Beach-Volleyballfeld (Sandfläche, deckt sich mit dem Luftbild).
+    Neu: Basketballplatz, zwei Fahrradständer, zwei Außentreppen an der Westseite von Haus 3 (beide auf dem Luftbild
+    erkennbar), Feuerwehrstellplatz (Schild „F“, Fläche nur angedeutet), Schulzaun (gestrichelt) mit sechs Toren
+    (grün). Der Parkplatz an der Prenzlauer Chaussee reicht laut Skizze und Luftbild weiter nach Nordosten – angepasst.
+  - Nicht übernommen (Bedeutung unklar, siehe §11): blaue Dreiecke, „Lehrer /“-Text in Haus 5, „Team Sofa“, „RIP“,
+    Schulsozialarbeiter, Kopierraum, Krankenzimmer, Nummern 150–152 / 250–252.
+  - Neue Darstellung: `OutdoorKind` um `sand`, `fahrrad`, `treppe`, `feuerwehr` erweitert; Treppen mit Stufenlinien;
+    Zaun und Tore als Linien unter der Gebäudemaske; Schilder (P, F) über `OUTDOOR_STYLE.signs`.
+  - Prüfung: `tsc` sauber; im Browser alle neuen Flächen anklickbar (nichts liegt darüber), Info-Karte, Suche
+    („Mathe“, „155“, „Mensa“), Vollbild; keine Konsolenfehler.
+
 ## 11. Offene Fragen
 
-- **Haus 1 UG (M9) – bitte bestätigen:** Liegt der Gang mit Pumi, WC-D und den beiden Treppenräumen unter dem Foyer,
-  die Cafeteria unter dem Ostteil und der Fachraum Musik unter dem Vorbau? Gibt es westlich von Haus 1 wirklich einen
-  Kelleranbau mit Lagerräumen und Außentreppe? Der Plan ist von 2011 – sind Musik und Kunst noch im UG (Haus 5 hat seit
-  2024 einen Musikraum)? Was liegt im Ostteil (auf dem Foto abgeschnitten)?
+- **Haus 1 UG (M9) – bitte bestätigen:** Liegt der Gang mit Pumi, WC-D und den beiden Treppenräumen unter dem Foyer?
+  Gibt es westlich von Haus 1 wirklich einen Kelleranbau mit Lagerräumen und Außentreppe? Was liegt im Ostteil (auf
+  dem Foto abgeschnitten)? **Neu (Skizze):** Ist Raum 013 (früher Musik) heute ein zweiter Kunstraum?
 - **Verbinder UG (M10):** Wie kommt man in die Heizung? Hat Archiv 3 eine Tür zum Flur?
-- **Essenraum (M13):** Ist der Speisesaal die Mensa? Was ist der umbaute Bereich nördlich des Vorraums (Innenhof)?
+- **Mensa (M13):** Was ist der umbaute Bereich nördlich des Vorraums (Innenhof)? (Name „Mensa“ laut Skizze geklärt.)
 - **Haus 5 OG:** Die Raumnamen sind aus der Möblierung abgeleitet (Gruppenraum, Konferenzraum, Besprechungsraum
   mit Teeküche, Nebenraum, Nebentreppe) – wie heißen die Räume wirklich, gibt es Raumnummern?
 - Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
   Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
-- **Außenanlagen (M16) – Namen bitte prüfen:** Wie heißen die Höfe an der Schule (Schulhof, Innenhof, Hof an der
-  Feldschule, Garten zwischen Haus 1 und Haus 3, Hof nördlich von Haus 2)? Ist die Sandfläche neben der Feldschule ein
-  Pausenhof oder eine Sportfläche (Beachvolleyball/Weitsprung)? Ist die rote Bahn eine Sprintbahn, und gibt es eine
-  Weitsprunggrube? Ist der Parkplatz am Langen Grund ein Schulparkplatz? Gibt es weitere Parkplätze (z. B. an der
-  Zufahrt vom Langen Grund östlich von Haus 1)?
+- **Außenanlagen (M16/M17):** Ist der Parkplatz am Langen Grund ein Schulparkplatz (er liegt außerhalb des Zauns)?
+  Wie groß ist der Feuerwehrstellplatz? Gibt es Namen für den Garten zwischen Haus 1 und Haus 3 und den Hof nördlich
+  von Haus 2?
+- **Skizze (M17) – Bedeutung unklar:**
+  - Blaue Dreiecke: fünf auf den Straßen, je eins an der Sporthalle (Ostseite), an der Südwestecke von Haus 5 (beim F)
+    und in Haus 5 – Eingänge? Die Legende nennt rosa und gelbe Eingänge, die in der Skizze fehlen.
+  - Haus 3: Ist 043 „Pb“ = Politische Bildung? Ist die Wand zwischen den beiden Räumen von 046 wirklich weg? Hat der
+    Kostümraum eine Nummer?
+  - Haus 2: Wo sind Kopierraum, Krankenzimmer und Schulsozialarbeiter (EG oder OG, welcher Raum)? Gilt „M | W“ für
+    beide Etagen? „Darüber: Aula“ an der kleinen Turnhalle und der rote Pfeil auf Seite 4 (von der Turnhalle zum
+    schmalen Flügel) – liegt die Aula über der Turnhalle? Der OG-Fluchtplan von 2011 zeigt Aula und Bühne über den
+    Umkleiden, über der Turnhalle nichts.
+  - Haus 5: Die Skizze nennt 150/151/152 und 250/251/252 für die Ostseite, die Pläne zeigen dort je zwei Räume
+    (EG Unterricht + Präsentationsraum, OG Gruppenraum + Konferenzraum mit Trennwand) – wie gehören die Nummern dazu?
+    Was ist „Team Sofa“, was bedeutet der getippte Text „Lehrer /“, wo ist die „Küche“ (die Teeküche im OG)?
+  - „RIP“-Kästchen an der Sprintbahn, „Bergschule“-Schriftzüge (Name des Hauptbaus aus Haus 1, 2, 3?).

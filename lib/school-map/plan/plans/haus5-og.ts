@@ -8,6 +8,8 @@
 // Die Wände der WC-Reihe treffen die EG-Wände (−33,98 / −36,12 / −38,31 / −40,25) auf ±0,2 m und sind darauf gerundet.
 // Der Plan hat keine Raumnamen – Namen aus Möblierung und Symbolen abgeleitet (Tischgruppen, Konferenztisch,
 // Teeküche, Schulbänke, WC-Symbole). Der große Raum oben ist durch eine gestrichelte (mobile?) Trennwand geteilt.
+// Nach der Skizze des Nutzers (PDF 28.07.2026, Seite 8): Raum über dem Musikraum = Informatik 255, WCs oben = Damen.
+// Die Skizze nennt außerdem 250–252 für die Ostseite (der Plan zeigt dort nur zwei Räume) – noch nicht zugeordnet.
 // Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
@@ -52,10 +54,10 @@ export const haus5Og: FloorPlan = {
       description: "Raum mit großem Konferenztisch; zum Gruppenraum hin mit einer Trennwand (Name aus der Möblierung abgeleitet).",
       poly: rect(60.77, -53.92, 66.67, -43.63),
     },
-    { key: "wc-1", name: "WC", kind: "wc", poly: rect(55.59, -36.12, 58.88, -33.98) },
-    { key: "wc-2", name: "WC (Kabinen)", label: "WC", kind: "wc", poly: rect(55.59, -38.31, 58.88, -36.12) },
+    { key: "wc-1", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(55.59, -36.12, 58.88, -33.98) },
+    { key: "wc-2", name: "WC Damen (Kabinen)", label: "WC-D", kind: "wc", poly: rect(55.59, -38.31, 58.88, -36.12) },
     { key: "wc-3", name: "WC barrierefrei", label: "WC", kind: "wc", poly: rect(55.59, -40.25, 58.88, -38.31) },
-    { key: "wc-4", name: "WC 4", label: "WC", kind: "wc", poly: rect(55.59, -43.63, 58.88, -40.25) },
+    { key: "wc-4", name: "WC Damen 2", label: "WC-D", kind: "wc", poly: rect(55.59, -43.63, 58.88, -40.25) },
     {
       key: "treppenhaus",
       name: "Treppenhaus",
@@ -78,7 +80,15 @@ export const haus5Og: FloorPlan = {
       description: "Raum mit Besprechungstisch und Teeküche (Name aus der Möblierung abgeleitet).",
       poly: rect(51.43, -53.92, 60.77, -48.98),
     },
-    { key: "unterricht", name: "Allg. Unterricht", label: "Unterricht", kind: "unterricht", poly: rect(45.24, -53.92, 51.43, -43.63) },
+    {
+      key: "unterricht",
+      name: "Informatik 255",
+      label: "Informatik",
+      number: "255",
+      kind: "fachraum",
+      description: "Informatikraum (laut Skizze des Nutzers); auf dem Fluchtplan mit Schulbänken gezeichnet, direkt über dem Musikraum 155.",
+      poly: rect(45.24, -53.92, 51.43, -43.63),
+    },
     { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
   doors: [

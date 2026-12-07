@@ -32,11 +32,29 @@ export const OUTDOOR_STYLE = {
     hof: "fill-amber-200/[0.08]",
     gruen: "fill-lime-400/[0.09]",
     sport: "fill-red-400/[0.22]",
+    sand: "fill-amber-300/[0.3]",
+    fahrrad: "fill-emerald-500/[0.16]",
+    treppe: "fill-foreground/[0.1]",
+    feuerwehr: "fill-red-500/[0.14]",
   },
   edge: "stroke-foreground/15",
   edgeWidth: 0.12,
   hover: "hover:fill-primary/15",
+  // step lines of outdoor stairs
+  steps: "stroke-foreground/40",
+  stepsWidth: 0.07,
+  // school fence (dashed) and the gates in it
+  fence: "stroke-foreground/45",
+  fenceWidth: 0.22,
+  fenceDash: "1.1 0.55",
+  gate: "stroke-emerald-600",
+  gateWidth: 0.6,
   streetLabelPx: 11,
   areaLabelPx: 10,
-  parkingSignPx: 14,
+  // square signs instead of a name: parking and the fire-brigade area
+  signPx: 14,
+  signs: {
+    parkplatz: { text: "P", className: "fill-blue-600" },
+    feuerwehr: { text: "F", className: "fill-red-600" },
+  },
 } as const

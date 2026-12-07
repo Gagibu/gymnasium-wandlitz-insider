@@ -1,4 +1,4 @@
-// Essenraum (Erweiterung 2024), Erdgeschoss = Ebene 1 – nach 08_Erweiterung_2024/Erweiterung_EG_Fluchtplan_2024_Plan1.jpg
+// Mensa (im Fluchtplan „Essenraum“, Erweiterung 2024; Name nach der Skizze des Nutzers), Erdgeschoss = Ebene 1 – nach 08_Erweiterung_2024/Erweiterung_EG_Fluchtplan_2024_Plan1.jpg
 // (+ …_Plan1_Ausschnitt.jpg). Der rote Bau im Übersichtsplan liegt nördlich von Haus 1 neben dem Gang zu Haus 3 –
 // das ist der Umriss "essenraum" der Vektorgrafik (Speisesaal 9,9 × 7,5 m wie auf dem Foto, Seitenverhältnis 1,29/1,32).
 // Foto oben = lokal +y (Norden, weg von Haus 1), Foto rechts = +x. Links neben dem Flur der Gang zu Haus 3 (grau,
@@ -17,8 +17,8 @@ import type { FloorPlan } from "../types"
 export const essenraumEg: FloorPlan = {
   id: "essen",
   replaces: ["essenraum"],
-  buildingName: "Essenraum",
-  buildingOf: "des Essenraums",
+  buildingName: "Mensa",
+  buildingOf: "der Mensa",
   levelName: "Erdgeschoss",
   floor: 1,
   frame: CAMPUS_FRAME,
@@ -37,7 +37,7 @@ export const essenraumEg: FloorPlan = {
       key: "speisesaal",
       name: "Speisesaal",
       kind: "halle",
-      description: "Speisesaal der Erweiterung von 2024 mit Tischreihen und Ausgängen zur Terrasse; über den Flur mit der Cafeteria im Untergeschoss von Haus 1 verbunden.",
+      description: "Speisesaal der Mensa (im Fluchtplan „Essenraum“), Erweiterung von 2024, mit Tischreihen und Ausgängen zur Terrasse; über den Flur mit der Cafeteria im Untergeschoss von Haus 1 verbunden.",
       poly: rect(30.52, 15.34, 40.41, 22.85),
     },
     {
