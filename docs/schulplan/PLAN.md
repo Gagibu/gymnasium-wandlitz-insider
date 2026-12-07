@@ -144,7 +144,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M12 Neubau-Sporthalle (Ebene 1, Gebäude `building1`) neu
 - [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
 - [x] M14 Raumnummern aus der isometrischen Karte zuordnen (Haus 1 EG/OG, Haus 2 EG/OG; Haus 3 und Feldschule hatten sie schon)
-- [ ] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
+- [x] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -265,6 +265,18 @@ Ablauf jeder Sitzung:
     201–207 – das widerspricht der Übersicht (203–215); übernommen wurde die Übersicht. Sporttrakt-Umkleiden
     138–144 und Haus 1 UG (004–020) offen (Umkleiden nicht eindeutig, Haus 1 UG noch nicht gebaut).
   Im Browser geprüft: Suche „123“ findet den Medienraum, Beschriftungen zeigen die Nummern.
+- 07.12.2026, ~01:55: **M15 abgeschlossen.** Keine alten `*-decor.ts`/Einzelräume mehr. Klicktest im Browser
+  (Vollbild, Zoom 1): jeder klickbare Umriss ist an einem Punkt in seinem Inneren oben getroffen – Ebene 1: 41,
+  Ebene 2: 76, Ebene 3: 38, keiner verdeckt. Detailstufen: Zoom 1 ohne Details/Schilder/Beschriftung, ab 1,9 Türen,
+  Fenster, Treppen und 36 Schilder (Ebene 2), ab 2,6 Beschriftungen. Suche findet Räume über Name, Nummer und
+  Beschreibung. Keine Konsolen- oder Serverfehler.
+- 07.12.2026: **M13 geprüft, nicht gebaut.** Lage: der rote Bau im Übersichtsplan von `Erweiterung_EG_…_Plan1.jpg`
+  liegt nördlich vom Ostteil von Haus 1, rechts neben Haus 3 – das ist genau der bisher unbenannte Umriss `essenraum`
+  (lokal x 26,65–40,41, y 10,33–22,85; Anbindung an die Nordwand von Haus 1 bei x 26,65–28,92, Hauptblock
+  x 30,51–40,41 / y 15,34–22,85). Plan 1 zeigt dort einen großen Raum mit Tischreihen. Die Pläne 2 (EG) und 5 (OG)
+  zeigen aber einen deutlich größeren Bau (Verbindungsgang mit Treppe, mehrere Unterrichts-/Gruppenräume, WCs), der
+  nicht in den Umriss passt; der Umriss ist vermutlich älter als der Bau. Welche Ebene „EG“ der Erweiterung entspricht
+  (Ebene 1 wie Haus 3 oder Ebene 2 wie Haus 1 EG), ist ebenfalls offen → siehe Offene Fragen.
 
 ## 11. Offene Fragen
 
@@ -278,7 +290,10 @@ Ablauf jeder Sitzung:
   Messwerte: Haus-1-Hauptblock auf dem Foto x 690–1432, Cafeteria/Küche x 395–690, Gang x 545–670
   (y 240–520), Außenwand oben y ≈ 527, unten y ≈ 785 (Musik bis 846); 10,33 m ≙ 258 px.
 
-- Erweiterung 2024 (SSB-Pläne Nr. 1, 2, 5): welches Gebäude auf dem Gelände? Übersichtspläne auf den
-  Fotos vergleichen; evtl. `essenraum` (Mensa) bzw. Anbau an Haus 5.
+- **Erweiterung 2024 (M13) – Nutzer fragen:** Sie steht an der Stelle des Umrisses `essenraum` (Nordseite von
+  Haus 1, Ostteil, neben Haus 3), ist laut den Plänen 2 und 5 aber größer als dieser Umriss. Bitte klären: (1) Ist der
+  Umriss in der Vektorgrafik noch aktuell oder gibt es einen neueren Umriss/ein Luftbild? (2) Liegt das „EG“ der
+  Erweiterung auf Höhe von Haus 1 EG (Ebene 2) oder auf Höhe von Haus 3 (Ebene 1)? (3) Ist der Raum mit den
+  Tischreihen (Plan 1) die Mensa/der Essenraum?
 - Haus 5 OG (Ebene 3): kein Foto vorhanden.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
