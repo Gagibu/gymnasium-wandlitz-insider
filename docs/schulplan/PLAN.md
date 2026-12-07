@@ -139,7 +139,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M7 Haus 4 / Feldschule EG (Ebene 2) neu nach Foto (ersetzt die übernommenen Räume)
 - [x] M8 Haus 3 (Ebene 1) neu nach Foto (ersetzt die übernommenen Räume)
 - [ ] M9 Haus 1 UG (Ebene 1) neu
-- [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu
+- [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu – **Haus 2 UG erledigt** (07.12.2026), Verbinder UG offen (hängt an M9)
 - [x] M11 Haus 5 EG (Ebene 2) neu (Haus 5 OG fehlt mangels Foto)
 - [x] M12 Neubau-Sporthalle (Ebene 1, Gebäude `building1`) neu
 - [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
@@ -277,6 +277,16 @@ Ablauf jeder Sitzung:
   zeigen aber einen deutlich größeren Bau (Verbindungsgang mit Treppe, mehrere Unterrichts-/Gruppenräume, WCs), der
   nicht in den Umriss passt; der Umriss ist vermutlich älter als der Bau. Welche Ebene „EG“ der Erweiterung entspricht
   (Ebene 1 wie Haus 3 oder Ebene 2 wie Haus 1 EG), ist ebenfalls offen → siehe Offene Fragen.
+- 07.12.2026, ~02:10: **Haus 2 UG gebaut** (`plans/haus2-ug.ts`, Teil von M10) – unabhängig von der offenen Frage zu
+  Haus 1 UG, weil der Plan nur das Ostende des Haus-2-Flügels zeigt. Grundlage `Haus2_UG-…_2011_Foto2.webp`
+  (lesbar, im Gegensatz zum unscharfen Hauptfoto). Foto unten = Ostende, rechts = Nordseite; bestätigt durch den
+  Umriss „Bibliothek“ aus der Vektorgrafik, dessen Westkante (x 42,13) genau auf der Wand Mediathek/Bibliothek liegt.
+  Räume: Kellerraum (auf dem Foto abgeschnitten, bis x 27,94 verlängert), Mediathek 038, Bibliothek 039, Flur,
+  Windfang mit Ausgang nach Norden, 2 WC, Treppenhaus, Schülerraum. Die Südhälfte westlich des Schülerraums ist
+  „nicht unterkellert“ (keine Fenster zu diesen Wänden). Ersetzt auf Ebene 1 die Umrisse `Bibliothek` und `zaub`.
+  Treppenläufe nur grob. Im Browser geprüft (Ebene 1: 49 klickbare Flächen, alle erreichbar, keine Fehler).
+  Hinweis zu M13: Der Umriss `L1oB` der Vektorgrafik enthält den Umriss `essenraum` – der Nutzer hat die
+  Erweiterung also auf Ebene 1 gezeichnet.
 
 ## 11. Offene Fragen
 
