@@ -13,6 +13,7 @@ export const haus3Plan: FloorPlan = {
   replaces: ["haus3"],
   buildingName: "Haus 3",
   floor: 1,
+  levelName: "Erdgeschoss",
   frame: HAUS3_FRAME,
   outline: [[[-4.22, -9.41], [-4.22, 0.84], [-2.83, 0.84], [-2.83, 12.06], [0, 12.06], [0, 0], [34.49, 0], [34.49, -16.77], [16.97, -16.77], [16.97, -9.41]]],
   rooms: [

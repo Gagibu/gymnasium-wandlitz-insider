@@ -18,3 +18,10 @@ export const FELDSCHULE_FRAME: Frame = {
   origin: [83.276292, 88.767509],
   angle: -129.3055,
 }
+
+// Neubau-Sporthalle: origin at the corner of the entrance side next to the lower changing rooms,
+// x across the building (entrance side → far wall, "right" on the escape plan), y along it ("up").
+export const SPORTHALLE_FRAME: Frame = {
+  origin: [20.758603, 14.902796],
+  angle: 140.6945,
+}

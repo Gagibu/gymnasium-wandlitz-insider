@@ -65,7 +65,12 @@ export interface FloorPlan {
   replaces: string[]
   // display name of the building, used in room names ("Haus 1 – Chemie")
   buildingName: string
+  // how the building is referred to in descriptions; default "von <buildingName>" (e.g. "der Sporthalle")
+  buildingOf?: string
   floor: Floor
+  // name of the storey in the building's own plans, if it differs from the map level
+  // (Haus 3 and the sports hall stand on level 1 but call it "Erdgeschoss")
+  levelName?: string
   frame: Frame
   // exterior wall polygons (local), usually the building outline
   outline: Vec[][]

@@ -4,12 +4,12 @@ import type { BuildingData } from "./types"
 const baseBuildings: BuildingData[] = [
   {
     id: "building1",
-    name: "Turnhalle – ???",
-    shortName: "Turnhalle",
+    name: "Sporthalle (Neubau)",
+    shortName: "Sporthalle",
     description:
-      "Die Turnhalle beherbergt die große Halle, die Umkleiden und Toiletten. In der Sporthalle wird vorallem das Fach Sport unterrichtet.",
+      "Die neue Sporthalle (Fluchtplan von 2022) mit großer Halle, ausziehbaren Tribünen, vier Umkleiden mit Duschen, Toiletten, Sanitätsraum und zwei Geräteräumen. Hier wird vor allem das Fach Sport unterrichtet.",
     rooms: ["Große Halle (gH1 / gH2)", "Umkleiden", "Toiletten"],
-    ariaLabel: "Gebäude A – Turnhalle",
+    ariaLabel: "Sporthalle (Neubau)",
     geometry: {
       kind: "path",
       d: "m 20.758603,14.902796 8.333045,10.131956 2.187088,-1.79046 6.076279,7.422309 -2.187088,1.790461 8.017415,9.840493 -20.61788,16.878842 -22.426739,-27.39476 z",

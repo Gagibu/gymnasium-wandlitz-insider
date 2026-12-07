@@ -148,9 +148,14 @@ const KIND_TEXT: Record<RoomKind, string> = {
 
 const TRAFFIC: RoomKind[] = ["flur", "foyer", "treppe"]
 
+// "Erdgeschoss von Haus 5", "Erdgeschoss der Sporthalle"
+function whereText(plan: FloorPlan): string {
+  return `${plan.levelName ?? FLOOR_NAMES[plan.floor]} ${plan.buildingOf ?? `von ${plan.buildingName}`}`
+}
+
 function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
   const name = `${plan.buildingName} – ${room.name}`
-  const where = `${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}`
+  const where = whereText(plan)
   const description =
     room.description ?? `${KIND_TEXT[room.kind]} im ${where}${room.number ? `, Raum ${room.number}` : ""}.`
   const floors = { 1: { visual: "hidden", clickable: false }, 2: { visual: "hidden", clickable: false }, 3: { visual: "hidden", clickable: false } } as BuildingData["floors"]
@@ -346,8 +351,8 @@ export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
       shortName: `${label} ${k} (${plan.buildingName})`,
       description:
         s.icon === "feuerloescher"
-          ? `Standort eines Feuerlöschers im ${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}.`
-          : `Standort eines Brandmelders (Feuermelder) im ${FLOOR_NAMES[plan.floor]} von ${plan.buildingName}.`,
+          ? `Standort eines Feuerlöschers im ${whereText(plan)}.`
+          : `Standort eines Brandmelders (Feuermelder) im ${whereText(plan)}.`,
       rooms: [],
       ariaLabel: name,
       geometry: { kind: "icon", icon: s.icon, cx: r4(cx), cy: r4(cy) },

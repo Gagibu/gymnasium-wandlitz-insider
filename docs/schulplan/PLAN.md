@@ -48,7 +48,7 @@ Grundrisse aus Fotos werden in diese Umrisse eingepasst, nicht umgekehrt.
   (isometrisch 050–055); OG Haus 1 201–207 (isometrisch 203–215), Haus 2 218–238 (Aula 236).
 - Gebäude-IDs in `data.ts`: `haus1`, `haus2`, `foyer` (Eingangshalle/Verbinder EG), `Foyer2`
   („unterm Foyer“, Ebene 1), `Archiv` (Verbinder UG), `Bibliothek` (Haus 2 UG), `haus3`, `building2`
-  (Feldschule = Haus 4), `haus5`, `building1` (Turnhalle = Neubau-Sporthalle?), `essenraum`
+  (Feldschule = Haus 4), `haus5`, `building1` (Neubau-Sporthalle, Ebene 1), `essenraum`
   (Cafeteria/Mensa?), `uUukH` (unter Umkleiden und kleine Halle), Hilfsumrisse `L1oB`, `nTal`,
   `Bergs-komp`, `haus25`, `zaub`.
 
@@ -141,7 +141,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [ ] M9 Haus 1 UG (Ebene 1) neu
 - [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu
 - [x] M11 Haus 5 EG (Ebene 2) neu (Haus 5 OG fehlt mangels Foto)
-- [ ] M12 Neubau-Sporthalle (Ebene des Gebäudes `building1`) neu
+- [x] M12 Neubau-Sporthalle (Ebene 1, Gebäude `building1`) neu
 - [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
 - [ ] M14 Raumnummern aus der isometrischen Karte zuordnen
 - [ ] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
@@ -236,6 +236,19 @@ Ablauf jeder Sitzung:
   2026 zeigt die beiden Läufe weiter nördlich (y −20,9 … −24,0, ganz neben Haus 2); übernommen wurde die Lage aus dem
   Haus-5-Plan, der den ganzen Gang zeigt. Die alte Skizze des Gang-Anfangs (Linien + zwei Treppen) aus `haus2-eg.ts`
   entfernt, der Gang wird nur noch von `haus5-eg.ts` gezeichnet. Im Browser geprüft (Ebene 2, Zoom 5).
+- 07.12.2026, ~01:30: **M12 abgeschlossen** – `plans/sporthalle.ts` mit neuem `SPORTHALLE_FRAME` (Ursprung = Ecke der
+  Eingangsseite am unteren Umkleidetrakt, Winkel 140,69° wie Haus 3). Grundlage: `…_2022_Ausschnitt.jpg`,
+  x = (px − 155)·0,01938, y = (1866 − py)·0,01908; Außentüren der Halle nach dem Gesamtfoto. Ausrichtung über den
+  Lageplan auf dem Foto bestimmt (Eingang/Windfang zeigt zu Haus 3, Foto oben = Karten-Richtung von P0 nach P5 des
+  Umrisses, keine Spiegelung). Die Halle liegt wie Haus 3 auf Ebene 1; neu `levelName` (Haus 3 und Sporthalle heißen
+  in den Beschreibungen „Erdgeschoss“) und `buildingOf` („im Erdgeschoss der Sporthalle“). Der Plan hat **keine
+  Raumbezeichnungen** – Namen aus den Symbolen abgeleitet (Umkleide 1–4, Duschen, WC, barrierefreies WC, Sanitätsraum
+  mit Erste Hilfe/Notruftelefon, Geräteräume mit Toren zur Halle, fünf Nebenräume). Annahmen: Glastüren des Windfangs
+  als Öffnungen ohne Türblatt, Fenster automatisch, Schilder vom Eingang (auf dem Foto außen neben dem Windfang) in
+  den Windfang gesetzt. Der Karten-Umriss hat vor der Glasfassade ein 9,6 m langes Vorbau-Rechteck; auf dem Foto ist
+  nur der obere Teil (4,6 m) Windfang, der Rest ist als Vordach-Linie gezeichnet. Tribünen als Stufen ohne Pfeil.
+  Gebäude `building1` in `data.ts` heißt jetzt „Sporthalle (Neubau)“. Im Browser geprüft (Ebene 1, Zoom 1,85–3,
+  alle 34 Einträge anklickbar, keine Konsolenfehler).
 
 ## 11. Offene Fragen
 
@@ -251,5 +264,5 @@ Ablauf jeder Sitzung:
 
 - Erweiterung 2024 (SSB-Pläne Nr. 1, 2, 5): welches Gebäude auf dem Gelände? Übersichtspläne auf den
   Fotos vergleichen; evtl. `essenraum` (Mensa) bzw. Anbau an Haus 5.
-- Haus 5 OG und Neubau-Sporthalle: Ebene in der App prüfen (Gebäude `haus5`, `building1`).
+- Haus 5 OG (Ebene 3): kein Foto vorhanden.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
