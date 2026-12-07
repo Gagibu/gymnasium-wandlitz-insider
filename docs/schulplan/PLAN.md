@@ -287,6 +287,13 @@ Ablauf jeder Sitzung:
   Treppenläufe nur grob. Im Browser geprüft (Ebene 1: 49 klickbare Flächen, alle erreichbar, keine Fehler).
   Hinweis zu M13: Der Umriss `L1oB` der Vektorgrafik enthält den Umriss `essenraum` – der Nutzer hat die
   Erweiterung also auf Ebene 1 gezeichnet.
+- 07.12.2026, ~02:20 – **Stand am Ende des Nachtlaufs:** M11, M12, M14, M15 und Haus 2 UG fertig, alles committet und
+  gepusht. M9 (Haus 1 UG) noch einmal geprüft: Der Verbinder-Plan bestätigt, dass der Gang mit Pumi, WC-D und den
+  beiden Treppenräumen zwischen dem Verbinder-Flur („Archiv“) und Haus 1 liegt, also unter dem Foyer (Südseite). Der
+  Widerspruch zur Länge bleibt (Gang auf dem Foto bei x 31–36 statt 22–30) → weiter Rückfrage. **Nächste Schritte:**
+  Antworten des Nutzers zu M9/M10 (Haus 1 UG, Verbinder UG) und M13 (Erweiterung 2024) abwarten; danach diese bauen.
+  Sonst nur noch Feinschliff (z. B. Treppenläufe im Verbindungsgang Haus 2/Haus 5, wenn ein Foto vor Ort klärt,
+  welcher der beiden Pläne stimmt).
 
 ## 11. Offene Fragen
 
@@ -306,4 +313,6 @@ Ablauf jeder Sitzung:
   Erweiterung auf Höhe von Haus 1 EG (Ebene 2) oder auf Höhe von Haus 3 (Ebene 1)? (3) Ist der Raum mit den
   Tischreihen (Plan 1) die Mensa/der Essenraum?
 - Haus 5 OG (Ebene 3): kein Foto vorhanden.
+- Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
+  Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
