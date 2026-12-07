@@ -12,6 +12,9 @@ export const PLAN_STYLE = {
   glassGap: 0.06,
   window: { length: 1.35, pier: 0.45, margin: 0.35, corridorSpacing: 3 },
   stairStep: 0.3,
+  // mobile partition walls and the hatching of voids (Luftraum)
+  partitionDash: "0.35 0.25",
+  hatchSpacing: 0.45,
   safetyIconSize: 0.8,
   label: { maxSize: 0.9, minSize: 0.35, charWidth: 0.58 },
 } as const

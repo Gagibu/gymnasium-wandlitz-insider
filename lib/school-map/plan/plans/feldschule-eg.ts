@@ -31,6 +31,8 @@ export const feldschuleEg: FloorPlan = {
     { key: "057", name: "Musikschule Barnim", label: "Musikschule", number: "057", kind: "sonstiges", poly: [[13.15, -14.53], [17.48, -14.53], [17.48, -8.63], [16.17, -8.63], [16.17, -9.96], [13.15, -9.96]] },
     { key: "067", name: "Putzmittelraum", label: "Putzmittel", number: "067", kind: "lager", windows: false, poly: rect(13.15, -9.96, 16.17, -8.63) },
   ],
+  // mobile Trennwand zwischen 050 und 051
+  partitions: [[[6.83, -0.15], [6.83, -5.86]]],
   doors: [
     { hinge: [6.4, -5.92], close: [5.6, -5.92], into: [0, -1] }, // 050
     { hinge: [7.4, -5.92], close: [8.2, -5.92], into: [0, -1] }, // 051

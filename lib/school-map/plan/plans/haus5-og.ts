@@ -10,6 +10,9 @@
 // Teeküche, Schulbänke, WC-Symbole). Der große Raum oben ist durch eine gestrichelte (mobile?) Trennwand geteilt.
 // Nach der Skizze des Nutzers (PDF 28.07.2026, Seite 8): Raum über dem Musikraum = Informatik 255, WCs oben = Damen.
 // Die Skizze nennt außerdem 250–252 für die Ostseite (der Plan zeigt dort nur zwei Räume) – noch nicht zugeordnet.
+// Stand laut Nutzer (12/2026): Gruppen- und Konferenzraum trennt eine mobile Wand; der Besprechungsraum ist ein
+// Lehrerzimmer mit kleiner Teeküche hinter der Trennwand; den „Nebenraum“ neben der Treppe gibt es nicht – dort ist
+// Luftraum zum Treppenflur im EG; am Westende des Flurs steht die Sofaecke („Temu-Sofa“).
 // Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
@@ -37,13 +40,21 @@ export const haus5Og: FloorPlan = {
       description: "Schmale Treppe, vermutlich zum Dach – auf dem Fluchtplan ohne Bezeichnung.",
       poly: rect(60.77, -35.77, 66.67, -33.98),
     },
-    { key: "vorflur", name: "Flur am Verbindungsgang", label: "Flur", kind: "flur", poly: rect(55.59, -33.98, 64.7, -32) },
+    { key: "vorflur", name: "Flur am Verbindungsgang", label: "Flur", kind: "flur", poly: rect(58.6, -33.98, 64.7, -32) },
+    {
+      key: "sofaecke",
+      name: "Sofaecke („Temu-Sofa“)",
+      label: "Temu-Sofa",
+      kind: "flur",
+      description: "Sitzecke mit Sofa am Westende des Flurs im Obergeschoss von Haus 5 – unter Schülern als „Temu-Sofa“ bekannt.",
+      poly: rect(55.59, -33.98, 58.6, -32),
+    },
     { key: "flur", name: "Flur", kind: "flur", poly: rect(58.88, -43.63, 60.77, -33.98) },
     {
       key: "gruppenraum",
       name: "Gruppenraum",
       kind: "unterricht",
-      description: "Raum mit Tischgruppen und Sitzmöbeln; zum Konferenzraum hin mit einer Trennwand (Name aus der Möblierung abgeleitet).",
+      description: "Raum mit Tischgruppen und Sitzmöbeln; mit einer mobilen Trennwand zum Konferenzraum hin kombinierbar (Name aus der Möblierung abgeleitet).",
       poly: rect(60.77, -43.63, 66.67, -35.77),
     },
     {
@@ -51,7 +62,7 @@ export const haus5Og: FloorPlan = {
       name: "Konferenzraum",
       label: "Konferenz",
       kind: "unterricht",
-      description: "Raum mit großem Konferenztisch; zum Gruppenraum hin mit einer Trennwand (Name aus der Möblierung abgeleitet).",
+      description: "Raum mit großem Konferenztisch; mit einer mobilen Trennwand zum Gruppenraum hin kombinierbar (Name aus der Möblierung abgeleitet).",
       poly: rect(60.77, -53.92, 66.67, -43.63),
     },
     { key: "wc-1", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(55.59, -36.12, 58.88, -33.98) },
@@ -66,18 +77,11 @@ export const haus5Og: FloorPlan = {
       poly: [[60.77, -43.63], [60.77, -48.98], [51.43, -48.98], [51.43, -45.5], [58.88, -45.5], [58.88, -43.63]],
     },
     {
-      key: "nebenraum",
-      name: "Nebenraum",
-      kind: "lager",
-      description: "Schmaler Raum neben der Treppe, auf dem Fluchtplan ohne Bezeichnung und ohne Tür.",
-      poly: rect(51.43, -45.5, 58.88, -43.63),
-    },
-    {
-      key: "besprechung",
-      name: "Besprechungsraum mit Teeküche",
-      label: "Besprechung",
+      key: "lehrerzimmer",
+      name: "Lehrerzimmer mit Teeküche",
+      label: "Lehrerzimmer",
       kind: "buero",
-      description: "Raum mit Besprechungstisch und Teeküche (Name aus der Möblierung abgeleitet).",
+      description: "Lehrerzimmer mit Besprechungstisch; hinter der Trennwand eine kleine Teeküche.",
       poly: rect(51.43, -53.92, 60.77, -48.98),
     },
     {
@@ -91,6 +95,10 @@ export const haus5Og: FloorPlan = {
     },
     { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
+  // über dem Treppenflur des EG offen (auf dem Fluchtplan ein Raum ohne Tür)
+  voids: [{ poly: rect(51.43, -45.5, 58.88, -43.63), label: "Luftraum" }],
+  // mobile Trennwand zwischen Gruppen- und Konferenzraum
+  partitions: [[[60.83, -43.63], [66.52, -43.63]]],
   doors: [
     { hinge: [64.23, -33.98], close: [63.5, -33.98], into: [0, 1] }, // Nebentreppe
     { hinge: [60.51, -33.98], close: [59.78, -33.98], into: [0, -1] }, // Flurtür (zweiflügelig)
@@ -104,16 +112,18 @@ export const haus5Og: FloorPlan = {
     { hinge: [58.88, -41.61], close: [58.88, -40.91], into: [-1, 0] }, // WC 4
     { hinge: [60.6, -43.63], close: [59.83, -43.63], into: [0, 1] }, // Flurtür zum Treppenhaus (zweiflügelig)
     { hinge: [59.06, -43.63], close: [59.83, -43.63], into: [0, 1] },
-    { hinge: [58.16, -48.98], close: [57.26, -48.98], into: [0, -1] }, // Besprechungsraum
-    { hinge: [51.43, -49.84], close: [51.43, -50.53], into: [1, 0] }, // Besprechungsraum ↔ Unterricht
+    { hinge: [58.16, -48.98], close: [57.26, -48.98], into: [0, -1] }, // Lehrerzimmer
+    { hinge: [51.43, -49.84], close: [51.43, -50.53], into: [1, 0] }, // Lehrerzimmer ↔ Informatik
     { hinge: [51.43, -48.71], close: [51.43, -47.73], into: [-1, 0] }, // Unterricht
   ],
   openings: [
+    // Sofaecke: offen zum Flur (Raumgrenze nur für die Beschriftung)
+    [[58.6, -32.16], [58.6, -33.9]],
     [[58.88, -39.33], [58.88, -40.13]], // WC barrierefrei (Schiebetür, ohne Türblatt gezeichnet)
     [[61.39, -20.14], [61.39, -18.94]], // Durchgang zu Haus 2 (Treppenraum Ost)
   ],
   walls: [
-    // Teeküche: kurze Wand zwischen Küchenzeile und Besprechungsbereich
+    // Trennwand zur Teeküche im Lehrerzimmer
     [[58.88, -50.72], [58.88, -53.92]],
   ],
   stairs: [

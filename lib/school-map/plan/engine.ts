@@ -20,6 +20,10 @@ export interface PlanGeometry {
   cuts: string
   // doors, windows, stairs, lifts, free lines (detail level)
   details: string
+  // mobile partition walls, drawn dashed (detail level)
+  partitions: string
+  // hatching of areas open to the storey below
+  hatch: string
   labels: PlanLabel[]
 }
 
@@ -313,10 +317,42 @@ export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
 
   for (const l of plan.lines ?? []) line(l)
 
+  // mobile partitions: open the shared room edge, then a dashed line across it
+  const partitions: string[] = []
+  for (const [a, b] of plan.partitions ?? []) {
+    opening(a, b, S.interiorWall)
+    partitions.push(pathOf(f, [a, b], false))
+  }
+
+  // voids: diagonal hatching clipped to the polygon (scanlines along x + y = c)
+  const hatch: string[] = []
+  for (const v of plan.voids ?? []) {
+    hatch.push(pathOf(f, v.poly, true))
+    const sums = v.poly.map(([x, y]) => x + y)
+    const lo = Math.min(...sums)
+    const hi = Math.max(...sums)
+    for (let c = lo + S.hatchSpacing / 2; c < hi; c += S.hatchSpacing) {
+      // intersections of the line x + y = c with the polygon edges, parametrised by x
+      const xs: number[] = []
+      for (const [p, q] of edges(v.poly)) {
+        const sp = p[0] + p[1] - c
+        const sq = q[0] + q[1] - c
+        if ((sp < 0) === (sq < 0)) continue
+        const t = sp / (sp - sq)
+        xs.push(p[0] + (q[0] - p[0]) * t)
+      }
+      xs.sort((m, n) => m - n)
+      for (let i = 0; i + 1 < xs.length; i += 2) hatch.push(pathOf(f, [[xs[i], c - xs[i]], [xs[i + 1], c - xs[i + 1]]], false))
+    }
+  }
+
   // labels
   const labels: PlanLabel[] = []
-  for (const room of plan.rooms) {
-    if (room.kind === "aufzug") continue
+  const labelled = [
+    ...plan.rooms.filter((r) => r.kind !== "aufzug"),
+    ...(plan.voids ?? []).flatMap((v) => (v.label ? [{ poly: v.poly, label: v.label, name: v.label, number: undefined }] : [])),
+  ]
+  for (const room of labelled) {
     const b = labelBox(room.poly)
     const w = b.x2 - b.x1
     const h = b.y2 - b.y1
@@ -368,6 +404,8 @@ export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
       walls: (plan.walls ?? []).map((w) => pathOf(f, w, false)).join(""),
       cuts: cuts.join(""),
       details: details.join(""),
+      partitions: partitions.join(""),
+      hatch: hatch.join(""),
       labels,
     },
   }

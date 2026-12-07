@@ -20,7 +20,9 @@ import {
   SVG_VIEWBOX,
   SVG_VIEWBOX_HEIGHT,
   SVG_VIEWBOX_WIDTH,
+  DEFAULT_FLOOR,
   floorLabels,
+  floorNumbers,
 } from "@/lib/school-map/constants"
 import { buildings, buildingsById } from "@/lib/school-map/data"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
@@ -53,9 +55,19 @@ const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
 const isMapControl = (target: EventTarget | null) =>
   target instanceof Element && Boolean(target.closest("[data-map-control]"))
 
+// round floating map buttons: a 44 px touch target around a small visible face
+const MAP_BUTTON = "group flex h-11 w-11 items-center justify-center rounded-full outline-none"
+const MAP_BUTTON_FACE = cn(
+  "flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card/90 text-muted-foreground",
+  "shadow-md backdrop-blur-sm transition-colors duration-200",
+  "group-hover:bg-secondary group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring"
+)
+// the compass only shows while the map is turned away from north by more than this (degrees)
+const NORTH_TOLERANCE = 0.5
+
 export function SchoolMap() {
   const [selected, setSelected] = useState<BuildingId | null>(null)
-  const [floor, setFloor] = useState<Floor>(1)
+  const [floor, setFloor] = useState<Floor>(DEFAULT_FLOOR)
 
   const [query, setQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -66,7 +78,7 @@ export function SchoolMap() {
 
   const [isExpandToggled, setIsExpandToggled] = useState(false)
   const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false)
-  const [showProtectiveEquipment, setShowProtectiveEquipment] = useState(true)
+  const [showProtectiveEquipment, setShowProtectiveEquipment] = useState(false)
   const optionsMenuRef = useRef<HTMLDivElement>(null)
 
   // Ansicht: Zoom, Verschiebung (px) und Drehung (Grad, im Uhrzeigersinn). Die Standardansicht
@@ -89,6 +101,8 @@ export function SchoolMap() {
   const suppressClickRef = useRef(false)
   const compassRef = useRef<{ cx: number; cy: number; sx: number; sy: number; angle: number; moved: boolean } | null>(null)
   const compassDraggedRef = useRef(false)
+  const [isCompassHeld, setIsCompassHeld] = useState(false)
+  const showCompass = isCompassHeld || Math.abs(normalizeAngle(rotation - NORTH_UP_ROTATION)) >= NORTH_TOLERANCE
   const pendingRevealRef = useRef<BuildingId | null>(null)
 
   const [viewportWidth, setViewportWidth] = useState(0)
@@ -600,6 +614,7 @@ export function SchoolMap() {
   const handleCompassPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     cancelAnimation()
     compassDraggedRef.current = false
+    setIsCompassHeld(true)
     e.currentTarget.setPointerCapture(e.pointerId)
     const r = e.currentTarget.getBoundingClientRect()
     const cx = r.left + r.width / 2
@@ -620,6 +635,7 @@ export function SchoolMap() {
   const handleCompassPointerUp = () => {
     compassDraggedRef.current = Boolean(compassRef.current?.moved)
     compassRef.current = null
+    setIsCompassHeld(false)
   }
 
   const handleCompassKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -779,7 +795,7 @@ export function SchoolMap() {
                           {result.building.name}
                         </span>
                         <span className="shrink-0 rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
-                          {result.building.style === "outdoor" ? "Außen" : `Etage ${result.floor}`}
+                          {result.building.style === "outdoor" ? "Außen" : floorLabels[result.floor]}
                         </span>
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -920,12 +936,11 @@ export function SchoolMap() {
             </div>
           </div>
 
+          {/* Runde Knöpfe wie in Karten-Apps: kleine Grafik, aber eine Trefferfläche von 44 px */}
           <div
             className={cn(
-              "absolute z-20 flex flex-col gap-1 border border-border bg-card/90 p-1 shadow-md backdrop-blur-sm",
-              isFullscreen
-                ? "right-3 top-[4.5rem] rounded-xl md:right-4 md:top-4"
-                : "right-0 top-0 rounded-lg md:right-2 md:top-2"
+              "absolute z-20 flex flex-col items-center",
+              isFullscreen ? "right-1 top-[4.25rem] md:right-2 md:top-2" : "-right-1 -top-1 md:right-0 md:top-0"
             )}
             role="group"
             aria-label="Kartenoptionen"
@@ -934,33 +949,32 @@ export function SchoolMap() {
             <button
               type="button"
               onClick={() => setIsExpandToggled((prev) => !prev)}
-              className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-md transition-all duration-200",
-                "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              )}
+              className={MAP_BUTTON}
               aria-pressed={isExpandToggled}
               aria-label={isExpandToggled ? "Vollbild schließen" : "Karte im Vollbild öffnen"}
             >
-              {isExpandToggled ? (
-                <Minimize2 className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Maximize2 className="h-4 w-4" aria-hidden="true" />
-              )}
+              <span className={MAP_BUTTON_FACE}>
+                {isExpandToggled ? (
+                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </span>
             </button>
 
+            {isFullscreen && (
             <div ref={optionsMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setIsOptionsMenuOpen((prev) => !prev)}
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-md transition-all duration-200",
-                  "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                )}
+                className={MAP_BUTTON}
                 aria-haspopup="menu"
                 aria-expanded={isOptionsMenuOpen}
                 aria-label="Weitere Kartenoptionen"
               >
-                <MoreVertical className="h-4 w-4" aria-hidden="true" />
+                <span className={MAP_BUTTON_FACE}>
+                  <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </button>
 
               {isOptionsMenuOpen && (
@@ -989,7 +1003,9 @@ export function SchoolMap() {
                 </div>
               )}
             </div>
+            )}
 
+            {/* Kompass nur, solange die Karte nicht genordet ist (während des Ziehens bleibt er stehen) */}
             <button
               type="button"
               onClick={() => {
@@ -1005,21 +1021,26 @@ export function SchoolMap() {
               onPointerCancel={handleCompassPointerUp}
               onKeyDown={handleCompassKeyDown}
               className={cn(
-                "flex h-9 w-9 touch-none items-center justify-center rounded-md transition-colors duration-200",
-                "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                MAP_BUTTON,
+                "touch-none transition-opacity duration-300",
+                showCompass ? "opacity-100" : "pointer-events-none opacity-0"
               )}
+              tabIndex={showCompass ? 0 : -1}
+              aria-hidden={!showCompass}
               aria-label="Karte nach Norden ausrichten (Pfeiltasten drehen die Karte)"
               title="Nach Norden ausrichten – zum Drehen den Kompass ziehen, zwei Finger drehen oder mit Rechtsklick ziehen"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                style={{ transform: `rotate(${rotation - NORTH_UP_ROTATION}deg)` }}
-                aria-hidden="true"
-              >
-                <path d="M12 2.5 L16 12 H8 Z" className="fill-red-500" />
-                <path d="M12 21.5 L8 12 H16 Z" className="fill-current" />
-              </svg>
+              <span className={MAP_BUTTON_FACE}>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-[1.125rem] w-[1.125rem]"
+                  style={{ transform: `rotate(${rotation - NORTH_UP_ROTATION}deg)` }}
+                  aria-hidden="true"
+                >
+                  <path d="M12 2.5 L16 12 H8 Z" className="fill-red-500" />
+                  <path d="M12 21.5 L8 12 H16 Z" className="fill-current" />
+                </svg>
+              </span>
             </button>
           </div>
 
@@ -1032,7 +1053,7 @@ export function SchoolMap() {
             )}
             style={controlsStyle}
             role="group"
-            aria-label="Etagenauswahl"
+            aria-label="Ebenenauswahl"
             data-map-control
           >
             {([1, 2, 3] as Floor[]).map((f) => (
@@ -1048,7 +1069,7 @@ export function SchoolMap() {
                 aria-pressed={floor === f}
                 aria-label={floorLabels[f]}
               >
-                {f}
+                {floorNumbers[f]}
               </button>
             ))}
           </div>
@@ -1195,7 +1216,7 @@ export function SchoolMap() {
                 {buildingsById[selected].name}
               </h2>
               <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
-                {buildingsById[selected].style === "outdoor" ? "Außenbereich" : `Etage ${floor}`}
+                {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
               </span>
             </div>
             <p className="leading-relaxed text-muted-foreground">{selectedDetails.description}</p>

@@ -5,8 +5,11 @@
 //   y: px 680 → −25,13, px 792 → −20,16, px 913 → −15,2, px 1021 → −10,8 (westlich von px 680: 0,0397 m/px)
 //   x: py 355 → 17,33, py 468 → 22,24, py 607 → 27,94, py 768 → 35,16
 // Außenwände an den Umriss "Archiv" der Vektorgrafik angepasst; der Südteil endet laut Foto schon bei y −28,8.
-// Die Nordhälfte östlich von x 27,94 ist laut Plan „nicht unterkellert“. Die Treppe zwischen Heizung und Vorraum ist
-// der Fluchtweg nach oben; Technikraum und BMZ liegen offenbar höher als die Archive. Zugang zur Heizung unklar.
+// Die Nordhälfte östlich von x 27,94 ist laut Plan „nicht unterkellert“. Der Gang zwischen Heizung und Vorraum ist
+// der Fluchtweg (Stufen an beiden Enden, nach Süden hinauf). Nachgeprüft (12/2026) mit …_Ausschnitt.jpg: am Nordende
+// des Gangs eine Tür zu einem Podest, das offen in den Ostteil der Heizung übergeht (dort die Treppe hinunter in die
+// Heizung) – das ist der Zugang zur Heizung; eine Tür vom Podest ins große Archiv gibt es nicht. Die Tür von Archiv 3
+// liegt am Ostende des Flurs, die von Archiv 4 schlägt in den Flur.
 // Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
@@ -56,19 +59,21 @@ export const verbinderUg: FloorPlan = {
   doors: [
     { hinge: [23.1, -15.2], close: [24.13, -15.2], into: [0, 1] }, // Archiv 2 → Archiv 1
     { hinge: [25.6, -20.16], close: [24.66, -20.16], into: [0, 1] }, // Flur → Archiv 2
-    { hinge: [23.84, -20.16], close: [22.68, -20.16], into: [0, -1] }, // Archiv 2 → Treppe
-    { hinge: [22.68, -25.13], close: [23.5, -25.13], into: [0, -1] }, // Treppe → Technikraum (oberes Ende)
+    { hinge: [23.69, -21.36], close: [22.66, -21.36], into: [0, 1] }, // Fluchtweg → Podest vor der Heizung
     { hinge: [24.86, -21.94], close: [25.77, -21.94], into: [0, -1] }, // Flur → Vorraum
     { hinge: [26.09, -25.13], close: [25.27, -25.13], into: [0, 1] }, // BMZ → Vorraum
     { hinge: [23.55, -26.84], close: [23.55, -25.92], into: [-1, 0] }, // BMZ → Technikraum
-    { hinge: [29.0, -21.94], close: [29.9, -21.94], into: [0, -1] }, // Archiv 3 (angenommen)
-    { hinge: [31.53, -21.7], close: [31.53, -20.6], into: [1, 0] }, // Archiv 4
+    { hinge: [31.4, -21.94], close: [30.6, -21.94], into: [0, -1] }, // Archiv 3
+    { hinge: [31.53, -21.7], close: [31.53, -20.45], into: [-1, 0] }, // Archiv 4 (schlägt in den Flur)
   ],
+  // Podest am Nordende des Fluchtwegs: offen zum Ostteil der Heizung
+  openings: [[[22.61, -21.3], [22.61, -20.3]]],
   stairs: [
-    // Fluchttreppe, steigt nach Süden (Pfeil auf dem Plan)
-    { rect: [22.68, -24.9, 23.77, -20.5], up: "-y" },
-    // Stufen in der Heizung
-    { rect: [20.24, -21.49, 21.76, -20.47], up: "x" },
+    // Fluchtweg: Stufen am Südende (nach Süden hinauf, Pfeil auf dem Plan) und vor der Tür zum Podest
+    { rect: [22.68, -25.1, 23.65, -24.24], up: "-y" },
+    { rect: [22.68, -22.24, 23.65, -21.36], up: "y" },
+    // Treppe vom Podest hinunter in die Heizung (Lauflinie steigt zum Podest hin)
+    { rect: [20.16, -21.4, 21.03, -20.4], up: "+x" },
     { rect: [20.02, -25.04, 21.02, -24.46], up: "x" },
   ],
   safety: [

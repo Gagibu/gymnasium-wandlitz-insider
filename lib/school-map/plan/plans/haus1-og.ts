@@ -24,9 +24,10 @@ export const haus1Og: FloorPlan = {
   rooms: [
     { key: "treppe-west", name: "Außentreppe West", label: "Treppe W", kind: "treppe", windows: false, poly: rect(0, 5.32, 1.65, 10.33) },
     { key: "lehrmittel", name: "Lehrmittel", number: "206", kind: "lager", poly: rect(1.65, 7.66, 3.8, 10.33) },
-    { key: "wc-1", name: "WC", number: "207", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
+    // Herren/Damen wie im EG (108/110; „M | W“ laut Nutzer auf beiden Etagen)
+    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "207", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
     { key: "aufgang-boden", name: "Aufgang Boden", label: "Boden", number: "208", kind: "treppe", poly: rect(8.01, 7.66, 9.8, 10.33) },
-    { key: "wc-2", name: "WC 2", label: "WC", number: "209", kind: "wc", poly: rect(9.8, 7.66, 14.23, 10.33) },
+    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "209", kind: "wc", poly: rect(9.8, 7.66, 14.23, 10.33) },
     { key: "informatik", name: "Fachraum Informatik", label: "Informatik", number: "210", kind: "fachraum", poly: rect(14.23, 7.66, 22.43, 12.74) },
     { key: "treppe-mitte", name: "Treppenhaus", kind: "treppe", poly: rect(22.43, 7.66, 29.06, 10.33) },
     { key: "sammlung-bio", name: "Sammlung Biologie", label: "Sammlung", kind: "lager", poly: rect(29.06, 7.66, 34.12, 10.33) },
@@ -38,7 +39,7 @@ export const haus1Og: FloorPlan = {
     { key: "vorbereitung-chemie", name: "Vorbereitung Chemie", label: "Vorbereitung", kind: "lager", poly: rect(22.28, 0, 27.94, 5.32) },
     { key: "sammlung-chemie", name: "Sammlung Chemie", label: "Sammlung", kind: "lager", poly: rect(29.89, 0, 32.25, 5.32) },
     { key: "chemie", name: "Fachraum Chemie", label: "Chemie", number: "215", kind: "fachraum", poly: rect(32.25, 0, 42.08, 5.32) },
-    { key: "aufzug", name: "Aufzug", kind: "aufzug", poly: rect(27.94, -1.95, 29.89, 0) },
+    { key: "aufzug", name: "Aufzug Nord (Foyer)", kind: "aufzug", description: "Nördlicher Aufzug am Foyer, fährt über alle drei Ebenen (0–2). Im Brandfall nicht benutzen.", poly: rect(27.94, -1.95, 29.89, 0) },
   ],
   doors: [
     { hinge: [3.59, 7.66], close: [3, 7.66], into: [0, 1] },

@@ -54,6 +54,12 @@ export interface PlanStair {
   up: "+x" | "-x" | "+y" | "-y" | "x" | "y"
 }
 
+// area without floor on this level (open to the storey below), drawn hatched
+export interface PlanVoid {
+  poly: Vec[]
+  label?: string
+}
+
 export interface PlanSafety {
   icon: SafetyIcon
   at: Vec
@@ -81,6 +87,10 @@ export interface FloorPlan {
   stairs?: PlanStair[]
   // interior walls that are not part of any room outline
   walls?: Vec[][]
+  // mobile partition walls between two rooms, drawn dashed (the rooms' shared edge is masked)
+  partitions?: [Vec, Vec][]
+  // open to the storey below (Luftraum)
+  voids?: PlanVoid[]
   // free thin lines (exterior steps, ramps, railings)
   lines?: Vec[][]
   // wall segments that must never get windows

@@ -3,6 +3,8 @@
 // Treppe und Schutzeinrichtungen im Haupttrakt am 06.12.2026, der Verbindungsgang am 07.12.2026 mit Rasterausschnitten
 // nachgemessen. Nach der Skizze des Nutzers (PDF 28.07.2026, Seite 8): Musik = Raum 155, WCs unten = Herren; die
 // Nummern 150–152 der Ostseite (der Plan zeigt dort nur zwei Räume) sind noch nicht zugeordnet.
+// Stand laut Nutzer (12/2026): der Präsentationsraum ist der Theaterraum mit einer kleinen Bühne an der nördlichen
+// Stirnseite; in der DS-Sammlung liegt der Kostümfundus (früher in Haus 3).
 // Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
@@ -26,13 +28,36 @@ export const haus5Eg: FloorPlan = {
   rooms: [
     { key: "musik", name: "Fachraum Musik", label: "Musik", number: "155", kind: "fachraum", poly: rect(45.24, -53.92, 52.07, -43.63) },
     { key: "vorbereitung-musik", name: "Vorbereitung Musik", label: "Vorb. Musik", kind: "lager", poly: rect(52.07, -53.92, 58.15, -48.72) },
-    { key: "ds-sammlung", name: "DS-Sammlung", label: "DS-Sammlung", kind: "lager", poly: rect(58.15, -53.92, 61.75, -48.72) },
+    {
+      key: "ds-sammlung",
+      name: "DS-Sammlung (Kostüme)",
+      label: "DS-Sammlung",
+      kind: "lager",
+      description: "Sammlung für Darstellendes Spiel mit dem Kostümfundus (früher in Haus 3).",
+      poly: rect(58.15, -53.92, 61.75, -48.72),
+    },
     { key: "flur", name: "Flur", kind: "flur", poly: [[52.07, -48.72], [61.75, -48.72], [61.75, -33.98], [64.66, -33.98], [64.66, -32], [55.59, -32], [55.59, -33.98], [59.48, -33.98], [59.48, -43.63], [52.07, -43.63]] },
     { key: "sammlung", name: "Sammlung", kind: "lager", poly: rect(55.59, -43.63, 59.48, -40.25) },
     { key: "wc-1", name: "WC Herren", label: "WC-H", kind: "wc", poly: rect(55.59, -40.25, 59.48, -38.31) },
     { key: "wc-vorraum", name: "Vorraum WC Herren", label: "Vorraum", kind: "wc", poly: rect(55.59, -38.31, 59.48, -36.12) },
     { key: "wc-2", name: "WC Herren 2", label: "WC-H", kind: "wc", poly: rect(55.59, -36.12, 59.48, -33.98) },
-    { key: "praesentationsraum", name: "Präsentationsraum", label: "Präsentation", kind: "unterricht", poly: rect(61.75, -53.92, 66.67, -42.65) },
+    {
+      key: "theaterraum",
+      name: "Theaterraum",
+      label: "Theater",
+      kind: "fachraum",
+      description: "Theaterraum für Darstellendes Spiel (auf dem Fluchtplan Präsentationsraum) mit einer kleinen Bühne an der nördlichen Stirnseite.",
+      poly: rect(61.75, -53.92, 66.67, -44.25),
+    },
+    {
+      key: "buehne",
+      name: "Bühne im Theaterraum",
+      label: "Bühne",
+      kind: "sonstiges",
+      windows: false,
+      description: "Kleine Bühne an der nördlichen Stirnseite des Theaterraums (Tiefe geschätzt).",
+      poly: rect(61.75, -44.25, 66.67, -42.65),
+    },
     { key: "unterricht", name: "Allg. Unterricht", label: "Unterricht", kind: "unterricht", poly: rect(61.75, -42.65, 66.67, -33.98) },
     { key: "elektro", name: "Elektro", kind: "technik", windows: 1, poly: rect(64.66, -33.98, 66.67, -32) },
     { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
@@ -44,8 +69,8 @@ export const haus5Eg: FloorPlan = {
     { hinge: [52.07, -49.48], close: [52.07, -50.35], into: [1, 0] }, // Musik ↔ Vorbereitung Musik
     { hinge: [56.21, -48.72], close: [55.31, -48.72], into: [0, -1] }, // Vorbereitung Musik
     { hinge: [61.2, -48.72], close: [60.3, -48.72], into: [0, -1] }, // DS-Sammlung
-    { hinge: [61.75, -48.2], close: [61.75, -47.37], into: [1, 0] }, // Präsentationsraum
-    { hinge: [62.1, -53.92], close: [63.0, -53.92], into: [0, 1] }, // Präsentationsraum, Außentür
+    { hinge: [61.75, -48.2], close: [61.75, -47.37], into: [1, 0] }, // Theaterraum
+    { hinge: [62.1, -53.92], close: [63.0, -53.92], into: [0, 1] }, // Theaterraum, Außentür
     { hinge: [61.75, -38.45], close: [61.75, -39.2], into: [1, 0] }, // Allg. Unterricht
     { hinge: [59.48, -42.3], close: [59.48, -41.44], into: [-1, 0] }, // Sammlung
     { hinge: [59.48, -40.08], close: [59.48, -39.32], into: [1, 0] }, // WC (schlägt in den Flur)
@@ -65,6 +90,9 @@ export const haus5Eg: FloorPlan = {
     // Verbindungsgang (Ausschnitt px 820–1420 / py 480–860; y = −32 + (px − 894)·0,0331, x = 61,39 + (py − 705)·0,043)
     { hinge: [61.39, -20.07], close: [61.39, -19.05], into: [1, 0] }, // Tür zum Treppenhaus Ost von Haus 2 (wie in haus2-eg.ts)
   ],
+  // Bühnenkante im Theaterraum: nur eine dünne Linie statt einer Wand
+  openings: [[[61.81, -44.25], [66.52, -44.25]]],
+  lines: [[[61.75, -44.25], [66.67, -44.25]]],
   stairs: [
     { rect: [52.2, -46.5, 59.5, -45.3], up: "x" },
     // zwei kurze Läufe im Verbindungsgang (Höhenversatz zu Haus 2)

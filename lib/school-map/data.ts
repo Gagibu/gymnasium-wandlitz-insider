@@ -76,12 +76,12 @@ const baseBuildings: BuildingData[] = [
       2: {
         description:
           "Im Erdgeschoss liegt die kleine Sporthalle, das Sekretariat direkt am Durchgang zum Foyer und die Unterrichtsräume vorallem für die Sprachen Französisch und Spanisch.",
-        rooms: ["130", "131", "132", "133", "134", "kleine Sporthalle", "Sekretariat", "Toiletten"],
+        rooms: ["130", "131", "132", "133", "134", "kleine Sporthalle", "Sekretariat mit Krankenzimmer (120)", "Toiletten"],
       },
       3: {
         description:
           "Im 1. Obergeschoss von Haus 2 liegen weitere Unterrichtsräume, sowie die Aula. Hier werden vorallem die Sprachen Deutsch und Englisch unterrichtet",
-        rooms: ["230", "231", "232", "233", "234", "Toiletten"],
+        rooms: ["230", "231", "232", "233", "234", "Kopierraum (221)", "Raum der Stille (222)", "Aula (236)", "Toiletten"],
       },
     },
   },
@@ -121,13 +121,13 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       2: {
         description:
-          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik (155) mit Vorbereitungsraum, die DS-Sammlung, ein Präsentationsraum, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
-        rooms: ["Fachraum Musik (155)", "Vorbereitung Musik", "DS-Sammlung", "Präsentationsraum", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
+          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik (155) mit Vorbereitungsraum, der Theaterraum mit kleiner Bühne, die DS-Sammlung mit den Kostümen, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
+        rooms: ["Fachraum Musik (155)", "Vorbereitung Musik", "Theaterraum", "DS-Sammlung (Kostüme)", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
       3: {
         description:
-          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine Trennwand teilbarer Gruppen- und Konferenzraum, ein Besprechungsraum mit Teeküche und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zum Treppenraum Ost von Haus 2.",
-        rooms: ["Informatik (255)", "Gruppenraum", "Konferenzraum", "Besprechungsraum mit Teeküche", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
+          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine mobile Trennwand teilbarer Gruppen- und Konferenzraum, ein Lehrerzimmer mit Teeküche, die Sofaecke am Flur und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zu Haus 2.",
+        rooms: ["Informatik (255)", "Gruppenraum", "Konferenzraum", "Lehrerzimmer mit Teeküche", "Sofaecke („Temu-Sofa“)", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
     },
   },
@@ -184,8 +184,8 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       1: {
         description:
-          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, der Fachraum Kunst (011) und der Fachraum 013 (früher Musik) mit zwei Kunst-Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume.",
-        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Kunst (011)", "Fachraum 013", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
+          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die beiden Kunsträume 011 und 013 (früher Musik) mit zwei Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume.",
+        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Kunst (011)", "Fachraum Kunst 2 (013)", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
       },
       2: {
         description:

@@ -45,9 +45,19 @@ export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0
     <g key={geo.planId} className="pointer-events-none" aria-hidden="true">
       <path d={geo.exterior} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.exteriorWall }} />
       {geo.walls && <path d={geo.walls} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.interiorWall }} />}
+      {geo.hatch && (
+        <path d={geo.hatch} className="fill-none stroke-muted-foreground/40" style={{ strokeWidth: PLAN_STYLE.detailLine }} />
+      )}
       {showDetails && (
         <>
           <path d={geo.cuts} className="fill-card" />
+          {geo.partitions && (
+            <path
+              d={geo.partitions}
+              className="fill-none stroke-foreground"
+              style={{ strokeWidth: PLAN_STYLE.interiorWall * 0.6, strokeDasharray: PLAN_STYLE.partitionDash }}
+            />
+          )}
           <path
             d={geo.details}
             className="fill-none stroke-foreground"

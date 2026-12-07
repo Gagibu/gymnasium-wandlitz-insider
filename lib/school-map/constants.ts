@@ -1,7 +1,11 @@
 import type { Floor } from "./types"
 
 export const ALL_FLOORS: Floor[] = [1, 2, 3]
-export const floorLabels: Record<Floor, string> = { 1: "Etage 1", 2: "Etage 2", 3: "Etage 3" }
+// internal floors 1–3 are shown as Ebene 0 (Untergeschoss), 1 (Erdgeschoss) and 2 (Obergeschoss)
+export const floorNumbers: Record<Floor, number> = { 1: 0, 2: 1, 3: 2 }
+export const floorLabels: Record<Floor, string> = { 1: "Ebene 0", 2: "Ebene 1", 3: "Ebene 2" }
+// the map opens on the ground floor
+export const DEFAULT_FLOOR: Floor = 2
 
 // below 1 the whole surroundings (streets, parking) fit into the view
 export const MIN_ZOOM = 0.5

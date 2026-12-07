@@ -41,6 +41,8 @@ Grundrisse aus Fotos werden in diese Umrisse eingepasst, nicht umgekehrt.
 ## 3. Etagen und Gebäude in der App
 
 - Ebene 1 = Untergeschoss, Ebene 2 = Erdgeschoss, Ebene 3 = Obergeschoss (Etagentafel).
+  **In der App seit 08.12.2026 als Ebene 0 / 1 / 2 angezeigt** (Wunsch des Nutzers; intern bleiben die Etagen 1–3,
+  `floorNumbers`/`floorLabels` in `constants.ts`). Die Karte öffnet auf Ebene 1 (Erdgeschoss, `DEFAULT_FLOOR`).
   Ausnahme Gelände: Haus 3 heißt im eigenen Plan „Erdgeschoss“, liegt aber auf Ebene 1.
 - Raumnummern (Etagentafel): UG Haus 1 001–023 (Cafeteria/Kiosk 002), Haus 2 024–039 (Mediathek 038,
   Bibliothek 039), Haus 3 040–046 (isometrische Karte zeigt 041–049); EG Haus 1 101–118, Haus 2 119–136
@@ -166,6 +168,13 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M17 Abgleich mit der PDF-Skizze des Nutzers (`Gymnasium Wandlitz Karte_260728_230756.pdf`): Raumnummern/-namen
   Haus 3, Haus 1 UG, Haus 5, Mensa; Hof 1–3, Sprintbahn, Beach-Volleyballfeld, Basketballplatz, Fahrradständer,
   Außentreppen, Zaun mit Toren, Feuerwehrstellplatz – **offene Punkte in §11**
+- [x] M18a Bedienung: Ebenen 0/1/2, Start auf Ebene 1, Kompass nur wenn nicht genordet, Menü (drei Punkte) nur im
+  Vollbild, Schutzeinrichtungen standardmäßig aus, kleinerer Vollbild-Knopf mit großer Touch-Fläche
+- [x] M18b Antworten des Nutzers eingearbeitet (Haus 1 UG, Haus 2, Haus 3, Haus 5, Feldschule, Aufzüge, Verbinder UG);
+  Engine kann Luftraum (schraffiert) und mobile Trennwände (gestrichelt)
+- [ ] M18c Außenanlagen: Wirtschaftshof, Zugangswege, Parkplätze, Müll, F in Hof 3, Weitsprung, Außen-Essbereich
+- [ ] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
+- [ ] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -407,32 +416,56 @@ Ablauf jeder Sitzung:
     Zaun und Tore als Linien unter der Gebäudemaske; Schilder (P, F) über `OUTDOOR_STYLE.signs`.
   - Prüfung: `tsc` sauber; im Browser alle neuen Flächen anklickbar (nichts liegt darüber), Info-Karte, Suche
     („Mathe“, „155“, „Mensa“), Vollbild; keine Konsolenfehler.
+- 08.12.2026: M18a/M18b (Antworten des Nutzers zur Skizze, Bilder 36–50 im Chat).
+  - Bedienung: Ebenen heißen 0/1/2, Start auf Ebene 1; Kompass erscheint nur, wenn die Karte gedreht ist; das
+    Drei-Punkte-Menü nur im Vollbild; Schutzeinrichtungen standardmäßig aus; Vollbild-/Kompass-Knöpfe 32 px groß
+    mit 44 px Touch-Fläche (wie Google Maps).
+  - Haus 3: Nummern nach der isometrischen Übersicht (unten 042–049, 048 „Raum mit Bühne“, 049 Lehrerzimmer).
+  - Haus 1 UG: 013 = Fachraum Kunst 2; Treppe im Gang nach dem schärferen Verbinder-Ausschnitt (Stufenband, Lauf an
+    der Westwand nach Norden hinauf, Tür bei y −1,63); nördlicher Aufzug ergänzt (fährt Ebene 0–2).
+  - Haus 2: 221 Kopierraum, 120 Sekretariat mit Krankenzimmer, WCs 125/126 und (Haus 1) 207/209 als Herren/Damen;
+    OG: südlicher Aufzug (nur Ebene 1–2) mündet in die offene Westhälfte von 222, Osthälfte = Raum der Stille; die
+    Treppe Ost gibt es im OG nicht mehr (halbhohe Mauer, Luftraum); Aula nach …_Plan3v3_Ausschnitt_Aula.jpg:
+    Außentreppe und Notausgang weiter nördlich (Podest y −37,8 … −36,34), Bühnenstufen, Seitentür, Hintertür mit
+    Stufen, Bühnenkante als dünne Linie.
+  - Haus 5: Theaterraum mit Bühne (EG), DS-Sammlung mit Kostümen; OG: Sofaecke „Temu-Sofa“, Lehrerzimmer mit
+    Teeküche, Luftraum statt Nebenraum, mobile Trennwand Gruppen-/Konferenzraum. Feldschule: mobile Trennwand 050/051.
+  - Verbinder UG nach …_Ausschnitt.jpg: Zugang zur Heizung über Tür und Podest am Nordende des Fluchtwegs (offen in
+    den Ostteil der Heizung, Treppe hinunter); die angenommene Tür Archiv 2 → Treppe und Treppe → Technikraum
+    entfallen; Tür Archiv 3 am Ostende des Flurs, Tür Archiv 4 schlägt in den Flur.
+  - Engine: `voids` (Luftraum, schraffiert, mit Beschriftung) und `partitions` (mobile Trennwand, gestrichelt).
+  - Werkzeug: Pläne lassen sich ohne Browser prüfen – `jiti` lädt `lib/school-map/plan/index.ts`, ein kleines
+    Skript zeichnet eine Ebene als PNG (sharp).
 
 ## 11. Offene Fragen
 
-- **Haus 1 UG (M9) – bitte bestätigen:** Liegt der Gang mit Pumi, WC-D und den beiden Treppenräumen unter dem Foyer?
-  Gibt es westlich von Haus 1 wirklich einen Kelleranbau mit Lagerräumen und Außentreppe? Was liegt im Ostteil (auf
-  dem Foto abgeschnitten)? **Neu (Skizze):** Ist Raum 013 (früher Musik) heute ein zweiter Kunstraum?
-- **Verbinder UG (M10):** Wie kommt man in die Heizung? Hat Archiv 3 eine Tür zum Flur?
-- **Mensa (M13):** Was ist der umbaute Bereich nördlich des Vorraums (Innenhof)? (Name „Mensa“ laut Skizze geklärt.)
-- **Haus 5 OG:** Die Raumnamen sind aus der Möblierung abgeleitet (Gruppenraum, Konferenzraum, Besprechungsraum
-  mit Teeküche, Nebenraum, Nebentreppe) – wie heißen die Räume wirklich, gibt es Raumnummern?
+### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
+- **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
+- **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
+- **Haus 5:** Wie verteilen sich die Nummern 150–152 / 250–252 auf die Ostseite (je Etage nur zwei Räume)?
+- **Haus 5 OG:** Wie heißen Gruppen-/Konferenzraum, Lehrerzimmer und Nebentreppe wirklich (Nutzer fragt nach)?
+- **Haus 1 UG:** Kelleranbau im Westen (Nutzer klärt das); Ostteil ohne Plan (Nutzer bringt ein Foto).
+- **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
+
+### Weitere offene Punkte
+- **Haus 2 OG:** Hat der Flur vor dem früheren Treppenraum Ost noch eine Tür? (Gezeichnet: offen, halbhohe Mauer
+  zum Luftraum.) Wie tief ist die Bühne im Theaterraum von Haus 5 (geschätzt 1,6 m)?
+- **Mensa (M13):** Der Bereich nördlich des Vorraums ist laut Nutzer ein Außen-Essbereich für den Sommer (wird mit
+  den Außenanlagen eingetragen).
 - Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
   Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
-- Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.
-- **Außenanlagen (M16/M17):** Ist der Parkplatz am Langen Grund ein Schulparkplatz (er liegt außerhalb des Zauns)?
-  Wie groß ist der Feuerwehrstellplatz? Gibt es Namen für den Garten zwischen Haus 1 und Haus 3 und den Hof nördlich
-  von Haus 2?
-- **Skizze (M17) – Bedeutung unklar:**
-  - Blaue Dreiecke: fünf auf den Straßen, je eins an der Sporthalle (Ostseite), an der Südwestecke von Haus 5 (beim F)
-    und in Haus 5 – Eingänge? Die Legende nennt rosa und gelbe Eingänge, die in der Skizze fehlen.
-  - Haus 3: Ist 043 „Pb“ = Politische Bildung? Ist die Wand zwischen den beiden Räumen von 046 wirklich weg? Hat der
-    Kostümraum eine Nummer?
-  - Haus 2: Wo sind Kopierraum, Krankenzimmer und Schulsozialarbeiter (EG oder OG, welcher Raum)? Gilt „M | W“ für
-    beide Etagen? „Darüber: Aula“ an der kleinen Turnhalle und der rote Pfeil auf Seite 4 (von der Turnhalle zum
-    schmalen Flügel) – liegt die Aula über der Turnhalle? Der OG-Fluchtplan von 2011 zeigt Aula und Bühne über den
-    Umkleiden, über der Turnhalle nichts.
-  - Haus 5: Die Skizze nennt 150/151/152 und 250/251/252 für die Ostseite, die Pläne zeigen dort je zwei Räume
-    (EG Unterricht + Präsentationsraum, OG Gruppenraum + Konferenzraum mit Trennwand) – wie gehören die Nummern dazu?
-    Was ist „Team Sofa“, was bedeutet der getippte Text „Lehrer /“, wo ist die „Küche“ (die Teeküche im OG)?
-  - „RIP“-Kästchen an der Sprintbahn, „Bergschule“-Schriftzüge (Name des Hauptbaus aus Haus 1, 2, 3?).
+- „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
+
+### Geklärt (Antworten des Nutzers vom 08.12.2026)
+- Dunkelblau in der Skizze = Parkplatz; „F“ = Feuerwehrstellplatz, gilt für ganz Hof 3.
+- Haus 3: „Pb“ = Politische Bildung; die Wand zwischen den Räumen bleibt; Nummern nach der isometrischen Übersicht.
+- Haus 1 UG: 013 ist der zweite Kunstraum; der Gang unter dem Foyer stimmt.
+- Haus 2: Kopierraum 221, Krankenzimmer im Sekretariat 120, „M | W“ gilt auf beiden Etagen (auch Haus 1); Aula passt.
+- Haus 5: EG-Präsentationsraum = Theaterraum mit kleiner Bühne an der Nordseite; Gruppen-/Konferenzraum mit mobiler
+  Trennwand (wie Feldschule 050/051); „Temu-Sofa“ = Sofaecke am Westende des OG-Flurs; Besprechung = Lehrerzimmer mit
+  Teeküche hinter der Trennwand; der „Nebenraum“ ist Luftraum.
+- Aufzüge: der nördliche (Foyer) fährt über alle drei Ebenen, der südliche nur Ebene 1 ↔ 2.
+- Außenanlagen: Weitsprung-Anlaufbahn neben der Sprintbahn endet im Beach-Volleyball-Sand; Bergschule = Hauptbau
+  (Haus 1, 2, 3, 5); Parkplatz an der Turnhalle = Schulparkplatz außerhalb des Zauns, ein weiterer auf dem
+  Wirtschaftshof (eingezäunt); der Garten hat keinen Namen und ist kein Pausenbereich; der Hof nördlich von Haus 2
+  (steiler Hang, Mauer, Beton an Haus 1) gehört zum Wirtschaftshof.
