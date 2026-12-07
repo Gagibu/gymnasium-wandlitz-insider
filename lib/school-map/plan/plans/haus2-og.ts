@@ -18,6 +18,14 @@ export const haus2Og: FloorPlan = {
   outline: [
     [[17.33, -15.2], [61.39, -15.2], [61.39, -25.12], [27.94, -25.12], [27.94, -40.3], [19.42, -40.3], [19.42, -25.12], [17.33, -25.12]],
   ],
+  noWindows: [
+    // Stirnwand am Verbindungsgang zu Haus 5 (seit 2024)
+    [[61.39, -25.12], [61.39, -18.76]],
+  ],
+  openings: [
+    // Durchgang zum Verbindungsgang von Haus 5 (Erweiterung_OG_Fluchtplan_2024_Plan5.jpg)
+    [[61.39, -20.14], [61.39, -18.94]],
+  ],
   rooms: [
     { key: "lehrerarbeitsraum", name: "Lehrerarbeitsraum", label: "Lehrerarbeit", number: "221", kind: "buero", poly: rect(17.33, -17.86, 23.39, -15.2) },
     { key: "unterricht-6", name: "Allg. Unterricht 6", label: "Unterricht", number: "220", kind: "unterricht", poly: rect(17.33, -25.12, 23.39, -17.86) },
@@ -29,12 +37,13 @@ export const haus2Og: FloorPlan = {
     { key: "wc-d", name: "WC Damen", label: "WC-D", number: "226", kind: "wc", poly: rect(42.62, -17.86, 48.8, -15.2) },
     { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "227", kind: "lager", poly: rect(48.8, -17.86, 53.2, -15.2) },
     { key: "vorbereitung", name: "Vorbereitung", number: "228", kind: "lager", poly: rect(53.2, -17.86, 58.8, -15.2) },
-    { key: "treppe-ost", name: "Treppenraum Ost", label: "Treppe", kind: "treppe", poly: rect(58.8, -19.23, 61.39, -15.2) },
+    // an der Stirnwand bis −20,16 wie im EG (Treppenhaus Ost) – dort mündet seit 2024 der Gang von Haus 5
+    { key: "treppe-ost", name: "Treppenraum Ost", label: "Treppe", kind: "treppe", poly: rect(58.8, -20.16, 61.39, -15.2) },
     { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "234", kind: "unterricht", poly: rect(27.45, -25.12, 33.75, -19.23) },
     { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "233", kind: "unterricht", poly: rect(33.75, -25.12, 40.56, -19.23) },
     { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "232", kind: "unterricht", poly: rect(40.56, -25.12, 47.19, -19.23) },
     { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "231", kind: "unterricht", poly: rect(47.19, -25.12, 54.04, -19.23) },
-    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "230", kind: "unterricht", poly: rect(54.04, -25.12, 61.39, -19.23) },
+    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "230", kind: "unterricht", poly: [[54.04, -25.12], [61.39, -25.12], [61.39, -20.16], [58.8, -20.16], [58.8, -19.23], [54.04, -19.23]] },
     { key: "treppenraum", name: "Treppenraum", kind: "treppe", poly: [[23.39, -20.02], [27.45, -20.02], [27.45, -25.12], [27.94, -25.12], [27.94, -28.26], [23.39, -28.26]] },
     { key: "technik-aula", name: "Technik Aula", label: "Technik", kind: "technik", poly: rect(19.42, -28.26, 23.39, -25.12) },
     { key: "aula", name: "Aula", number: "236", kind: "halle", poly: rect(19.42, -37.66, 27.94, -28.26) },

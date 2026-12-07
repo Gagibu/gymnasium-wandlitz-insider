@@ -15,12 +15,14 @@ export const haus1Og: FloorPlan = {
   floor: 3,
   frame: CAMPUS_FRAME,
   outline: [
-    [[0, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33]],
+    // the west stair (x 0–1.65) is an exterior escape stair in front of the west wall; south of it is outside
+    [[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33], [0, 5.32], [1.65, 5.32]],
     // lift shaft in front of the building (towards the foyer)
     rect(27.94, -1.95, 29.89, 0),
   ],
+  noWindows: [[[1.65, 0], [1.65, 5.32]]],
   rooms: [
-    { key: "treppe-west", name: "Treppenhaus West", label: "Treppe W", kind: "treppe", poly: rect(0, 5.32, 1.65, 10.33) },
+    { key: "treppe-west", name: "Außentreppe West", label: "Treppe W", kind: "treppe", windows: false, poly: rect(0, 5.32, 1.65, 10.33) },
     { key: "lehrmittel", name: "Lehrmittel", number: "206", kind: "lager", poly: rect(1.65, 7.66, 3.8, 10.33) },
     { key: "wc-1", name: "WC", number: "207", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
     { key: "aufgang-boden", name: "Aufgang Boden", label: "Boden", number: "208", kind: "treppe", poly: rect(8.01, 7.66, 9.8, 10.33) },

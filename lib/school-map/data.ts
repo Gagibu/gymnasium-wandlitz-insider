@@ -120,13 +120,13 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       2: {
         description:
-          "Auf Etage 2 von Haus 5 liegen die naturwissenschaftlichen Fachräume für Biologie und Chemie samt Vorbereitungsraum und Sammlung.",
-        rooms: ["Biologie-Fachraum", "Chemie-Fachraum", "Vorbereitungsraum", "Sammlung", "Toiletten"],
+          "Im Erdgeschoss von Haus 5 liegen der Fachraum Musik mit Vorbereitungsraum, die DS-Sammlung, ein Präsentationsraum, ein Unterrichtsraum, eine Sammlung und Toiletten. Ein Verbindungsgang führt hinüber zu Haus 2.",
+        rooms: ["Fachraum Musik", "Vorbereitung Musik", "DS-Sammlung", "Präsentationsraum", "Allg. Unterricht", "Sammlung", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
       3: {
         description:
-          "Etage 3 von Haus 5 umfasst die Physikräume sowie die beiden Informatikkabinette mit dem angrenzenden Technikraum.",
-        rooms: ["Physik-Fachraum", "Informatik 1", "Informatik 2", "Technikraum", "Toiletten"],
+          "Im Obergeschoss von Haus 5 liegen ein Unterrichtsraum, ein großer, durch eine Trennwand teilbarer Gruppen- und Konferenzraum, ein Besprechungsraum mit Teeküche und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zum Treppenraum Ost von Haus 2.",
+        rooms: ["Allg. Unterricht", "Gruppenraum", "Konferenzraum", "Besprechungsraum mit Teeküche", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
     },
   },
@@ -159,7 +159,7 @@ const baseBuildings: BuildingData[] = [
       d: "m 85.739717,17.101957 -1.75703,1.438292 -4.90281,-5.988508 2.99211,-2.449495 -3.00303,-3.709023 7.63757,-6.2525 4.75544,5.808876 -8.89199,7.280459 z",
     },
     floors: {
-      1: { visual: "hidden", clickable: true },
+      1: { visual: "visible", clickable: true },
       2: { visual: "hidden", clickable: false },
       3: { visual: "hidden", clickable: false },
     },
@@ -183,18 +183,18 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       1: {
         description:
-          "Auf Etage 1 befindet sich der Haupteingang von Haus 1 mit der Verwaltung, der Schulleitung und dem Hausmeisterbüro.",
-        rooms: ["Haupteingang", "Sekretariat", "Schulleitung", "Hausmeisterbüro", "Toiletten"],
+          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die Fachräume Musik und Kunst mit ihren Vorbereitungsräumen, der Serverraum, die Hausmeisterwerkstatt und mehrere Lagerräume.",
+        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Musik", "Fachraum Kunst", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
       },
       2: {
         description:
-          "Etage 2 von Haus 1 beherbergt die Klassenräume der Sekundarstufe I sowie das Lehrerzimmer und den Beratungsraum.",
-        rooms: ["Klassenräume 1.01 – 1.06", "Lehrerzimmer", "Beratungsraum", "Kopierraum", "Toiletten"],
+          "Im Erdgeschoss von Haus 1 liegen drei Unterrichtsräume (104–106), der Fachraum Physik, das Lehrerzimmer, zwei Beratungsräume und die Büros des stellvertretenden Schulleiters und des Oberstufenkoordinators.",
+        rooms: ["Unterricht 104–106", "Fachraum Physik (117)", "Lehrerzimmer (116)", "Beratungsräume (114, 115)", "Stellv. Schulleiter (111)", "Oberstufenkoordinator (112)", "Toiletten"],
       },
       3: {
         description:
-          "Auf Etage 3 liegen die Kursräume der Oberstufe, der Fachraum Mathematik und der Selbstlernbereich.",
-        rooms: ["Kursräume 2.01 – 2.05", "Fachraum Mathematik", "Selbstlernbereich", "Toiletten"],
+          "Im Obergeschoss von Haus 1 liegen die Fachräume Informatik, Biologie und Chemie mit Vorbereitung und Sammlungen, der Demoraum Chemie und zwei Unterrichtsräume.",
+        rooms: ["Unterricht 204, 205", "Demo Chemie (203)", "Informatik (210)", "Biologie (213)", "Chemie (215)", "Toiletten"],
       },
     },
   },
@@ -309,7 +309,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "Bergs-komp",
     geometry: {
       kind: "path",
-      d: "m 63.365215,35.418855 11.007968,-9.011682 -1.526421,-1.864553 6.346624,-5.195648 1.526411,1.864544 15.203188,-12.4461011 6.545945,7.9960161 -9.430284,7.720102 1.232871,1.505976 -1.505011,1.23207 7.13886,8.726453 1.505004,-1.23207 1.25378,1.531517 24.37893,-19.957809 2.25579,2.755498 2.56258,-2.09786 8.38633,10.24409 1.52037,-1.244656 13.88512,16.962019 -16.58077,13.573858 -6.51667,-7.960264 8.01148,-6.558616 -7.36896,-9.00134 4.48685,-3.673141 -4.36123,-5.327335 -25.8086,21.194672 11.31567,13.90337 0.65774,-0.47475 6.35508,7.762875 -15.81268,12.945181 -6.35513,-7.762938 8.58764,-7.030278 -11.40936,-13.936773 -1.622884,1.308446 -6.280909,-7.672236 3.799348,-3.110286 -9.62854,-11.761472 -17.210201,14.089117 z",
+      d: "m 63.365215,35.418855 11.007968,-9.011682 -1.526421,-1.864553 6.346624,-5.195648 1.526411,1.864544 15.203188,-12.4461011 6.545945,7.9960161 -9.430284,7.720102 1.232871,1.505976 -1.505011,1.23207 7.13886,8.726453 1.505004,-1.23207 1.25378,1.531517 24.37893,-19.957809 2.25579,2.755498 2.56258,-2.09786 8.38633,10.24409 1.52037,-1.244656 13.88512,16.962019 -16.58077,13.573858 -6.51667,-7.960264 8.01148,-6.558616 -7.36896,-9.00134 4.48685,-3.673141 -4.36123,-5.327335 -25.8086,21.194672 11.31567,13.90337 0.65774,-0.47475 6.35508,7.762875 -15.81268,12.945181 -6.35513,-7.762938 8.58764,-7.030278 -11.40936,-13.936773 -1.622884,1.308446 -6.280909,-7.672236 3.799348,-3.110286 -9.62854,-11.761472 -15.933472,13.043924 -3.319332,-4.054582 -1.276729,1.04521 z",
     },
     floors: {
       1: { visual: "hidden", clickable: false },

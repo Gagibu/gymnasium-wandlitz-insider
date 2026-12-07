@@ -1,17 +1,35 @@
 import type { BuildingData, Floor } from "../types"
 import { buildFloorPlan, type PlanGeometry } from "./engine"
+import { essenraumEg } from "./plans/essenraum"
 import { feldschuleEg } from "./plans/feldschule-eg"
 import { haus1Eg } from "./plans/haus1-eg"
 import { haus1Og } from "./plans/haus1-og"
+import { haus1Ug } from "./plans/haus1-ug"
 import { haus2Eg } from "./plans/haus2-eg"
 import { haus2Og } from "./plans/haus2-og"
 import { haus2Ug } from "./plans/haus2-ug"
 import { haus3Plan } from "./plans/haus3"
 import { haus5Eg } from "./plans/haus5-eg"
+import { haus5Og } from "./plans/haus5-og"
 import { sporthalleEg } from "./plans/sporthalle"
+import { verbinderUg } from "./plans/verbinder-ug"
 import type { FloorPlan } from "./types"
 
-export const FLOOR_PLANS: FloorPlan[] = [haus1Og, haus1Eg, haus2Eg, haus2Og, feldschuleEg, haus3Plan, haus5Eg, sporthalleEg, haus2Ug]
+export const FLOOR_PLANS: FloorPlan[] = [
+  haus1Og,
+  haus1Eg,
+  haus2Eg,
+  haus2Og,
+  feldschuleEg,
+  haus3Plan,
+  haus5Eg,
+  sporthalleEg,
+  haus2Ug,
+  haus1Ug,
+  verbinderUg,
+  haus5Og,
+  essenraumEg,
+]
 
 const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan) }))
 

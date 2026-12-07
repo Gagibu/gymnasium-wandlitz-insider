@@ -13,11 +13,15 @@ export const haus1Eg: FloorPlan = {
   buildingName: "Haus 1",
   floor: 2,
   frame: CAMPUS_FRAME,
-  outline: [[[0, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33]]],
+  // the west stair (x 0–1.65) is an exterior escape stair in front of the west wall; south of it is outside
+  outline: [[[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33], [0, 5.24], [1.65, 5.24]]],
   // the foyer (Eingangshalle) is attached here
-  noWindows: [[[22.24, 0], [29.89, 0]]],
+  noWindows: [
+    [[22.24, 0], [29.89, 0]],
+    [[1.65, 0], [1.65, 5.24]],
+  ],
   rooms: [
-    { key: "treppe-west", name: "Treppenhaus West", label: "Treppe W", kind: "treppe", poly: rect(0, 5.24, 1.65, 10.33) },
+    { key: "treppe-west", name: "Außentreppe West", label: "Treppe W", kind: "treppe", windows: false, poly: rect(0, 5.24, 1.65, 10.33) },
     { key: "lehrmittel-1", name: "Lehrmittel", number: "107", kind: "lager", poly: rect(1.65, 7.79, 3.75, 10.33) },
     { key: "wc-h", name: "WC Herren", label: "WC-H", number: "108", kind: "wc", poly: rect(3.75, 7.79, 7.81, 10.33) },
     { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "109", kind: "lager", poly: rect(7.81, 7.79, 9.8, 10.33) },

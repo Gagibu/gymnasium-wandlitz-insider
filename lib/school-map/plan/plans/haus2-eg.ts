@@ -136,7 +136,7 @@ export const haus2Eg: FloorPlan = {
     [[25.9, -48.65], [27.0, -48.65], [27.0, -47.08], [25.9, -47.08]],
   ],
   safety: [
-    { icon: "brandmelder", at: [23.98, 0.16] },
+    { icon: "brandmelder", at: [23.98, -0.5] },
     { icon: "brandmelder", at: [24.67, -0.39] },
     { icon: "brandmelder", at: [23.13, -20.19] },
     { icon: "brandmelder", at: [27.08, -19.72] },
@@ -144,7 +144,7 @@ export const haus2Eg: FloorPlan = {
     { icon: "brandmelder", at: [27.76, -20.27] },
     { icon: "feuerloescher", at: [28.91, -19.8] },
     { icon: "feuerloescher", at: [34.9, -19.56] },
-    { icon: "brandmelder", at: [41.59, -18.17] },
+    { icon: "brandmelder", at: [41.59, -18.7] },
     { icon: "feuerloescher", at: [42.27, -18.73] },
     { icon: "feuerloescher", at: [53.86, -18.45] },
     { icon: "brandmelder", at: [57, -19.59] },

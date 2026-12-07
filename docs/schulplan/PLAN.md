@@ -138,11 +138,11 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M6 Haus 2 OG (Ebene 3) neu nach Fotos (ersetzt die aus der Vektorgrafik übernommenen Räume)
 - [x] M7 Haus 4 / Feldschule EG (Ebene 2) neu nach Foto (ersetzt die übernommenen Räume)
 - [x] M8 Haus 3 (Ebene 1) neu nach Foto (ersetzt die übernommenen Räume)
-- [ ] M9 Haus 1 UG (Ebene 1) neu
-- [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu – **Haus 2 UG erledigt** (07.12.2026), Verbinder UG offen (hängt an M9)
-- [x] M11 Haus 5 EG (Ebene 2) neu (Haus 5 OG fehlt mangels Foto)
+- [x] M9 Haus 1 UG (Ebene 1) neu – **vorläufig**, Lage aus Indizien, Bestätigung durch den Nutzer offen
+- [x] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu
+- [x] M11 Haus 5 EG (Ebene 2) neu; Haus 5 OG (Ebene 3) am 07.12.2026 aus Erweiterung Plan 5 ergänzt
 - [x] M12 Neubau-Sporthalle (Ebene 1, Gebäude `building1`) neu
-- [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
+- [x] M13 Erweiterung 2024 zugeordnet und gebaut: Plan 1 = Essenraum (Ebene 1), Plan 2/5 = Haus 5 EG/OG
 - [x] M14 Raumnummern aus der isometrischen Karte zuordnen (Haus 1 EG/OG, Haus 2 EG/OG; Haus 3 und Feldschule hatten sie schon)
 - [x] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
 
@@ -295,24 +295,56 @@ Ablauf jeder Sitzung:
   Sonst nur noch Feinschliff (z. B. Treppenläufe im Verbindungsgang Haus 2/Haus 5, wenn ein Foto vor Ort klärt,
   welcher der beiden Pläne stimmt).
 
+- 07.12.2026, Vormittag (Auftrag: M9/M10/M13 so weit wie möglich, alles noch einmal prüfen; Fragen beantwortet der
+  Nutzer später):
+  - **M9 Haus 1 UG** (`plans/haus1-ug.ts`, ersetzt auf Ebene 1 `haus1`, `Foyer2`, `L1oB`). Der Plan hängt um 180°
+    gedreht. Lage aus drei Merkmalen: Gang mit Treppenräumen = Umriss `Foyer2`, Fachraum Musik = Vorbau von Haus 1
+    (x 14,23–22,43, 2,4 m nach Norden), Cafeteria-Ausgänge = Anschluss des Gangs zu Haus 3. Westlich von Haus 1 ein
+    Kelleranbau (Lagerräume, x −5,68 … 1,65) mit Außentreppe – auch die isometrische Übersicht zeigt das UG dort länger.
+    Der Ostteil (ab x 33,94) ist auf dem Foto abgeschnitten → „Untergeschoss Ost (ohne Plan)“. Nur Cafeteria 002 hat
+    eine Nummer (Etagentafel); die isometrischen Nummern 004–020 ließen sich nicht sicher zuordnen.
+  - **M10 Verbinder UG** (`plans/verbinder-ug.ts`, ersetzt `Archiv`): Archiv 1–4, Heizung, Fluchttreppe, Vorraum, Flur,
+    Technikraum, BMZ/SAA. Querwand zum Gang unter dem Foyer bei y −10,8 (beide Fotos stimmen überein), Südende bei
+    −28,8 statt −29,67 (Umriss). Annahmen: Tür Archiv 3, Zugang zur Heizung unklar.
+  - **Haus 2 UG korrigiert:** Den Kellerraum (Westteil) entfernt – laut Verbinder-Plan ist der Bereich „nicht
+    unterkellert“; Umriss beginnt jetzt bei x 36,95.
+  - **Haus 1 EG/OG:** Die Prüfung (Skript, s. u.) fand eine nicht abgedeckte Ecke im Südwesten. Laut Fotos ist die
+    Treppe West eine Außentreppe → Umriss dort ausgespart (EG bis y 5,24, OG bis 5,32), Raum heißt „Außentreppe West“,
+    keine Fenster zur Treppe. Auch der Gesamtumriss `Bergs-komp` (Ebene 2) in `data.ts` hat jetzt diese Aussparung
+    (vorher blieb dort eine dünne Geisterlinie stehen).
+  - **Haus 2 EG:** zwei falsch sitzende Brandmelder verschoben.
+  - **M13 gelöst:** Der Übersichtsplan auf Plan 2 und Plan 5 markiert den Bau am **Ostende des Haus-2-Flügels** –
+    das ist **Haus 5**, nicht der Bau nördlich von Haus 1 (nur Plan 1 markiert diesen). Plan 5 passt genau auf den
+    Haus-5-Umriss (Verbindungsgang x 61,39–64,7, L-Form, Treppe über der EG-Treppe, WC-Wände wie im EG ±0,2 m).
+    - **Haus 5 OG neu** (`plans/haus5-og.ts`, Ebene 3): Foto links = +y, oben = +x; Anker y: px 565 → −18,76,
+      740 → −25,12, 925 → −32, 1223 → −43,63, 1454 → −53,92; x: py 298 → 66,67, 557 → 55,59, 816 → 45,24.
+      Raumnamen fehlen auf dem Plan → aus Möblierung/Symbolen abgeleitet (Gruppenraum und Konferenzraum mit
+      gestrichelter Trennwand, Besprechungsraum mit Teeküche, Unterricht, vier WC, Technik, schmale Nebentreppe
+      – vermutlich zum Dach –, Nebenraum ohne Tür). Treppe im Verbindungsgang steigt laut Lauflinie zu Haus 2.
+    - **Haus 2 OG angepasst:** Der Gang von Haus 5 mündet bei y −18,9 … −20,1 in Haus 2. Damit er nicht in Unterricht 5
+      führt, reicht der Treppenraum Ost an der Stirnwand jetzt bis −20,16 (wie das Treppenhaus Ost im EG); Unterricht 5
+      hat dort eine kleine Ecke weniger. Stirnwand am Gang ohne Fenster, Durchgang als Öffnung.
+    - **Essenraum neu** (`plans/essenraum.ts`, Ebene 1, ersetzt `essenraum`): Speisesaal mit Terrassentüren und Flur.
+      Der Flur endet an der Nordwand von Haus 1 genau vor dem Ostausgang der Cafeteria → der Bau liegt auf Ebene 1
+      (Plan sagt „EG“, wie bei Haus 3). Nördlich des Vorraums zeigt der Plan einen umbauten Bereich mit Tür zum
+      Speisesaal (vermutlich Innenhof) – außerhalb aller Umrisse, nicht gezeichnet.
+  - `data.ts`: Etagentexte für Haus 1 (UG/EG/OG) nach den Fluchtplänen; Haus 5 EG/OG nach den Plänen (vorher
+    „Biologie/Chemie“ bzw. „Physik/Informatik“ – beides stimmte nicht); `essenraum` auf Ebene 1 sichtbar/klickbar.
+  - **Prüfung:** Konsistenz-Skript über alle Pläne (Räume im Umriss, Überlappungen, Abdeckung, Türen auf Wänden,
+    Treppen in einem Raum, Schilder im Raum). Übrig sind nur bekannte Fälle (Flurtüren ohne Wandstück, Schilder dicht an
+    Wänden, Schacht zwischen Werkstatt und Kunst in Haus 1 UG). Browser: Klicktest Ebene 1/2/3 – 79/76/52 klickbare
+    Flächen, alle erreichbar; Suche findet die neuen Räume; keine Konsolen- oder Serverfehler.
+
 ## 11. Offene Fragen
 
-- **Haus 1 UG / Verbinder UG (M9, M10) – Lage unklar, Nutzer fragen.** Das Foto
-  `Haus1_UG-Ebene1_Fluchtplan_2011_Plan1v2.jpg` hängt um 180° gedreht (Übersichtsplan steht kopf). Der
-  senkrechte Gang mit Pumi, WC-D und zwei Treppenräumen gehört laut Verbinder-Plan unter das Foyer, also auf
-  die Südost-Seite (lokal y < 0) bei x 22,2–29,9. Legt man ihn dorthin, reicht das Gebäude auf dem Foto aber
-  bis etwa x = −7,5 statt 0, also rund 7 m über Haus 1 hinaus. Der Fachraum Musik ragt auf dem Foto 2,4 m
-  über die Flucht hinaus, auch das passt nicht zum Umriss `L1oB` (Ebene 1 ohne Bibliothek). Am besten den
-  Nutzer fragen, wo Cafeteria, Küche und der Gang mit den Treppenräumen liegen, oder ein weiteres Foto anfordern.
-  Messwerte: Haus-1-Hauptblock auf dem Foto x 690–1432, Cafeteria/Küche x 395–690, Gang x 545–670
-  (y 240–520), Außenwand oben y ≈ 527, unten y ≈ 785 (Musik bis 846); 10,33 m ≙ 258 px.
-
-- **Erweiterung 2024 (M13) – Nutzer fragen:** Sie steht an der Stelle des Umrisses `essenraum` (Nordseite von
-  Haus 1, Ostteil, neben Haus 3), ist laut den Plänen 2 und 5 aber größer als dieser Umriss. Bitte klären: (1) Ist der
-  Umriss in der Vektorgrafik noch aktuell oder gibt es einen neueren Umriss/ein Luftbild? (2) Liegt das „EG“ der
-  Erweiterung auf Höhe von Haus 1 EG (Ebene 2) oder auf Höhe von Haus 3 (Ebene 1)? (3) Ist der Raum mit den
-  Tischreihen (Plan 1) die Mensa/der Essenraum?
-- Haus 5 OG (Ebene 3): kein Foto vorhanden.
+- **Haus 1 UG (M9) – bitte bestätigen:** Liegt der Gang mit Pumi, WC-D und den beiden Treppenräumen unter dem Foyer,
+  die Cafeteria unter dem Ostteil und der Fachraum Musik unter dem Vorbau? Gibt es westlich von Haus 1 wirklich einen
+  Kelleranbau mit Lagerräumen und Außentreppe? Der Plan ist von 2011 – sind Musik und Kunst noch im UG (Haus 5 hat seit
+  2024 einen Musikraum)? Was liegt im Ostteil (auf dem Foto abgeschnitten)?
+- **Verbinder UG (M10):** Wie kommt man in die Heizung? Hat Archiv 3 eine Tür zum Flur?
+- **Essenraum (M13):** Ist der Speisesaal die Mensa? Was ist der umbaute Bereich nördlich des Vorraums (Innenhof)?
+- **Haus 5 OG:** Die Raumnamen sind aus der Möblierung abgeleitet (Gruppenraum, Konferenzraum, Besprechungsraum
+  mit Teeküche, Nebenraum, Nebentreppe) – wie heißen die Räume wirklich, gibt es Raumnummern?
 - Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
   Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - Haus 3 und Feldschule haben eine andere Drehung als Haus 1/2 → eigener Frame.

@@ -1,9 +1,11 @@
 // Haus 2, Untergeschoss (Ebene 1) – nach 02_Haus2/Haus2_UG-Ebene1_Fluchtplan_2011_Foto2.webp (Ostende des Flügels).
 // Foto unten = Ostende (lokal +x), Foto rechts = Nordseite (+y). Umrechnung der Foto-Pixel (Original):
 // x = 61,39 − (870 − py)·0,05314 (Anker: Bibliothek-Oberkante py 508 ≙ 42,13 wie der Umriss "Bibliothek" in data.ts),
-// y = −25,12 + (px − 650)·0,0514. Die Südhälfte des Flügels ist laut Plan "nicht unterkellert"; das Westende des
-// Kellerraums ist auf dem Foto abgeschnitten und bis zum Verbinder (x = 27,94, wie Umriss "zaub") verlängert.
-// Mediathek 038 und Bibliothek 039 laut Etagentafel. Local metres in CAMPUS_FRAME.
+// y = −25,12 + (px − 650)·0,0514. Die Südhälfte des Flügels ist laut Plan "nicht unterkellert". Der Keller beginnt im
+// Westen an der dicken Querwand vor der Mediathek (x 36,95); die Wände darüber hinaus gehören zum nicht unterkellerten
+// Teil – der Verbinder-Plan zeigt die Nordhälfte zwischen x 27,4 und 35,4 ausdrücklich als „nicht unterkellert“, und
+// die Vektorgrafik führt den Bereich als "zaub" (ausgegraut). Mediathek 038 und Bibliothek 039 laut Etagentafel.
+// Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -15,21 +17,14 @@ export const haus2Ug: FloorPlan = {
   buildingName: "Haus 2",
   floor: 1,
   frame: CAMPUS_FRAME,
-  outline: [[[27.94, -20.16], [52.36, -20.16], [52.36, -25.12], [61.39, -25.12], [61.39, -15.2], [27.94, -15.2]]],
+  outline: [[[36.95, -20.16], [52.36, -20.16], [52.36, -25.12], [61.39, -25.12], [61.39, -15.2], [36.95, -15.2]]],
   noWindows: [
-    // Anschluss an den Verbinder und Wände zum nicht unterkellerten Teil
-    [[27.94, -20.16], [27.94, -15.2]],
-    [[27.94, -20.16], [52.36, -20.16]],
+    // Wände zum nicht unterkellerten Teil
+    [[36.95, -20.16], [36.95, -15.2]],
+    [[36.95, -20.16], [52.36, -20.16]],
     [[52.36, -25.12], [52.36, -20.16]],
   ],
   rooms: [
-    {
-      key: "kellerraum",
-      name: "Kellerraum",
-      kind: "lager",
-      description: "Raum im Untergeschoss von Haus 2; auf dem Fluchtplan nur teilweise dargestellt.",
-      poly: rect(27.94, -20.16, 36.95, -15.2),
-    },
     { key: "mediathek", name: "Mediathek", number: "038", kind: "sonstiges", poly: rect(36.95, -20.16, 42.15, -15.2) },
     { key: "bibliothek", name: "Bibliothek", number: "039", kind: "sonstiges", poly: rect(42.15, -18.85, 52.68, -15.2) },
     { key: "flur", name: "Flur", kind: "flur", poly: [[42.15, -20.16], [55.25, -20.16], [55.25, -17.1], [52.68, -17.1], [52.68, -18.85], [42.15, -18.85]] },
