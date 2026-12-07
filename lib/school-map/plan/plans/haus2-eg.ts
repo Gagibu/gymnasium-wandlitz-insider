@@ -2,6 +2,8 @@
 // Sporttrakt und kleine Turnhalle nach 06_Sporttrakt_kleine_Turnhalle/Sporttrakt_EG-Ebene2_Fluchtplan_2026.jpg.
 // Local metres in CAMPUS_FRAME (x along Haus 1, y towards the north-west side = "up" on the photo).
 // The map outline of the Sporttrakt includes its roofed walkway; the real wall is at x = 25.64.
+// Raumnummern 120–134 aus der isometrischen Übersicht (00_Uebersicht/Uebersicht_Raumnummern_isometrisch.jpg);
+// Sekretariat 120 und Schulleiter 121 bestätigt die Etagentafel.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -29,21 +31,21 @@ export const haus2Eg: FloorPlan = {
     { key: "foyer", name: "Foyer (Eingangshalle)", label: "Foyer", kind: "foyer", poly: rect(22.24, -15.2, 27.94, 0) },
     { key: "aufzug-foyer", name: "Aufzug Foyer", kind: "aufzug", poly: rect(27.94, -1.95, 29.89, 0) },
     { key: "aufzug", name: "Aufzug", kind: "aufzug", poly: rect(27.94, -15.2, 29.89, -13.22) },
-    { key: "sekretariat", name: "Sekretariat", kind: "buero", poly: rect(17.33, -20.16, 22.24, -15.2) },
-    { key: "schulleitung", name: "Schulleitung", kind: "buero", poly: rect(17.33, -25.12, 22.24, -20.16) },
+    { key: "sekretariat", name: "Sekretariat", number: "120", kind: "buero", poly: rect(17.33, -20.16, 22.24, -15.2) },
+    { key: "schulleitung", name: "Schulleitung", number: "121", kind: "buero", poly: rect(17.33, -25.12, 22.24, -20.16) },
     { key: "flur", name: "Flur", kind: "flur", poly: [[22.24, -15.2], [27.94, -15.2], [27.94, -18.21], [57.62, -18.21], [57.62, -20.16], [27.94, -20.16], [27.94, -25.12], [22.24, -25.12]] },
-    { key: "medienraum", name: "Medienraum", kind: "unterricht", poly: rect(27.94, -18.21, 34.34, -15.2) },
-    { key: "lehrmittel-1", name: "Lehrmittel", kind: "lager", poly: rect(34.34, -18.21, 38.64, -15.2) },
-    { key: "wc-1", name: "WC", kind: "wc", poly: rect(38.64, -18.21, 42.94, -15.2) },
-    { key: "wc-2", name: "WC 2", label: "WC", kind: "wc", poly: rect(42.94, -18.21, 47.98, -15.2) },
-    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", kind: "lager", poly: rect(47.98, -18.21, 53.23, -15.2) },
-    { key: "vorbereitung", name: "Vorbereitung", kind: "lager", poly: rect(53.23, -18.21, 57.62, -15.2) },
+    { key: "medienraum", name: "Medienraum", number: "123", kind: "unterricht", poly: rect(27.94, -18.21, 34.34, -15.2) },
+    { key: "lehrmittel-1", name: "Lehrmittel", number: "124", kind: "lager", poly: rect(34.34, -18.21, 38.64, -15.2) },
+    { key: "wc-1", name: "WC", number: "125", kind: "wc", poly: rect(38.64, -18.21, 42.94, -15.2) },
+    { key: "wc-2", name: "WC 2", label: "WC", number: "126", kind: "wc", poly: rect(42.94, -18.21, 47.98, -15.2) },
+    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "127", kind: "lager", poly: rect(47.98, -18.21, 53.23, -15.2) },
+    { key: "vorbereitung", name: "Vorbereitung", number: "128", kind: "lager", poly: rect(53.23, -18.21, 57.62, -15.2) },
     { key: "treppe-ost", name: "Treppenhaus Ost", label: "Treppe O", kind: "treppe", poly: rect(57.62, -20.16, 61.39, -15.2) },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", kind: "unterricht", poly: rect(27.94, -25.12, 34.34, -20.16) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", kind: "unterricht", poly: rect(34.34, -25.12, 40.92, -20.16) },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", kind: "unterricht", poly: rect(40.92, -25.12, 47.6, -20.16) },
-    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", kind: "unterricht", poly: rect(47.6, -25.12, 54.27, -20.16) },
-    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", kind: "unterricht", poly: rect(54.27, -25.12, 61.39, -20.16) },
+    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "134", kind: "unterricht", poly: rect(27.94, -25.12, 34.34, -20.16) },
+    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "133", kind: "unterricht", poly: rect(34.34, -25.12, 40.92, -20.16) },
+    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "132", kind: "unterricht", poly: rect(40.92, -25.12, 47.6, -20.16) },
+    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "131", kind: "unterricht", poly: rect(47.6, -25.12, 54.27, -20.16) },
+    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "130", kind: "unterricht", poly: rect(54.27, -25.12, 61.39, -20.16) },
     // Sporttrakt
     { key: "reinigung", name: "Reinigung", kind: "lager", poly: rect(19.42, -28.52, 22.24, -25.12) },
     { key: "flur-sporttrakt", name: "Flur Sporttrakt", label: "Flur", kind: "flur", poly: [[23.47, -43.14], [25.64, -43.14], [25.64, -25.12], [22.24, -25.12], [22.24, -28.52], [23.47, -28.52]] },

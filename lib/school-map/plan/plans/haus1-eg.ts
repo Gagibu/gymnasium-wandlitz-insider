@@ -1,5 +1,7 @@
 // Haus 1, Erdgeschoss (Ebene 2) – nach Fluchtplan 2012 (01_Haus1/Haus1_EG-Ebene2_Fluchtplan_2012_Plan2v2.jpg).
 // Local metres in CAMPUS_FRAME. Die Eingangshalle unterhalb von Haus 1 gehört zum Grundriss von Haus 2 (Foyer).
+// Raumnummern 104–118 aus der isometrischen Übersicht (00_Uebersicht/Uebersicht_Raumnummern_isometrisch.jpg):
+// Reihenfolge und Raumgrößen beider Zeilen stimmen mit dem Grundriss überein.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -16,23 +18,23 @@ export const haus1Eg: FloorPlan = {
   noWindows: [[[22.24, 0], [29.89, 0]]],
   rooms: [
     { key: "treppe-west", name: "Treppenhaus West", label: "Treppe W", kind: "treppe", poly: rect(0, 5.24, 1.65, 10.33) },
-    { key: "lehrmittel-1", name: "Lehrmittel", kind: "lager", poly: rect(1.65, 7.79, 3.75, 10.33) },
-    { key: "wc-h", name: "WC Herren", label: "WC-H", kind: "wc", poly: rect(3.75, 7.79, 7.81, 10.33) },
-    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", kind: "lager", poly: rect(7.81, 7.79, 9.8, 10.33) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(9.8, 7.79, 14.23, 10.33) },
-    { key: "stellv-schulleiter", name: "Stellv. Schulleiter", label: "Stellv. SL", kind: "buero", poly: rect(14.23, 7.79, 18.44, 12.74) },
-    { key: "oberstufenkoordinator", name: "Oberstufenkoordinator", label: "Oberst.-Koord.", kind: "buero", poly: rect(18.44, 7.79, 22.43, 12.74) },
+    { key: "lehrmittel-1", name: "Lehrmittel", number: "107", kind: "lager", poly: rect(1.65, 7.79, 3.75, 10.33) },
+    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "108", kind: "wc", poly: rect(3.75, 7.79, 7.81, 10.33) },
+    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "109", kind: "lager", poly: rect(7.81, 7.79, 9.8, 10.33) },
+    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "110", kind: "wc", poly: rect(9.8, 7.79, 14.23, 10.33) },
+    { key: "stellv-schulleiter", name: "Stellv. Schulleiter", label: "Stellv. SL", number: "111", kind: "buero", poly: rect(14.23, 7.79, 18.44, 12.74) },
+    { key: "oberstufenkoordinator", name: "Oberstufenkoordinator", label: "Oberst.-Koord.", number: "112", kind: "buero", poly: rect(18.44, 7.79, 22.43, 12.74) },
     { key: "foyer", name: "Foyer Haus 1", label: "Foyer", kind: "foyer", poly: rect(22.43, 0, 29.06, 10.33) },
-    { key: "beratung-1", name: "Beratungsraum 1", label: "Beratung", kind: "buero", poly: rect(29.06, 7.79, 32.36, 10.33) },
-    { key: "beratung-2", name: "Beratungsraum 2", label: "Beratung", kind: "buero", poly: rect(32.36, 7.79, 35.97, 10.33) },
-    { key: "lehrerzimmer", name: "Lehrerzimmer", kind: "buero", poly: rect(35.97, 5.24, 42.08, 10.33) },
+    { key: "beratung-1", name: "Beratungsraum 1", label: "Beratung", number: "114", kind: "buero", poly: rect(29.06, 7.79, 32.36, 10.33) },
+    { key: "beratung-2", name: "Beratungsraum 2", label: "Beratung", number: "115", kind: "buero", poly: rect(32.36, 7.79, 35.97, 10.33) },
+    { key: "lehrerzimmer", name: "Lehrerzimmer", number: "116", kind: "buero", poly: rect(35.97, 5.24, 42.08, 10.33) },
     { key: "flur-west", name: "Flur West", label: "Flur", kind: "flur", poly: rect(1.65, 5.24, 22.43, 7.79) },
     { key: "flur-ost", name: "Flur Ost", label: "Flur", kind: "flur", poly: rect(29.06, 5.24, 35.97, 7.79) },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", kind: "unterricht", poly: rect(1.65, 0, 8.01, 5.24) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", kind: "unterricht", poly: rect(8.01, 0, 14.52, 5.24) },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", kind: "unterricht", poly: rect(14.52, 0, 22.43, 5.24) },
-    { key: "vorbereitung-physik", name: "Vorbereitung Physik", label: "Vorb. Physik", kind: "lager", poly: rect(29.06, 0, 32.78, 5.24) },
-    { key: "physik", name: "Fachraum Physik", label: "Physik", kind: "fachraum", poly: rect(32.78, 0, 42.08, 5.24) },
+    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "106", kind: "unterricht", poly: rect(1.65, 0, 8.01, 5.24) },
+    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "105", kind: "unterricht", poly: rect(8.01, 0, 14.52, 5.24) },
+    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "104", kind: "unterricht", poly: rect(14.52, 0, 22.43, 5.24) },
+    { key: "vorbereitung-physik", name: "Vorbereitung Physik", label: "Vorb. Physik", number: "118", kind: "lager", poly: rect(29.06, 0, 32.78, 5.24) },
+    { key: "physik", name: "Fachraum Physik", label: "Physik", number: "117", kind: "fachraum", poly: rect(32.78, 0, 42.08, 5.24) },
   ],
   doors: [
     { hinge: [3.58, 7.79], close: [2.91, 7.79], into: [0, 1] },

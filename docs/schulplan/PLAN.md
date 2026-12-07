@@ -143,7 +143,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M11 Haus 5 EG (Ebene 2) neu (Haus 5 OG fehlt mangels Foto)
 - [x] M12 Neubau-Sporthalle (Ebene 1, Gebäude `building1`) neu
 - [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
-- [ ] M14 Raumnummern aus der isometrischen Karte zuordnen
+- [x] M14 Raumnummern aus der isometrischen Karte zuordnen (Haus 1 EG/OG, Haus 2 EG/OG; Haus 3 und Feldschule hatten sie schon)
 - [ ] M15 Alte Deko-Dateien/Einzelräume entfernen, Gesamtabnahme im Browser (alle Ebenen, alle Zoomstufen, Suche)
 
 ## 9. Fortsetzung über mehrere Sitzungen
@@ -249,6 +249,22 @@ Ablauf jeder Sitzung:
   nur der obere Teil (4,6 m) Windfang, der Rest ist als Vordach-Linie gezeichnet. Tribünen als Stufen ohne Pfeil.
   Gebäude `building1` in `data.ts` heißt jetzt „Sporthalle (Neubau)“. Im Browser geprüft (Ebene 1, Zoom 1,85–3,
   alle 34 Einträge anklickbar, keine Konsolenfehler).
+- 07.12.2026, ~01:45: **M14 abgeschlossen.** Zuordnung über Zeilen und Raumgrößen der isometrischen Übersicht (hintere
+  Zeile = Nordseite mit den kleinen Räumen, vordere Zeile = Südseite mit den Unterrichtsräumen; der Haupteingang liegt
+  vorne an 104):
+  - Haus 1 EG: 106/105/104 = Unterricht 1–3, 107 Lehrmittel, 108 WC-H, 109 Lehrmittel 2, 110 WC-D, 111 Stellv. SL,
+    112 Oberstufenkoordinator, 114/115 Beratung 1/2, 116 Lehrerzimmer, 117 Physik, 118 Vorb. Physik.
+  - Haus 1 OG: 205/204 Unterricht 1/2, 203 Demo Chemie, 206 Lehrmittel, 207 WC, 208 Aufgang Boden, 209 WC 2
+    (verdeckt, erschlossen), 210 Informatik, 213 Biologie, 215 Chemie. 211/212 liegen im Bereich der Sammlung Biologie
+    (im Fluchtplan ein Raum) → nicht vergeben; Vorb./Sammlung Chemie sind in der Übersicht ohne Nummer.
+  - Haus 2 EG: 120 Sekretariat, 121 Schulleitung, 123 Medienraum, 124 Lehrmittel, 125/126 WC, 127 Lehrmittel 2,
+    128 Vorbereitung, 134 … 130 = Unterricht 1–5.
+  - Haus 2 OG: 220 Unterricht 6, 221 Lehrerarbeitsraum, 222 Kursraum, 223 Bodenzug, 224 Lehrmittel, 225 WC-H,
+    226 WC-D, 227 Lehrmittel 2, 228 Vorbereitung, 234 … 230 = Unterricht 1–5 (Aula 236 wie bisher).
+  - Haus 3 (041–049) und Feldschule (050 ff.) stimmen mit der Übersicht überein. Die Etagentafel nennt für Haus 1 OG
+    201–207 – das widerspricht der Übersicht (203–215); übernommen wurde die Übersicht. Sporttrakt-Umkleiden
+    138–144 und Haus 1 UG (004–020) offen (Umkleiden nicht eindeutig, Haus 1 UG noch nicht gebaut).
+  Im Browser geprüft: Suche „123“ findet den Medienraum, Beschriftungen zeigen die Nummern.
 
 ## 11. Offene Fragen
 

@@ -1,5 +1,8 @@
 // Haus 1, Obergeschoss (Ebene 3) – nach Fluchtplan 2026 (01_Haus1/Haus1_OG-Ebene3_Fluchtplan_2026_Plan2v2.jpg).
 // Local metres in CAMPUS_FRAME (x along Haus 1, y towards the north-west side = "up" on the photo).
+// Raumnummern 203–215 aus der isometrischen Übersicht (00_Uebersicht/Uebersicht_Raumnummern_isometrisch.jpg).
+// 209 ist dort durch eine Spiegelung verdeckt und aus der Reihenfolge erschlossen; die beiden kleinen Räume
+// 211/212 liegen im Bereich der Sammlung Biologie (im Fluchtplan ein Raum) und sind deshalb nicht vergeben.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -18,21 +21,21 @@ export const haus1Og: FloorPlan = {
   ],
   rooms: [
     { key: "treppe-west", name: "Treppenhaus West", label: "Treppe W", kind: "treppe", poly: rect(0, 5.32, 1.65, 10.33) },
-    { key: "lehrmittel", name: "Lehrmittel", kind: "lager", poly: rect(1.65, 7.66, 3.8, 10.33) },
-    { key: "wc-1", name: "WC", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
-    { key: "aufgang-boden", name: "Aufgang Boden", label: "Boden", kind: "treppe", poly: rect(8.01, 7.66, 9.8, 10.33) },
-    { key: "wc-2", name: "WC 2", label: "WC", kind: "wc", poly: rect(9.8, 7.66, 14.23, 10.33) },
-    { key: "informatik", name: "Fachraum Informatik", label: "Informatik", kind: "fachraum", poly: rect(14.23, 7.66, 22.43, 12.74) },
+    { key: "lehrmittel", name: "Lehrmittel", number: "206", kind: "lager", poly: rect(1.65, 7.66, 3.8, 10.33) },
+    { key: "wc-1", name: "WC", number: "207", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
+    { key: "aufgang-boden", name: "Aufgang Boden", label: "Boden", number: "208", kind: "treppe", poly: rect(8.01, 7.66, 9.8, 10.33) },
+    { key: "wc-2", name: "WC 2", label: "WC", number: "209", kind: "wc", poly: rect(9.8, 7.66, 14.23, 10.33) },
+    { key: "informatik", name: "Fachraum Informatik", label: "Informatik", number: "210", kind: "fachraum", poly: rect(14.23, 7.66, 22.43, 12.74) },
     { key: "treppe-mitte", name: "Treppenhaus", kind: "treppe", poly: rect(22.43, 7.66, 29.06, 10.33) },
     { key: "sammlung-bio", name: "Sammlung Biologie", label: "Sammlung", kind: "lager", poly: rect(29.06, 7.66, 34.12, 10.33) },
-    { key: "biologie", name: "Fachraum Biologie", label: "Biologie", kind: "fachraum", poly: rect(34.12, 5.32, 42.08, 10.33) },
+    { key: "biologie", name: "Fachraum Biologie", label: "Biologie", number: "213", kind: "fachraum", poly: rect(34.12, 5.32, 42.08, 10.33) },
     { key: "flur", name: "Flur", kind: "flur", poly: [[1.65, 7.66], [34.12, 7.66], [34.12, 5.32], [29.89, 5.32], [29.89, 0], [27.94, 0], [27.94, 5.32], [1.65, 5.32]] },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", kind: "unterricht", poly: rect(1.65, 0, 8.62, 5.32) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", kind: "unterricht", poly: rect(8.62, 0, 15.42, 5.32) },
-    { key: "demo-chemie", name: "Demo Chemie", kind: "fachraum", poly: rect(15.42, 0, 22.28, 5.32) },
+    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "205", kind: "unterricht", poly: rect(1.65, 0, 8.62, 5.32) },
+    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "204", kind: "unterricht", poly: rect(8.62, 0, 15.42, 5.32) },
+    { key: "demo-chemie", name: "Demo Chemie", number: "203", kind: "fachraum", poly: rect(15.42, 0, 22.28, 5.32) },
     { key: "vorbereitung-chemie", name: "Vorbereitung Chemie", label: "Vorbereitung", kind: "lager", poly: rect(22.28, 0, 27.94, 5.32) },
     { key: "sammlung-chemie", name: "Sammlung Chemie", label: "Sammlung", kind: "lager", poly: rect(29.89, 0, 32.25, 5.32) },
-    { key: "chemie", name: "Fachraum Chemie", label: "Chemie", kind: "fachraum", poly: rect(32.25, 0, 42.08, 5.32) },
+    { key: "chemie", name: "Fachraum Chemie", label: "Chemie", number: "215", kind: "fachraum", poly: rect(32.25, 0, 42.08, 5.32) },
     { key: "aufzug", name: "Aufzug", kind: "aufzug", poly: rect(27.94, -1.95, 29.89, 0) },
   ],
   doors: [
