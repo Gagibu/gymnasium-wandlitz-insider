@@ -1,6 +1,7 @@
 // Haus 5, Erdgeschoss (Ebene 2) – nach 05_Haus5/Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg.
 // Foto rechts = +y (Richtung Haus 2), Foto unten = +x. Wände aus einer Übersichtsaufnahme, Türen,
-// Treppe und Schutzeinrichtungen im Haupttrakt am 06.12.2026 mit Rasterausschnitten nachgemessen. Local metres in CAMPUS_FRAME.
+// Treppe und Schutzeinrichtungen im Haupttrakt am 06.12.2026, der Verbindungsgang am 07.12.2026 mit Rasterausschnitten
+// nachgemessen. Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -13,8 +14,13 @@ export const haus5Eg: FloorPlan = {
   floor: 2,
   frame: CAMPUS_FRAME,
   outline: [[[64.7, -18.76], [61.39, -18.76], [61.39, -32], [55.59, -32], [55.59, -43.63], [45.24, -43.63], [45.24, -53.92], [66.67, -53.92], [66.67, -32], [64.7, -32]]],
-  // the connector meets the end of the Haus 2 wing here
-  noWindows: [[[61.39, -18.76], [64.7, -18.76]]],
+  noWindows: [
+    // the connector runs along the end wall of the Haus 2 wing and ends there
+    [[61.39, -25.12], [61.39, -18.76]],
+    [[61.39, -18.76], [64.7, -18.76]],
+    // Elektro: only the window on the long side
+    [[64.7, -32], [66.67, -32]],
+  ],
   rooms: [
     { key: "musik", name: "Fachraum Musik", label: "Musik", kind: "fachraum", poly: rect(45.24, -53.92, 52.07, -43.63) },
     { key: "vorbereitung-musik", name: "Vorbereitung Musik", label: "Vorb. Musik", kind: "lager", poly: rect(52.07, -53.92, 58.15, -48.72) },
@@ -26,7 +32,7 @@ export const haus5Eg: FloorPlan = {
     { key: "wc-2", name: "WC 2", label: "WC", kind: "wc", poly: rect(55.59, -36.12, 59.48, -33.98) },
     { key: "praesentationsraum", name: "Präsentationsraum", label: "Präsentation", kind: "unterricht", poly: rect(61.75, -53.92, 66.67, -42.65) },
     { key: "unterricht", name: "Allg. Unterricht", label: "Unterricht", kind: "unterricht", poly: rect(61.75, -42.65, 66.67, -33.98) },
-    { key: "elektro", name: "Elektro", kind: "technik", poly: rect(64.66, -33.98, 66.67, -32) },
+    { key: "elektro", name: "Elektro", kind: "technik", windows: 1, poly: rect(64.66, -33.98, 66.67, -32) },
     { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
   doors: [
@@ -43,7 +49,7 @@ export const haus5Eg: FloorPlan = {
     { hinge: [59.48, -40.08], close: [59.48, -39.32], into: [1, 0] }, // WC (schlägt in den Flur)
     { hinge: [59.48, -35.75], close: [59.48, -34.88], into: [-1, 0] }, // WC 2
     { hinge: [57.86, -36.12], close: [56.96, -36.12], into: [0, -1] }, // WC 2 ↔ Vorraum
-    { hinge: [64.66, -33.6], close: [64.66, -32.8], into: [1, 0] }, // Elektro (geschätzt)
+    { hinge: [64.66, -33.45], close: [64.66, -32.7], into: [1, 0] }, // Elektro
     { hinge: [59.48, -43.63], close: [60.6, -43.63], into: [0, 1] }, // Flurtür (zweiflügelig)
     { hinge: [61.75, -43.63], close: [60.6, -43.63], into: [0, 1] },
     { hinge: [59.48, -33.98], close: [60.6, -33.98], into: [0, -1] }, // Flurtür am Flurstich (zweiflügelig)
@@ -54,17 +60,21 @@ export const haus5Eg: FloorPlan = {
     { hinge: [53.8, -43.63], close: [53.0, -43.63], into: [0, 1] },
     { hinge: [55.59, -33.7], close: [55.59, -32.85], into: [-1, 0] }, // Ausgang am Flurstich (nach außen)
     { hinge: [55.59, -32.1], close: [55.59, -32.85], into: [-1, 0] },
+    // Verbindungsgang (Ausschnitt px 820–1420 / py 480–860; y = −32 + (px − 894)·0,0331, x = 61,39 + (py − 705)·0,043)
+    { hinge: [61.39, -20.07], close: [61.39, -19.05], into: [1, 0] }, // Tür zum Treppenhaus Ost von Haus 2 (wie in haus2-eg.ts)
   ],
   stairs: [
     { rect: [52.2, -46.5, 59.5, -45.3], up: "x" },
-    { rect: [61.5, -27.5, 64.6, -24.2], up: "y" },
+    // zwei kurze Läufe im Verbindungsgang (Höhenversatz zu Haus 2)
+    { rect: [61.45, -27.25, 62.85, -25.7], up: "y" },
+    { rect: [61.45, -24.9, 62.85, -23.35], up: "y" },
   ],
   safety: [
     { icon: "brandmelder", at: [52.7, -47.2] },
     { icon: "feuerloescher", at: [57.7, -48.0] },
     { icon: "feuerloescher", at: [60.6, -35.2] },
     { icon: "feuerloescher", at: [66.1, -32.5] },
-    { icon: "feuerloescher", at: [62.3, -21.9] },
-    { icon: "brandmelder", at: [63.6, -20.4] },
+    { icon: "feuerloescher", at: [62.2, -22.0] },
+    { icon: "brandmelder", at: [62.2, -20.75] },
   ],
 }

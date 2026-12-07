@@ -140,7 +140,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M8 Haus 3 (Ebene 1) neu nach Foto (ersetzt die übernommenen Räume)
 - [ ] M9 Haus 1 UG (Ebene 1) neu
 - [ ] M10 Verbinder UG + Haus 2 UG (Ebene 1) neu
-- [ ] M11 Haus 5 EG (Ebene 2) neu
+- [x] M11 Haus 5 EG (Ebene 2) neu (Haus 5 OG fehlt mangels Foto)
 - [ ] M12 Neubau-Sporthalle (Ebene des Gebäudes `building1`) neu
 - [ ] M13 Erweiterung 2024 zuordnen und bauen (Lage klären)
 - [ ] M14 Raumnummern aus der isometrischen Karte zuordnen
@@ -148,8 +148,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
-Eine geplante Aufgabe („Schulplan weiterbauen“) startet eine neue Sitzung im Projektordner – zuletzt
-geplant für den 06.12.2026, 19:15–20:02 Uhr (der Lauf um 03:53 blieb an einer Berechtigungsabfrage hängen).
+Fortsetzungen laufen als geplante Starts direkt im Chat des Nutzers (Opus 5.5, Aufwand „Extra hoch“, Auto-Modus) –
+zuletzt am 07.12.2026 ab 01:03 Uhr. Der Lauf am 06.12. um 03:53 blieb an einer Berechtigungsabfrage hängen, weil die
+damalige geplante Aufgabe mit anderen Einstellungen startete.
 Ablauf jeder Sitzung:
 1. Diese Datei vollständig lesen, `git status` und `git log --oneline -10` prüfen.
 2. Mit dem ersten offenen Meilenstein weitermachen (Reihenfolge in 8).
@@ -226,6 +227,15 @@ Ablauf jeder Sitzung:
   (Zeit überschritten – die Uhrzeitprüfung lag zwischen zwei Schritten zu weit auseinander).
   Nächste Sitzung: Haus 5 EG im Browser prüfen, Verbindungsgang (Treppe, Feuerlöscher/Brandmelder) mit
   Ausschnitt px 820–1420 / py 480–860 nachmessen, dann M11 abhaken → M12 Neubau-Sporthalle → M14 → M15.
+
+- 07.12.2026, 01:03 (geplanter Start im Chat): **M11 abgeschlossen.** Verbindungsgang mit Ausschnitt px 1020–1310 /
+  py 690–790 nachgemessen (y = −32 + (px − 894)·0,0331, x = 61,39 + (py − 705)·0,043): zwei kurze Treppenläufe
+  (y −27,25 … −25,7 und −24,9 … −23,35, Haus-2-Seite), Tür zum Treppenhaus Ost (gleiche Lage wie in `haus2-eg.ts`),
+  Feuerlöscher/Handmelder, Elektro-Tür und Elektro-Fenster. Der Gang liegt an der Stirnwand des Haus-2-Flügels
+  (x = 61,39, y −25,12 … −18,76) → dort in beiden Plänen keine Fenster. **Widerspruch der Quellen:** der Haus-2-Plan
+  2026 zeigt die beiden Läufe weiter nördlich (y −20,9 … −24,0, ganz neben Haus 2); übernommen wurde die Lage aus dem
+  Haus-5-Plan, der den ganzen Gang zeigt. Die alte Skizze des Gang-Anfangs (Linien + zwei Treppen) aus `haus2-eg.ts`
+  entfernt, der Gang wird nur noch von `haus5-eg.ts` gezeichnet. Im Browser geprüft (Ebene 2, Zoom 5).
 
 ## 11. Offene Fragen
 
