@@ -185,6 +185,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Fahrradständer an der Prenzlauer größer
 - [x] M18i Außenanlagen mit dem Infrarot-Luftbild abgeglichen: Grünflächen, Basketballplatz, Feuerwehrzufahrt,
   Zaun am Feldrand, Grenze Wirtschaftshof (Haus 3 und die Treppe an seiner Südwestecke offen, siehe 11)
+- [x] M18j Haus 3 nach dem Luftbild verkleinert (mit Räumen, Türen, Wegen, Treppen), Basketballplatz auf den dunklen Belag
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -548,6 +549,23 @@ Ablauf jeder Sitzung:
   - Wirtschaftshof: die Pflasterfläche hinter dem Tor reicht bei y −11 … −7 rund 2 m weiter nach Osten, an der
     Einfahrt (y −14 … −12) ist es 3 m schmaler; Grenze zur Grünfläche angepasst.
   - Nicht geändert: Haus 3 und die Außentreppe an seiner Südwestecke (siehe 11).
+- 08.12.2026 (abends): M18j Antworten des Nutzers zum Luftbild, dazu zwei Farb-Luftbilder (gleiche Befliegung wie das
+  Infrarotbild, über rund 2.700–3.500 SIFT-Punkte je Bild auf die Infrarot-Ausschnitte und damit auf die Karte
+  eingepasst; `rgb/5x_to_map.npy` im Arbeitsordner).
+  - Haus 3 (Nutzer: „das Luftbild wird ja wohl kaum lügen“): Traufen des Walmdachs über Helligkeitsprofile gemessen
+    (x −4,6 / 30,55, y −13,1 / +1,5, schmaler Teil bis −7,35, Knick bei 14,2); Wände 0,4 m innerhalb (Dachüberstand
+    angenommen). Neuer Umriss x −4,22 … 30,15, breiter Teil y −12,7 … 1,1, schmaler Teil ab −6,85; der Gang zum
+    Verbinder bleibt. Räume in x mit 0,874 skaliert, in y nach den Anteilen des Fluchtplans (Nordräume 5,85 m, Flur
+    1,95 m, Südräume 6,0 m), Türen mit unveränderter Breite. Die Proportionen des Fluchtplans (2,5 bzw. 4,5) passen
+    zu den neuen Maßen. Hilfsumrisse `haus3`, `L1oB`, `nTal` in `data.ts` mitgezogen.
+  - Außen an Haus 3: Grünfläche am Langen Grund bis an die neue Nordwand und als Beet vor der Stirnseite; Weg
+    zwischen Sporthalle und Haus 3 führt nach dem Luftbild über einen Vorplatz (neu, Teil der Wegfläche) vor dem
+    Westausgang und dann direkt an der Stirnwand nach Süden; die Treppe an der Südwestecke liegt in diesem Weg
+    (x 31,35–34,35, y −2,4 … 2,2; Stufenkanten bei verstärktem Kontrast erkennbar). Das Gebüsch zwischen diesem Weg
+    und der Sporthalle gehört jetzt zum Grünstreifen an der Sporthalle; der Garten reicht bis an Südwand und Weg; der
+    Außen-Essbereich spart die Ecke des WC-Trakts aus.
+  - Basketballplatz (Nutzer: „vermutlich hattest du recht“): auf den dunklen Belag gelegt, rund 8,4 × 9,9 m; die
+    Fahrradfläche endet am Heckenstreifen 1 m davor.
 
 ## 11. Offene Fragen
 
@@ -560,17 +578,8 @@ Ablauf jeder Sitzung:
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
-- **Haus 3 (Größe, aus dem Infrarot-Luftbild 12/2026):** Das Walmdach ist dort deutlich kleiner als der Umriss aus der
-  Vektorgrafik: in Haus-3-Koordinaten Westende bei x ≈ 30,3 statt 34,49, Knick bei x ≈ 14 statt 16,97, Nordtraufe
-  des breiten Teils bei y ≈ −12,6 statt −16,77, des schmalen Teils bei −7 statt −9,41, Südtraufe bei +1,5 statt 0.
-  Der Streifen an der Nordseite, den der Plan als Gebäude zeigt, ist im Bild Schlagschatten; die Sporthalle daneben
-  passt auf 1 m, ein Kippen der Dächer erklärt das also nicht. Haus 3 wäre damit rund 34 × 13–14 m statt 38,7 × 16,8 m
-  (auch die Skizze zeigt einen breiteren Abstand zur Sporthalle). Noch nicht geändert, weil alle Räume und Türen von
-  Haus 3 mitwandern: Soll Haus 3 nach dem Luftbild verkleinert werden?
-- **Basketballplatz:** Im Luftbild ist der dunkle Belag nur gut 8,5 × 10 m groß; gezeichnet sind jetzt 11,6 × 15 m
-  (Angabe des Nutzers rund 15 × 15 m, zur Straße hin vom Zaun begrenzt). Reicht der Platz unter die Bäume?
-- **Außentreppe an der Südwestecke von Haus 3:** Im Infrarotbild nicht eindeutig zu erkennen (gestreifte Fläche
-  eher bei Haus-3-x 31–34, also unter dem heutigen Umriss); die Lage wird mit der Größe von Haus 3 geklärt.
+- **Haus 3:** Die Wände liegen jetzt 0,4 m innerhalb der Dachtraufe (angenommener Überstand) – vor Ort prüfbar, z. B.
+  ob der Flur wirklich rund 1,95 m breit ist und ob der WC-Trakt an der Südseite 0,5 m vorspringt.
 - **Haus 2 OG:** Hat der Flur vor dem früheren Treppenraum Ost noch eine Tür? (Gezeichnet: offen, halbhohe Mauer
   zum Luftraum.) Wie tief ist die Bühne im Theaterraum von Haus 5 (geschätzt 1,6 m)?
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
@@ -580,6 +589,8 @@ Ablauf jeder Sitzung:
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
 
 ### Geklärt (Antworten des Nutzers vom 08.12.2026)
+- Haus 3 nach dem Luftbild verkleinern („das Luftbild wird ja wohl kaum lügen“); Basketballplatz = der dunkle Belag;
+  die Treppe an der Südwestecke von Haus 3 ist im Luftbild zu erahnen (jetzt im Weg an der Stirnwand).
 - Dunkelblau in der Skizze = Parkplatz; „F“ = Feuerwehrstellplatz, gilt für ganz Hof 3.
 - Haus 3: „Pb“ = Politische Bildung; die Wand zwischen den Räumen bleibt; Nummern nach der isometrischen Übersicht.
 - Haus 1 UG: 013 ist der zweite Kunstraum; der Gang unter dem Foyer stimmt.

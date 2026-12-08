@@ -69,9 +69,10 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     name: "Weg vom Langen Grund zu Hof 1",
     description:
       "Gepflasterter Zugang vom Langen Grund durch das Tor an der Sporthalle, zwischen Sporthalle und Haus 3 hindurch bis zu Hof 1; an Haus 3 liegen zwei Außentreppen am Weg.",
-    // 12/2026 (Haus-3-Koordinaten): vom Straßenrand durchs Tor, dann direkt vor der Stirnwand von Haus 3 (x 34,5–37,5)
-    // statt darunter, zwischen Kelleranbau von Haus 1 und Kleinspielfeld nach Süden und am Ende nach Hof 1
-    line: [[23.98, 2.91], [24.7, 6.0], [32.37, 16.85], [50.42, 38.91], [56.8, 40.79], [64.41, 50.07], [68.0, 47.13]],
+    // 12/2026 (Haus-3-Koordinaten): vom Straßenrand durchs Tor, zwischen Beet und Sporthalle (x 34,5–37,5) zum Vorplatz
+    // am Westausgang von Haus 3; nach dem Luftbild dann direkt an der Stirnwand (x 31,35–34,35) über die Treppe nach
+    // Süden, zwischen Kelleranbau von Haus 1 und Kleinspielfeld weiter und am Ende nach Hof 1
+    line: [[23.98, 2.91], [24.7, 6.0], [32.37, 16.85], [43.26, 30.16], [45.7, 28.17], [64.41, 50.07], [68.0, 47.13]],
     width: 3,
   },
   {
@@ -172,10 +173,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Grünfläche",
     kind: "gruen",
     description: "Grünfläche mit Bäumen zwischen Haus 3 und Haus 1, an der Westseite begrenzt vom Weg zwischen Sporthalle und Hof 1; kein Pausenbereich.",
-    // Westrand 12/2026 an den Weg vor der Stirnseite von Haus 3 gelegt
+    // Westrand 12/2026 an den Weg vor der Stirnseite von Haus 3 gelegt; nach der Verkleinerung von Haus 3 (Luftbild)
+    // an seiner Südwand und am Heckenstreifen neben der Treppe an der Südwestecke (bis an den Weg)
     poly: [
-      [74.16, 11.07], [81.8, 20.4], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41],
-      [63.37, 35.42], [57.97, 39.84], [57.67, 39.48], [51.29, 37.6], [47.46, 32.93],
+      [74.85, 11.92], [81.8, 20.4], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41], [63.37, 35.42], [57.51, 40.22], [48.38, 29.07], [49.31, 28.31], [51.52, 31.02],
     ],
     labelAt: [66, 24.5],
   },
@@ -188,7 +189,8 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     description:
       "Eingefasster Bereich nördlich des Vorraums der Mensa mit Tür zum Speisesaal; im Sommer wird hier draußen gegessen.",
     // Mensa-Plan (lokal x 26,65–30,52, y 18,07–21,94 im CAMPUS_FRAME) auf die Karte umgerechnet
-    poly: [[79.09, 12.55], [82.08, 10.1], [79.63, 7.11], [76.63, 9.56]],
+    // Ecke am WC-Trakt von Haus 3 ausgespart (Haus 3 nach dem Luftbild 12/2026)
+    poly: [[77.42, 10.47], [78.44, 9.64], [77.68, 8.71], [79.6, 7.14], [82.07, 10.16], [79.13, 12.56]],
   },
   {
     id: "wirtschaftshof",
@@ -245,11 +247,12 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "gruen",
     description:
       "Rasen mit einzelnen Bäumen zwischen den Fahrradständern am Langen Grund, Haus 3 und der Mensa, östlich der Mensa bis an den Wirtschaftshof.",
-    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs); Südrand an den Gebäudewänden, Pflaster nordöstlich der Mensa ausgespart
+    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs); Südrand an den Gebäudewänden, Pflaster nordöstlich der Mensa ausgespart;
+    // an der neuen (kleineren) Nordwand von Haus 3 und bis an den Weg vor seiner Stirnseite (Beet x 30,15–34,5)
     poly: [
       [35.2, 9.65], [89.2, -4.27], [88.79, -5.64], [100.07, -9.0], [99.4, -5.0], [97.6, 3.0], [96.6, 6.4], [94.5, 4.5],
-      [91.0, 0.0], [88.8, -1.0], [86.71, 0.14], [79.07, 6.39], [79.63, 7.11], [76.63, 9.56], [71.46, 1.11], [55.07, 14.54],
-      [50.4, 8.84], [36.84, 19.94], [33.59, 15.98], [33.4, 13.0],
+      [91.0, 0.0], [88.8, -1.0], [86.71, 0.14], [79.07, 6.39], [79.63, 7.11], [77.68, 8.71], [73.08, 3.1], [58.34, 15.17], [54.64, 10.64], [42.78, 20.34], [46.27, 24.6], [42.9, 27.35], [33.59, 15.98],
+      [33.4, 13.0],
     ],
   },
   {
@@ -275,10 +278,11 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     description:
       "Hecken und Gehölze am Feldrand zwischen Sporthalle, Sprintbahn und Schulzaun sowie zwischen der Sporthalle und Hof 2.",
     // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs): außen bis zum Zaun an der Feldkante, an der Südostwand der
-    // Sporthalle ein Streifen von 1 bis 9 m Abstand (davor schmales Pflaster, dahinter Hof 2)
+    // Sporthalle ein Streifen von 1 bis 9 m Abstand (davor schmales Pflaster, dahinter Hof 2); seit der Verkleinerung von
+    // Haus 3 auch das Gebüsch zwischen dem Weg an der Stirnwand von Haus 3 und der Sporthalle
     poly: [
       [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
-      [48.89, 49.27], [43.82, 43.07], [22.57, 59.18], [0.14, 31.78],
+      [56.19, 43.35], [46.06, 30.97], [43.23, 33.29], [41.4, 31.04], [36.95, 34.68], [43.79, 43.04], [22.57, 59.18], [0.14, 31.78],
     ],
   },
   {
@@ -324,9 +328,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     label: "Basketball",
     kind: "sport",
     description: "Basketballplatz südlich von Haus 5 zwischen Feuerwehrzufahrt, Fahrradständern und Prenzlauer Chaussee.",
-    // 12/2026 laut Nutzer rund 15 × 15 m; das Infrarot-Luftbild zeigt den dunklen Belag (gut 8,5 × 10 m) mit Nordwest- und
-    // Nordostkante genau hier. Von diesen Kanten aus 15 m Richtung Fahrradständer und bis 0,5 m an den Zaun (11,6 m) gelegt
-    poly: [[126.33, 73.31], [133.27, 82.61], [145.29, 73.63], [138.35, 64.34]],
+    // 12/2026 auf den dunklen Belag gelegt, den das Farb- und das Infrarot-Luftbild übereinstimmend zeigen: rund 8,4 × 9,9 m,
+    // oben und an der Straßenseite eine helle Randlinie, nach Süden Bäume. Der Nutzer hatte zuerst 15 × 15 m geschätzt und
+    // dann bestätigt, dass der Platz kleiner ist
+    poly: [[130.42, 70.26], [138.35, 64.34], [143.38, 71.07], [135.44, 76.99]],
   },
   {
     id: "fahrrad-nord",
@@ -345,10 +350,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "fahrrad",
     description:
       "Fahrradständer auf der gepflasterten Fläche vor dem Aula-Flügel von Haus 2, zwischen dem Weg von Hof 1 zur Prenzlauer Chaussee und dem Basketballplatz.",
-    // 12/2026 laut Nutzer die ganze Pflasterfläche zwischen Weg, Aula-Flügel und Basketballplatz (rund 17,5 × 18,5 m;
-    // Nordostkante mit dem Basketballplatz nach dem Infrarot-Luftbild verschoben)
-    poly: [[109.38, 79.69], [120.56, 94.66], [134.5, 84.25], [122.89, 68.7]],
-    labelAt: [121.83, 81.82],
+    // 12/2026 laut Nutzer die ganze Pflasterfläche zwischen Weg, Aula-Flügel und Basketballplatz (rund 19 × 21 m); sie
+    // endet nach dem Luftbild an einem schmalen Heckenstreifen 1 m vor dem Basketballplatz
+    poly: [[109.38, 79.69], [120.56, 94.67], [137.7, 81.86], [126.0, 66.18]],
+    labelAt: [123.4, 80.6],
     labelAngle: -36.7,
   },
   {
@@ -358,8 +363,20 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Außentreppe",
     kind: "treppe",
     description:
-      "Außentreppe vor dem Notausgang an der Stirnseite von Haus 3, am Weg zwischen Sporthalle und Haus 3 (Lage nach der Skizze, auf dem Luftbild erkennbar).",
-    poly: [[39.71, 29.88], [42.87, 27.3], [40.27, 24.12], [37.12, 26.71]],
+      "Außentreppe im Weg zwischen Sporthalle und Haus 3, hinunter zum Vorplatz am Notausgang an der Stirnseite von Haus 3 (Lage nach der Skizze, auf dem Luftbild erkennbar).",
+    // 12/2026 auf die Wegbreite gelegt und an den Vorplatz angeschlossen (Haus-3-Koordinaten x 34,6–37,6, y −11,4 … −7,2)
+    poly: [[40.5, 29.32], [42.82, 27.42], [40.16, 24.17], [37.84, 26.07]],
+  },
+  {
+    id: "vorplatz-h3",
+    name: "Vorplatz am Westausgang von Haus 3",
+    label: "",
+    shortName: "Vorplatz",
+    kind: "weg",
+    description:
+      "Gepflasterter Platz vor dem Westausgang (Notausgang) von Haus 3 am Weg zwischen Sporthalle und Haus 3; von hier führt eine Treppe an der Stirnwand nach Süden zum Schulhof.",
+    // nach dem Luftbild 12/2026 (Haus-3-Koordinaten x 30,15–38,1, y −7,2 … −2,4, bis an die Sporthalle)
+    poly: [[46.27, 24.6], [40.12, 29.64], [39.51, 28.9], [35.14, 32.48], [36.95, 34.68], [41.4, 31.04], [43.23, 33.29], [49.31, 28.31]],
   },
   {
     id: "treppe-h3-suedwest",
@@ -368,9 +385,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Außentreppe",
     kind: "treppe",
     description:
-      "Außentreppe vor der Stirnseite von Haus 3 an der Südwestecke, auf dem Weg zwischen Sporthalle und Schulhof (Lage nach der Skizze, auf dem Luftbild erkennbar).",
-    // 12/2026 vor die Stirnwand gerückt (lag zu gut einem Drittel unter Haus 3): Haus-3-Koordinaten x 34,49–37,8, y −4,0..1,7
-    poly: [[45.99, 36.33], [48.55, 34.24], [44.94, 29.82], [42.37, 31.92]],
+      "Außentreppe an der Südwestecke von Haus 3: Vom Vorplatz am Westausgang führt der Weg direkt an der Stirnwand über diese Treppe nach Süden zum Schulhof.",
+    // Lage nach dem Farb-Luftbild 12/2026 (Stufenkanten bei kräftigem Kontrast erkennbar, Haus-3-Koordinaten
+    // x 31,35–34,35 = Wegbreite, y −2,4 … 2,2); links davon ein Heckenstreifen an der Wand, rechts Gebüsch
+    poly: [[46.06, 30.97], [48.38, 29.07], [51.29, 32.63], [48.97, 34.53]],
   },
   {
     id: "parkplatz-sued",
