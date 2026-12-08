@@ -276,8 +276,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Basketballplatz",
     label: "Basketball",
     kind: "sport",
-    description: "Kleiner Basketballplatz südlich von Haus 5, nahe der Prenzlauer Chaussee.",
-    poly: [[130.5, 70.2], [135.6, 76.9], [142.2, 71.8], [137.2, 65.2]],
+    description: "Basketballplatz (rund 15 × 15 m) südlich von Haus 5 zwischen Feuerwehrzufahrt, Fahrradständern und Prenzlauer Chaussee.",
+    // 12/2026 laut Nutzer rund 15 × 15 m (Luftbilder zeigen nur die dunkle Fläche von gut 8 m): von der Feuerwehrzufahrt
+    // aus Richtung Straße und Fahrradständer vergrößert, Ausrichtung wie die dunkle Fläche, ≥ 0,5 m vom Zaun
+    poly: [[121.85, 73.66], [130.83, 85.68], [142.85, 76.71], [133.87, 64.69]],
   },
   {
     id: "fahrrad-nord",
@@ -294,10 +296,12 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Fahrradständer an der Prenzlauer Chaussee",
     label: "Fahrradständer",
     kind: "fahrrad",
-    description: "Fahrradständer südlich von Haus 5 am Weg zur Prenzlauer Chaussee, neben dem Basketballplatz.",
-    poly: [[121.5, 93.9], [126.0, 90.6], [123.8, 87.5], [134.3, 79.2], [132.4, 76.4], [117.1, 88.0]],
-    labelAt: [126.9, 82.8],
-    labelAngle: -37.2,
+    description:
+      "Fahrradständer auf der gepflasterten Fläche vor dem Aula-Flügel von Haus 2, zwischen dem Weg von Hof 1 zur Prenzlauer Chaussee und dem Basketballplatz.",
+    // 12/2026 laut Nutzer die ganze Pflasterfläche zwischen Weg, Aula-Flügel und Basketballplatz (rund 13,5 × 18,5 m)
+    poly: [[109.38, 79.69], [120.56, 94.66], [131.45, 86.52], [119.94, 71.1]],
+    labelAt: [120.41, 83.1],
+    labelAngle: -36.7,
   },
   {
     id: "treppe-h3-stirnseite",

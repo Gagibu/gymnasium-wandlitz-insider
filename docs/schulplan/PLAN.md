@@ -177,7 +177,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
 - [x] M18f Türen aller Ebenen noch einmal Raum für Raum mit den Fluchtplänen abgeglichen
 - [x] M18g Treppen: Außentreppe West an Haus 1 als Außentreppe zeichnen, verschobene Treppen auf den Höfen
-- [ ] M18h Wege ohne unschöne Überschneidungen, Weg Hof 1 → Prenzlauer Chaussee, Basketballfeld und
+- [x] M18h Wege ohne unschöne Überschneidungen, Weg Hof 1 → Prenzlauer Chaussee, Basketballfeld und
   Fahrradständer an der Prenzlauer größer
 
 ## 9. Fortsetzung über mehrere Sitzungen
@@ -515,6 +515,13 @@ Ablauf jeder Sitzung:
     südlichen Tor an der Parkplatzeinfahrt (das Tor liegt genau auf der Linie des Wegs, rund 2 m vom Parkplatzrand).
   - Zufahrten: Feuerwehrzufahrt beginnt senkrecht am Straßenrand und reicht bis an Hof 3 (vorher blieb ein Spalt);
     Parkplatz- und Sprintbahnzufahrt reichen bis an den Straßenrand.
+- 08.12.2026: M18h Basketballplatz und Fahrradständer an der Prenzlauer Chaussee (Antworten des Nutzers).
+  - Der Nutzer hat den neuen Weg von Hof 1 zum südlichen Tor bestätigt.
+  - Basketballplatz: laut Nutzer rund 15 × 15 m (DOP20 und Luftbild zeigen nur die dunkle Fläche von gut 8 m).
+    Ausrichtung wie die dunkle Fläche, von der Feuerwehrzufahrt aus Richtung Straße und Fahrradständer vergrößert;
+    0,5 m Abstand zur Feuerwehrzufahrt, 0,7 m zum Zaun.
+  - Fahrradständer: laut Nutzer die ganze Pflasterfläche zwischen dem Weg am Parkplatz, dem Aula-Flügel von Haus 2
+    und dem Basketballplatz (rund 13,5 × 18,5 m, statt des schmalen L aus der Skizze).
 
 ## 11. Offene Fragen
 
