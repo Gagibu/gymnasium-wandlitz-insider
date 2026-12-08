@@ -1,5 +1,5 @@
 import type { BuildingData, Floor } from "../types"
-import { buildFloorPlan, toMap, type PlanGeometry } from "./engine"
+import { buildFloorPlan, fromMap, toMap, type PlanGeometry } from "./engine"
 import { essenraumEg } from "./plans/essenraum"
 import { feldschuleEg } from "./plans/feldschule-eg"
 import { haus1Eg } from "./plans/haus1-eg"
@@ -13,7 +13,7 @@ import { haus5Eg } from "./plans/haus5-eg"
 import { haus5Og } from "./plans/haus5-og"
 import { sporthalleEg } from "./plans/sporthalle"
 import { verbinderUg } from "./plans/verbinder-ug"
-import type { FloorPlan } from "./types"
+import type { FloorPlan, Vec } from "./types"
 
 export const FLOOR_PLANS: FloorPlan[] = [
   haus1Og,
@@ -31,7 +31,39 @@ export const FLOOR_PLANS: FloorPlan[] = [
   essenraumEg,
 ]
 
-const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan) }))
+// Outline stretches a plan shares with another outline on its floor (another building, or another ring of the same
+// plan such as a lift shaft), in the plan's local metres. Only real exterior walls are drawn thick.
+function sharedWalls(plan: FloorPlan): [Vec, Vec][] {
+  const EPS = 0.08
+  const out: [Vec, Vec][] = []
+  const rings = plan.outline
+  const neighbours: Vec[][] = [
+    ...FLOOR_PLANS.filter((o) => o !== plan && o.floor === plan.floor).flatMap((o) =>
+      o.outline.map((ring) => ring.map((pt) => fromMap(plan.frame, toMap(o.frame, pt))))
+    ),
+  ]
+  rings.forEach((ring, ri) => {
+    const others = [...neighbours, ...rings.filter((_, j) => j !== ri)]
+    ring.forEach((p, i) => {
+      const q = ring[(i + 1) % ring.length]
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1])
+      const d: Vec = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]
+      const off = (x: Vec) => Math.abs((x[0] - p[0]) * d[1] - (x[1] - p[1]) * d[0])
+      const along = (x: Vec) => (x[0] - p[0]) * d[0] + (x[1] - p[1]) * d[1]
+      for (const o of others)
+        o.forEach((u, k) => {
+          const v = o[(k + 1) % o.length]
+          if (off(u) > EPS || off(v) > EPS) return
+          const lo = Math.max(0, Math.min(along(u), along(v)))
+          const hi = Math.min(L, Math.max(along(u), along(v)))
+          if (hi - lo > 0.1) out.push([[p[0] + d[0] * lo, p[1] + d[1] * lo], [p[0] + d[0] * hi, p[1] + d[1] * hi]])
+        })
+    })
+  })
+  return out
+}
+
+const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan, sharedWalls(plan)) }))
 
 export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
 

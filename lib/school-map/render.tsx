@@ -46,7 +46,8 @@ export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0
   const showDetails = zoom >= PLAN_LOD.details
   return (
     <g key={geo.planId} className="pointer-events-none" aria-hidden="true">
-      <path d={geo.exterior} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.exteriorWall }} />
+      {/* square caps close the corner where an exterior wall meets a shared (thin) one */}
+      <path d={geo.exterior} className="fill-none stroke-foreground" strokeLinecap="square" style={{ strokeWidth: PLAN_STYLE.exteriorWall }} />
       {geo.walls && <path d={geo.walls} className="fill-none stroke-foreground" style={{ strokeWidth: PLAN_STYLE.interiorWall }} />}
       {geo.hatch && (
         <path d={geo.hatch} className="fill-none stroke-muted-foreground/40" style={{ strokeWidth: PLAN_STYLE.detailLine }} />

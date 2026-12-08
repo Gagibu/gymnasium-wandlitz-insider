@@ -71,8 +71,9 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
       "Gepflasterter Zugang vom Langen Grund durch das Tor an der Sporthalle, zwischen Sporthalle und Haus 3 hindurch bis zu Hof 1; an Haus 3 liegen zwei Außentreppen am Weg.",
     // 12/2026 (Haus-3-Koordinaten): vom Straßenrand durchs Tor, zwischen Beet und Sporthalle (x 34,5–37,5) zum Vorplatz
     // am Westausgang von Haus 3; nach dem Luftbild dann direkt an der Stirnwand (x 31,35–34,35) über die Treppe nach
-    // Süden, zwischen Kelleranbau von Haus 1 und Kleinspielfeld weiter und am Ende nach Hof 1
-    line: [[23.98, 2.91], [24.7, 6.0], [32.37, 16.85], [43.26, 30.16], [45.7, 28.17], [64.41, 50.07], [68.0, 47.13]],
+    // Süden, zwischen Kelleranbau von Haus 1 und Kleinspielfeld weiter und am Ende nach Hof 1. Der Abschnitt an der
+    // Stirnwand läuft parallel zu ihr (x 32,85), damit er bündig am Garten liegt statt 0,35 m darunter.
+    line: [[23.98, 2.91], [24.7, 6.0], [32.37, 16.85], [43.26, 30.16], [45.7, 28.17], [63.94, 50.45], [68.0, 47.13]],
     width: 3,
   },
   {
@@ -301,7 +302,8 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "sand",
     description:
       "Sandfeld für Beach-Volleyball zwischen Hof 2, der Feldschule und der Sprintbahn; die Weitsprung-Anlaufbahn endet in diesem Sand.",
-    poly: [[56.0, 87.3], [69.4, 77.1], [81.0, 91.9], [69.8, 101.8]],
+    // die Südecke endet an der Kante der Sprintbahn (vorher ragte sie 1,2 m auf die Bahn)
+    poly: [[56.0, 87.3], [69.4, 77.1], [81.0, 91.9], [70.71, 100.99], [58.44, 89.86]],
   },
   {
     id: "laufbahn",
@@ -399,7 +401,8 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     description:
       "Parkplatz südlich der Feldschule mit Zufahrt von der Prenzlauer Chaussee; an der Südwestseite führt ein Weg entlang der Sprintbahn zum Tor an der Zufahrt.",
     poly: [
-      [73.5, 100.7], [102.1, 77.6], [122.4, 103.4], [106.3, 121.3], [111.9, 128.6], [108.5, 131.1], [102.9, 124.1],
+      // die Einfahrt endet am Rand der Prenzlauer Chaussee
+      [73.5, 100.7], [102.1, 77.6], [122.4, 103.4], [106.3, 121.3], [111.32, 127.84], [109.42, 130.43], [102.9, 124.1],
     ],
     labelAt: [98, 103],
   },
@@ -515,6 +518,38 @@ const pathAngle = ({ line }: OutdoorPath) => {
 const polygonPath = (poly: Vec[]) =>
   `M ${poly.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join(" L ")} Z`
 
+const signedArea = (poly: Vec[]) =>
+  poly.reduce((s, [x1, y1], i) => {
+    const [x2, y2] = poly[(i + 1) % poly.length]
+    return s + x1 * y2 - x2 * y1
+  }, 0) / 2
+
+// point inside a polygon or within 5 cm of its edge
+const insideOrOn = ([px, py]: Vec, poly: Vec[]) => {
+  let hit = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]
+    const [xj, yj] = poly[j]
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit
+    const L2 = (xj - xi) ** 2 + (yj - yi) ** 2
+    const t = L2 ? Math.max(0, Math.min(1, ((px - xi) * (xj - xi) + (py - yi) * (yj - yi)) / L2)) : 0
+    if (Math.hypot(px - (xi + t * (xj - xi)), py - (yi + t * (yj - yi))) < 0.05) return true
+  }
+  return hit
+}
+
+// An area that lies completely inside an area listed before it (parking and waste place in the Wirtschaftshof) is cut
+// out of that area: the two semi-transparent fills would otherwise mix where they overlap. Paths are one surface of
+// their own and stay out of this.
+const areaPath = (a: OutdoorArea) => {
+  const holes = OUTDOOR_AREAS.slice(OUTDOOR_AREAS.indexOf(a) + 1).filter(
+    (b) => a.kind !== "weg" && b.kind !== "weg" && b.poly.every((p) => insideOrOn(p, a.poly))
+  )
+  // holes run against the outline's direction, so the default (nonzero) fill rule leaves them open
+  const ccw = signedArea(a.poly) > 0
+  return [a.poly, ...holes.map((h) => (signedArea(h.poly) > 0 === ccw ? [...h.poly].reverse() : h.poly))].map(polygonPath).join(" ")
+}
+
 const centroid = (poly: Vec[]): Vec => {
   let a = 0
   let cx = 0
@@ -602,7 +637,7 @@ export const outdoorShapes: OutdoorShape[] = [
     id: OUTDOOR_ID_PREFIX + a.id,
     name: a.name,
     kind: a.kind,
-    d: polygonPath(a.poly),
+    d: areaPath(a),
     label: a.label,
     labels: [a.labelAt ?? centroid(a.poly)],
     angle: a.labelAngle,
@@ -650,7 +685,7 @@ export const outdoorBuildings: BuildingData[] = [
     description: a.description,
     rooms: [],
     ariaLabel: a.name,
-    geometry: { kind: "path" as const, d: polygonPath(a.poly) },
+    geometry: { kind: "path" as const, d: areaPath(a) },
     floors: allFloors(),
     style: "outdoor" as const,
   })),

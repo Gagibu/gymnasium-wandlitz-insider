@@ -12,7 +12,7 @@ export interface PlanLabel {
 
 export interface PlanGeometry {
   planId: string
-  // thick exterior walls (always visible)
+  // thick exterior walls (always visible); open pieces end where a neighbouring building shares the wall
   exterior: string
   // interior walls that are not room outlines (always visible)
   walls: string
@@ -48,6 +48,16 @@ export function toMap(frame: Frame, [x, y]: Vec): Vec {
   const s = Math.sin(a)
   // local +y is local +x rotated a quarter turn against SVG's y-down axis
   return [frame.origin[0] + x * c + y * s, frame.origin[1] + x * s - y * c]
+}
+
+// inverse of toMap (the frame matrix is its own inverse)
+export function fromMap(frame: Frame, [mx, my]: Vec): Vec {
+  const a = (frame.angle * Math.PI) / 180
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  const dx = mx - frame.origin[0]
+  const dy = my - frame.origin[1]
+  return [dx * c + dy * s, dx * s - dy * c]
 }
 
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4
@@ -109,6 +119,63 @@ function labelBox(poly: Vec[]) {
 
 function edges(poly: Vec[]): [Vec, Vec][] {
   return poly.map((p, i) => [p, poly[(i + 1) % poly.length]] as [Vec, Vec])
+}
+
+// part of segment p-q that segment u-v covers (both on one line), as an interval along p-q; null if none
+function overlapOn(p: Vec, q: Vec, u: Vec, v: Vec, eps = EPS): Interval | null {
+  if (lineDistance(u, p, q) > eps || lineDistance(v, p, q) > eps) return null
+  const d = unit(sub(q, p))
+  const tu = dot(sub(u, p), d)
+  const tv = dot(sub(v, p), d)
+  const lo = Math.max(0, Math.min(tu, tv))
+  const hi = Math.min(len(sub(q, p)), Math.max(tu, tv))
+  return hi - lo > eps ? [lo, hi] : null
+}
+
+// Pieces of an outline ring that are not shared with a neighbour: the whole ring (closed) if nothing is shared,
+// otherwise open polylines that keep their corners and stop where a shared stretch begins.
+function ringPieces(ring: Vec[], shared: [Vec, Vec][]): { closed: boolean; pts: Vec[] }[] {
+  const E = edges(ring)
+  const free = E.map(([p, q]) => {
+    let iv: Interval[] = [[0, len(sub(q, p))]]
+    for (const [u, v] of shared) {
+      const o = overlapOn(p, q, u, v)
+      if (o) iv = subtract(iv, o)
+    }
+    return iv.filter(([a, b]) => b - a > 1e-6)
+  })
+  const L = E.map(([p, q]) => len(sub(q, p)))
+  const full = (i: number) => free[i].length === 1 && free[i][0][0] < 1e-6 && free[i][0][1] > L[i] - 1e-6
+  if (E.every((_, i) => full(i))) return [{ closed: true, pts: ring }]
+  const n = E.length
+  // free stretches in ring order; a stretch continues the one before it if that ends at its edge's end and this one
+  // starts at the next edge's start
+  const seq = free.flatMap((iv, i) => iv.map(([a, b]) => ({ i, a, b })))
+  // the whole ring is shared (e.g. a shaft that another outline already encloses): nothing thick to draw
+  if (seq.length === 0) return []
+  const continues = (k: number) => {
+    const prev = seq[(k + seq.length - 1) % seq.length]
+    const s = seq[k]
+    return s.a < 1e-6 && prev.i === (s.i + n - 1) % n && prev.b > L[prev.i] - 1e-6
+  }
+  // start at a break, so no piece is cut at the ring's first vertex
+  const start = seq.findIndex((_, k) => !continues(k))
+  const pieces: { closed: boolean; pts: Vec[] }[] = []
+  let cur: Vec[] = []
+  for (let k = 0; k < seq.length; k++) {
+    const idx = (start + k) % seq.length
+    const { i, a, b } = seq[idx]
+    const [p, q] = E[i]
+    const d = unit(sub(q, p))
+    if (k > 0 && !continues(idx)) {
+      pieces.push({ closed: false, pts: cur })
+      cur = []
+    }
+    if (cur.length === 0) cur.push(add(p, mul(d, a)))
+    cur.push(add(p, mul(d, b)))
+  }
+  pieces.push({ closed: false, pts: cur })
+  return pieces
 }
 
 // distance of p from the infinite line through a-b
@@ -178,15 +245,18 @@ function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
 }
 
 // ---------- build ----------
-export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
+// `shared`: stretches of the outline (local) that another outline on the same floor also has – a wall between two
+// buildings or between a building and its lift shaft. They are drawn as interior walls and get no windows.
+export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): BuiltPlan {
   const f = plan.frame
   const cuts: string[] = []
   const details: string[] = []
   const line = (pts: Vec[], closed = false) => details.push(pathOf(f, pts, closed))
 
   const outlineEdges = plan.outline.flatMap(edges)
+  const onShared = (a: Vec, b: Vec) => shared.some(([u, v]) => overlapOn(u, v, a, b) !== null)
   const onExterior = (a: Vec, b: Vec) =>
-    outlineEdges.some(([p, q]) => lineDistance(a, p, q) < EPS && lineDistance(b, p, q) < EPS)
+    !onShared(a, b) && outlineEdges.some(([p, q]) => lineDistance(a, p, q) < EPS && lineDistance(b, p, q) < EPS)
 
   const opening = (a: Vec, b: Vec, thickness: number) => {
     const n = mul(perp(unit(sub(b, a))), (thickness + S.cutMargin) / 2)
@@ -223,7 +293,7 @@ export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
   }
 
   // windows: per room along the exterior walls
-  const blocked = [...exteriorDoors, ...(plan.noWindows ?? [])]
+  const blocked = [...exteriorDoors, ...(plan.noWindows ?? []), ...shared]
   for (const room of plan.rooms) {
     if (room.windows === false || (room.windows === undefined && (room.kind === "technik" || room.kind === "aufzug")))
       continue
@@ -400,8 +470,11 @@ export function buildFloorPlan(plan: FloorPlan): BuiltPlan {
     buildings,
     geometry: {
       planId: plan.id,
-      exterior: plan.outline.map((o) => pathOf(f, o, true)).join(""),
-      walls: (plan.walls ?? []).map((w) => pathOf(f, w, false)).join(""),
+      exterior: plan.outline
+        .flatMap((o) => ringPieces(o, shared))
+        .map((piece) => pathOf(f, piece.pts, piece.closed))
+        .join(""),
+      walls: [...(plan.walls ?? []), ...shared].map((w) => pathOf(f, w, false)).join(""),
       cuts: cuts.join(""),
       details: details.join(""),
       partitions: partitions.join(""),

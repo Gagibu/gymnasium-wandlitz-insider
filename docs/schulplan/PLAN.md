@@ -189,6 +189,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18k Haus 1 UG Ostteil nach dem Fluchtplan von 2026 (Speiseraum, Kiosk, Umkleide, WCs, Ausgang Ost)
 - [x] M18l Haus 5 OG nach dem Fluchtplan von 2026 (Raumnamen, Rampe und Treppe im Verbindungsgang), Haus 2 OG Flur
   und Ostende (Vorraum mit Tür, Unterrichtsräume ab −20,16)
+- [x] M18m Überlappungen und Wanddicken überall geprüft: gemeinsame Wände zweier Gebäude dünn, Außenflächen ohne
+  Mischfarben
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -569,6 +571,24 @@ Ablauf jeder Sitzung:
     Außen-Essbereich spart die Ecke des WC-Trakts aus.
   - Basketballplatz (Nutzer: „vermutlich hattest du recht“): auf den dunklen Belag gelegt, rund 8,4 × 9,9 m; die
     Fahrradfläche endet am Heckenstreifen 1 m davor.
+- 08.12.2026 (spät): M18m Prüfung aller Überschneidungen und Wanddicken (Nutzer: Überlappungen sollen zueinander
+  passen; nur Außenwände dick). Geprüft per Rasterung (20 px/m) im Arbeitsordner: Räume je Plan untereinander und
+  gegen den Umriss, Umrisse je Ebene, Hilfsumrisse aus `data.ts` gegen Pläne, Außenflächen untereinander, Wege und
+  Straßen gegen Flächen; dazu Umrisskanten, die eine andere Umrisskante derselben Ebene teilen oder ihr bis 0,9 m nahe
+  kommen.
+  - Dicke Wände im Gebäude: 7 Stellen (39 m), an denen zwei Pläne dieselbe Wand als Außenwand zeichneten – Haus 1 EG
+    / Foyer, Haus 2 / Verbindungsgang (EG und OG), Haus 1 UG / Haus 3 / Essenraum / Verbinder – dazu die Aufzugsschächte
+    an Haus 1 und Haus 2. Neu in der Engine (`plan/index.ts` `sharedWalls`, `engine.ts` `ringPieces`): solche
+    Abschnitte werden automatisch als Innenwand gezeichnet, bekommen keine Fenster, Türen darin schneiden nur die
+    dünne Wand; die Außenwand endet dort mit eckigem Abschluss. Keine Doppelwände (parallel bis 0,9 m) gefunden.
+  - Außenflächen: Parkplatz und Müllplatz liegen im Wirtschaftshof – Flächen, die ganz in einer früher gelisteten
+    Fläche liegen, werden jetzt aus ihr ausgeschnitten (`areaPath` in `outdoor.ts`), sonst mischen sich die halb
+    durchsichtigen Farben. Beachvolleyball ragte 1,2 m auf die Sprintbahn (Ecke an der Bahnkante abgeschnitten), der
+    Weg an der Stirnwand von Haus 3 lag bis 0,35 m unter dem Garten (jetzt parallel zur Wand, bündig), die Einfahrt
+    des Parkplatzes Süd ragte 0,9 m auf die Prenzlauer Chaussee (endet jetzt am Straßenrand).
+  - In Ordnung gelassen: Treppen, die im Weg liegen (Haus 3), Wegenden unter Höfen und Parkplätzen, ein 0,75 m
+    breiter Schacht ohne Raum in Haus 1 UG (zwischen Werkstatt, HAR-Elektro und Kunst), der graue Foyer-Umriss im OG,
+    der genau unter der Außenwand von Haus 1 liegt.
 - 08.12.2026 (spät): M18l Fluchtplan „Schulgebäude 5, Obergeschoss, Stand Juli 2026“ (Pläne 1 und 2; Nutzer: im
   markierten Teil – Verbindungsgang und Ostende von Haus 2 – ist nur die eingezeichnete Treppe Quatsch).
   - Annahme: gemeint ist die L-Treppe am Ostende von Haus 2 (frühere Treppe Ost) – die gibt es laut Nutzer im OG
