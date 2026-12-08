@@ -38,6 +38,10 @@ Weitere Grundlage: die Gebäudeumrisse in `lib/school-map/data.ts` stammen aus d
 des Nutzers (`Besser-Grundriss-gesammt - Orginal.svg`) und sind **maßgeblich** für Lage und Außenmaße.
 Grundrisse aus Fotos werden in diese Umrisse eingepasst, nicht umgekehrt.
 
+Für die Außenanlagen gibt es seit 08.12.2026 vier Ausschnitte eines Color-Infrarot-Luftbilds (vom Nutzer im Chat;
+rot = Bewuchs). Sie sind schärfer als das DOP20 und wurden über die DOP-Ausschnitte auf die Karte eingepasst
+(Abweichung rund 1 m).
+
 ## 3. Etagen und Gebäude in der App
 
 - Ebene 1 = Untergeschoss, Ebene 2 = Erdgeschoss, Ebene 3 = Obergeschoss (Etagentafel).
@@ -179,6 +183,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18g Treppen: Außentreppe West an Haus 1 als Außentreppe zeichnen, verschobene Treppen auf den Höfen
 - [x] M18h Wege ohne unschöne Überschneidungen, Weg Hof 1 → Prenzlauer Chaussee, Basketballfeld und
   Fahrradständer an der Prenzlauer größer
+- [x] M18i Außenanlagen mit dem Infrarot-Luftbild abgeglichen: Grünflächen, Basketballplatz, Feuerwehrzufahrt,
+  Zaun am Feldrand, Grenze Wirtschaftshof (Haus 3 und die Treppe an seiner Südwestecke offen, siehe 11)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -522,6 +528,26 @@ Ablauf jeder Sitzung:
     0,5 m Abstand zur Feuerwehrzufahrt, 0,7 m zum Zaun.
   - Fahrradständer: laut Nutzer die ganze Pflasterfläche zwischen dem Weg am Parkplatz, dem Aula-Flügel von Haus 2
     und dem Basketballplatz (rund 13,5 × 18,5 m, statt des schmalen L aus der Skizze).
+- 08.12.2026: M18i Abgleich mit dem Infrarot-Luftbild (vier Ausschnitte vom Nutzer, rot = Bewuchs).
+  - Einpassung: Merkmale (SIFT) zwischen dem Blaukanal des Infrarotbilds und dem Grünkanal der DOP-Ausschnitte,
+    daraus je Ausschnitt eine affine Abbildung auf die Karte. Dächer von Sporthalle, Haus 2, Haus 5, Feldschule und
+    Mensa liegen damit auf rund 1 m genau auf den Umrissen; Kleinspielfeld, Sprintbahn, Weitsprung, Beachvolleyball,
+    Parkplätze, Fahrradständer am Langen Grund, Hof 1, Hof 3, der Garten an Haus 3 und die Wege passen.
+  - Neue Grünflächen (ohne Beschriftung, wie der Garten): Rasen zwischen den Fahrradständern am Langen Grund, Haus 3
+    und der Mensa bis an den Wirtschaftshof (Pflaster nordöstlich der Mensa ausgespart); Rasen östlich und südlich
+    von Haus 5 bis zum Zaun und zur Feuerwehrzufahrt; Hecken- und Gehölzstreifen an der Sporthalle (Feldseite und
+    zwischen Sporthalle und Hof 2) und entlang der Sprintbahn.
+  - Zaun Südwestseite: lag bis zu 7 m im Acker. Das Bild zeigt direkt neben der Sprintbahn einen rund 3,5 m breiten
+    Heckenstreifen und dann das Feld; der Zaun liegt jetzt parallel zur Sprintbahn 3,75 m neben ihr (Feldkante).
+  - Basketballplatz: Der dunkle Belag ist im Infrarotbild und im DOP20 gut 8,5 × 10 m groß; seine Nordwestkante liegt
+    2,4 m weiter südöstlich, seine Nordostkante 3,8 m weiter nordöstlich als bisher gezeichnet (die alte Fläche
+    schnitt den Belag ab und reichte 9 m in Hecke und Bäume). Der Platz beginnt jetzt an diesen beiden Kanten und
+    reicht laut Nutzer 15 m Richtung Fahrradständer; Richtung Straße nur 11,6 m, weil dort nach 12 m der Zaun kommt.
+    Die Fahrradfläche reicht weiter bis an den Platz.
+  - Feuerwehrzufahrt: die Pflasterkante liegt 1–2 m nördlicher, südlich davon ist Rasen; Mittellinie verschoben.
+  - Wirtschaftshof: die Pflasterfläche hinter dem Tor reicht bei y −11 … −7 rund 2 m weiter nach Osten, an der
+    Einfahrt (y −14 … −12) ist es 3 m schmaler; Grenze zur Grünfläche angepasst.
+  - Nicht geändert: Haus 3 und die Außentreppe an seiner Südwestecke (siehe 11).
 
 ## 11. Offene Fragen
 
@@ -534,6 +560,17 @@ Ablauf jeder Sitzung:
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
+- **Haus 3 (Größe, aus dem Infrarot-Luftbild 12/2026):** Das Walmdach ist dort deutlich kleiner als der Umriss aus der
+  Vektorgrafik: in Haus-3-Koordinaten Westende bei x ≈ 30,3 statt 34,49, Knick bei x ≈ 14 statt 16,97, Nordtraufe
+  des breiten Teils bei y ≈ −12,6 statt −16,77, des schmalen Teils bei −7 statt −9,41, Südtraufe bei +1,5 statt 0.
+  Der Streifen an der Nordseite, den der Plan als Gebäude zeigt, ist im Bild Schlagschatten; die Sporthalle daneben
+  passt auf 1 m, ein Kippen der Dächer erklärt das also nicht. Haus 3 wäre damit rund 34 × 13–14 m statt 38,7 × 16,8 m
+  (auch die Skizze zeigt einen breiteren Abstand zur Sporthalle). Noch nicht geändert, weil alle Räume und Türen von
+  Haus 3 mitwandern: Soll Haus 3 nach dem Luftbild verkleinert werden?
+- **Basketballplatz:** Im Luftbild ist der dunkle Belag nur gut 8,5 × 10 m groß; gezeichnet sind jetzt 11,6 × 15 m
+  (Angabe des Nutzers rund 15 × 15 m, zur Straße hin vom Zaun begrenzt). Reicht der Platz unter die Bäume?
+- **Außentreppe an der Südwestecke von Haus 3:** Im Infrarotbild nicht eindeutig zu erkennen (gestreifte Fläche
+  eher bei Haus-3-x 31–34, also unter dem heutigen Umriss); die Lage wird mit der Größe von Haus 3 geklärt.
 - **Haus 2 OG:** Hat der Flur vor dem früheren Treppenraum Ost noch eine Tür? (Gezeichnet: offen, halbhohe Mauer
   zum Luftraum.) Wie tief ist die Bühne im Theaterraum von Haus 5 (geschätzt 1,6 m)?
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen

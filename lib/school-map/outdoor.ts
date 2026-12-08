@@ -103,8 +103,9 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     name: "Feuerwehrzufahrt zu Hof 3",
     description:
       "Zufahrt von der Prenzlauer Chaussee durch das nördliche Tor an Haus 5 vorbei in Hof 3 (Feuerwehrstellplatz).",
-    // vom Straßenrand (senkrecht) durchs Tor bis in Hof 3 hinein (unter Flächen werden Wege nicht gezeichnet)
-    line: [[156.0, 67.2], [152.6, 64.7], [141.9, 62.5], [128.0, 62.6]],
+    // vom Straßenrand (senkrecht) durchs Tor bis in Hof 3 hinein (unter Flächen werden Wege nicht gezeichnet);
+    // 12/2026 nach dem Infrarot-Luftbild 1–2 m nach Norden an die Pflasterkante gelegt (südlich davon Rasen)
+    line: [[156.0, 67.2], [152.6, 64.7], [148.0, 62.75], [141.0, 60.25], [129.0, 61.0]],
     width: 3.5,
   },
   {
@@ -196,9 +197,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "wirtschaft",
     description:
       "Wirtschaftshof mit Zufahrt vom Langen Grund durch das Tor an der Nordostecke: Lieferverkehr, Parkplatz und Müllplatz. Dazu gehört der Hof nördlich von Haus 2 (steiler Hang mit Mauer, betoniert an Haus 1), vielleicht ein Abstellplatz für Lkw.",
+    // Ostrand an der Einfahrt 12/2026 nach dem Infrarot-Luftbild an die Pflasterkante gelegt
     poly: [
-      [101.0, -14.85], [108.6, -16.85], [111.0, -13.5], [111.0, -8.0], [108.3, 3.1], [108.5, 8.5], [115.2, 15.9],
-      [117.5, 24.1], [102.66, 36.25], [101.41, 34.71], [99.91, 35.95], [92.77, 27.22], [94.27, 25.99], [93.04, 24.48],
+      [101.0, -14.85], [108.6, -16.85], [108.0, -12.5], [113.3, -10.4], [112.3, -6.5], [108.3, 3.1], [108.5, 8.5],
+      [115.2, 15.9], [117.5, 24.1], [102.66, 36.25], [101.41, 34.71], [99.91, 35.95], [92.77, 27.22], [94.27, 25.99], [93.04, 24.48],
       [102.47, 16.76], [95.92, 8.77], [97.6, 3.0], [99.4, -5.0],
     ],
     labelAt: [103, -2],
@@ -229,9 +231,54 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Grünfläche",
     kind: "gruen",
     description: "Rasen mit Bäumen und Böschung zwischen dem Wirtschaftshof und dem Zaun zu den Nachbargrundstücken.",
+    // Westrand 12/2026 nach dem Infrarot-Luftbild an die Pflasterkante der Zufahrt gelegt
     poly: [
-      [111.0, -13.5], [113.3, -13.5], [137.5, 17.0], [131.86, 16.95], [129.3, 19.04], [127.04, 16.29], [117.5, 24.1],
-      [115.2, 15.9], [108.5, 8.5], [108.3, 3.1], [111.0, -8.0],
+      [108.6, -16.85], [110.3, -17.3], [137.5, 17.0], [131.86, 16.95], [129.3, 19.04], [127.04, 16.29], [117.5, 24.1],
+      [115.2, 15.9], [108.5, 8.5], [108.3, 3.1], [112.3, -6.5], [113.3, -10.4], [108.0, -12.5],
+    ],
+  },
+  {
+    id: "gruen-langer-grund",
+    name: "Grünfläche am Langen Grund",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Rasen mit einzelnen Bäumen zwischen den Fahrradständern am Langen Grund, Haus 3 und der Mensa, östlich der Mensa bis an den Wirtschaftshof.",
+    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs); Südrand an den Gebäudewänden, Pflaster nordöstlich der Mensa ausgespart
+    poly: [
+      [35.2, 9.65], [89.2, -4.27], [88.79, -5.64], [100.07, -9.0], [99.4, -5.0], [97.6, 3.0], [96.6, 6.4], [94.5, 4.5],
+      [91.0, 0.0], [88.8, -1.0], [86.71, 0.14], [79.07, 6.39], [79.63, 7.11], [76.63, 9.56], [71.46, 1.11], [55.07, 14.54],
+      [50.4, 8.84], [36.84, 19.94], [33.59, 15.98], [33.4, 13.0],
+    ],
+  },
+  {
+    id: "gruen-haus5",
+    name: "Grünfläche an Haus 5",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Rasen mit Bäumen östlich und südlich von Haus 5 zwischen dem Haus, dem Zaun zur Prenzlauer Chaussee und der Feuerwehrzufahrt.",
+    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs)
+    poly: [
+      [137.5, 17.0], [163.6, 49.8], [153.74, 63.15], [148.64, 61.12], [141.24, 58.52], [139.07, 56.48], [155.65, 42.91],
+      [141.77, 25.94], [140.25, 27.19], [131.86, 16.95],
+    ],
+  },
+  {
+    id: "gruen-sporthalle",
+    name: "Grünstreifen an der Sporthalle und der Sprintbahn",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Hecken und Gehölze am Feldrand zwischen Sporthalle, Sprintbahn und Schulzaun sowie zwischen der Sporthalle und Hof 2.",
+    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs): außen bis zum Zaun an der Feldkante, an der Südostwand der
+    // Sporthalle ein Streifen von 1 bis 9 m Abstand (davor schmales Pflaster, dahinter Hof 2)
+    poly: [
+      [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
+      [48.89, 49.27], [43.82, 43.07], [22.57, 59.18], [0.14, 31.78],
     ],
   },
   {
@@ -276,10 +323,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     name: "Basketballplatz",
     label: "Basketball",
     kind: "sport",
-    description: "Basketballplatz (rund 15 × 15 m) südlich von Haus 5 zwischen Feuerwehrzufahrt, Fahrradständern und Prenzlauer Chaussee.",
-    // 12/2026 laut Nutzer rund 15 × 15 m (Luftbilder zeigen nur die dunkle Fläche von gut 8 m): von der Feuerwehrzufahrt
-    // aus Richtung Straße und Fahrradständer vergrößert, Ausrichtung wie die dunkle Fläche, ≥ 0,5 m vom Zaun
-    poly: [[121.85, 73.66], [130.83, 85.68], [142.85, 76.71], [133.87, 64.69]],
+    description: "Basketballplatz südlich von Haus 5 zwischen Feuerwehrzufahrt, Fahrradständern und Prenzlauer Chaussee.",
+    // 12/2026 laut Nutzer rund 15 × 15 m; das Infrarot-Luftbild zeigt den dunklen Belag (gut 8,5 × 10 m) mit Nordwest- und
+    // Nordostkante genau hier. Von diesen Kanten aus 15 m Richtung Fahrradständer und bis 0,5 m an den Zaun (11,6 m) gelegt
+    poly: [[126.33, 73.31], [133.27, 82.61], [145.29, 73.63], [138.35, 64.34]],
   },
   {
     id: "fahrrad-nord",
@@ -298,9 +345,10 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "fahrrad",
     description:
       "Fahrradständer auf der gepflasterten Fläche vor dem Aula-Flügel von Haus 2, zwischen dem Weg von Hof 1 zur Prenzlauer Chaussee und dem Basketballplatz.",
-    // 12/2026 laut Nutzer die ganze Pflasterfläche zwischen Weg, Aula-Flügel und Basketballplatz (rund 13,5 × 18,5 m)
-    poly: [[109.38, 79.69], [120.56, 94.66], [131.45, 86.52], [119.94, 71.1]],
-    labelAt: [120.41, 83.1],
+    // 12/2026 laut Nutzer die ganze Pflasterfläche zwischen Weg, Aula-Flügel und Basketballplatz (rund 17,5 × 18,5 m;
+    // Nordostkante mit dem Basketballplatz nach dem Infrarot-Luftbild verschoben)
+    poly: [[109.38, 79.69], [120.56, 94.66], [134.5, 84.25], [122.89, 68.7]],
+    labelAt: [121.83, 81.82],
     labelAngle: -36.7,
   },
   {
@@ -350,10 +398,11 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
   },
 ]
 
-// Schulzaun (geschlossener Linienzug) und Tore darin, nach der Skizze (rot / dunkelgrün).
+// Schulzaun (geschlossener Linienzug) und Tore darin, nach der Skizze (rot / dunkelgrün). Die Südwestseite liegt seit
+// 12/2026 nach dem Infrarot-Luftbild an der Feldkante, 3,75 m neben der Sprintbahn (vorher bis 7 m im Acker).
 export const FENCE: Vec[] = [
-  [110.3, -17.3], [28.0, 4.4], [21.8, 7.4], [13.0, 14.9], [12.2, 21.1], [-2.0, 32.3], [2.6, 39.6], [-7.6, 48.4],
-  [98.2, 137.4], [105.3, 129.9], [106.8, 126.7], [163.6, 49.8],
+  [110.3, -17.3], [28.0, 4.4], [21.8, 7.4], [13.0, 14.9], [12.2, 21.1], [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52],
+  [98.68, 136.89], [105.3, 129.9], [106.8, 126.7], [163.6, 49.8],
 ]
 
 export interface Gate {
