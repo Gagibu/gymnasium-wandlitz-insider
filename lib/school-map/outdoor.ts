@@ -69,15 +69,27 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     name: "Weg vom Langen Grund zu Hof 1",
     description:
       "Gepflasterter Zugang vom Langen Grund durch das Tor an der Sporthalle, zwischen Sporthalle und Haus 3 hindurch bis zu Hof 1; an Haus 3 liegen zwei Außentreppen am Weg.",
-    line: [[24.0, 2.2], [24.7, 6.3], [30, 11.5], [36.5, 19], [43, 26], [51, 31.5], [60.5, 37]],
+    // 12/2026 (Haus-3-Koordinaten): vom Straßenrand durchs Tor, dann direkt vor der Stirnwand von Haus 3 (x 34,5–37,5)
+    // statt darunter, zwischen Kelleranbau von Haus 1 und Kleinspielfeld nach Süden und am Ende nach Hof 1
+    line: [[23.98, 2.91], [24.7, 6.0], [32.37, 16.85], [50.42, 38.91], [56.8, 40.79], [64.41, 50.07], [68.0, 47.13]],
     width: 3,
   },
   {
     id: "weg-parkplatz-sporthalle",
     name: "Weg vom Parkplatz an der Sporthalle",
     description: "Weg vom Schulparkplatz an der Sporthalle durch das Tor zum Zugang zwischen Sporthalle und Haus 3.",
-    line: [[10.5, 17.6], [13.5, 17.3], [18, 13.5], [22.8, 9.4]],
+    // vom Rand des Parkplatzes durchs Tor bis in den Weg zwischen Sporthalle und Haus 3 (12/2026 angeschlossen)
+    line: [[11.41, 17.43], [12.7, 17.3], [25.72, 7.43]],
     width: 2.5,
+  },
+  {
+    id: "weg-hof1-prenzlauer",
+    name: "Weg von Hof 1 zur Prenzlauer Chaussee",
+    description:
+      "Gepflasterter Weg von Hof 1 am Aula-Flügel von Haus 2 entlang, zwischen Parkplatz und Fahrradständer zum südlichen Tor an der Prenzlauer Chaussee (an der Parkplatzeinfahrt).",
+    // 12/2026 nach dem DOP20: gerade von der Südspitze von Hof 1 bis zum Tor, rund 2 m vom Rand des Parkplatzes
+    line: [[101.5, 72.03], [124.55, 102.65]],
+    width: 3,
   },
   {
     id: "weg-fahrrad-wirtschaftshof",
@@ -91,21 +103,22 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     name: "Feuerwehrzufahrt zu Hof 3",
     description:
       "Zufahrt von der Prenzlauer Chaussee durch das nördliche Tor an Haus 5 vorbei in Hof 3 (Feuerwehrstellplatz).",
-    line: [[159, 65.8], [152.6, 64.7], [141.9, 62.5], [133, 62.6]],
+    // vom Straßenrand (senkrecht) durchs Tor bis in Hof 3 hinein (unter Flächen werden Wege nicht gezeichnet)
+    line: [[156.0, 67.2], [152.6, 64.7], [141.9, 62.5], [128.0, 62.6]],
     width: 3.5,
   },
   {
     id: "zufahrt-parkplatz",
     name: "Zufahrt zum Parkplatz an der Prenzlauer Chaussee",
     description: "Einfahrt von der Prenzlauer Chaussee durch das südliche Tor auf den Schulparkplatz.",
-    line: [[123.3, 101.7], [128.4, 105.5]],
+    line: [[123.3, 101.7], [128.79, 105.79]],
     width: 5,
   },
   {
     id: "zufahrt-sprintbahn",
     name: "Zufahrt an der Sprintbahn",
     description: "Zufahrt von der Prenzlauer Chaussee durch das Tor am Ende der Sprintbahn zum Parkplatz.",
-    line: [[104.6, 128.2], [109.1, 131.5]],
+    line: [[104.6, 128.2], [109.38, 131.71]],
     width: 3.5,
   },
 ]
@@ -157,10 +170,11 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     label: "",
     shortName: "Grünfläche",
     kind: "gruen",
-    description: "Grünfläche mit Bäumen zwischen Haus 3 und Haus 1, an der Südseite begrenzt vom Weg zu Hof 1; kein Pausenbereich.",
+    description: "Grünfläche mit Bäumen zwischen Haus 3 und Haus 1, an der Westseite begrenzt vom Weg zwischen Sporthalle und Hof 1; kein Pausenbereich.",
+    // Westrand 12/2026 an den Weg vor der Stirnseite von Haus 3 gelegt
     poly: [
       [74.16, 11.07], [81.8, 20.4], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41],
-      [63.37, 35.42], [61.4, 35.75], [51.85, 30.26], [51.24, 29.84],
+      [63.37, 35.42], [57.97, 39.84], [57.67, 39.48], [51.29, 37.6], [47.46, 32.93],
     ],
     labelAt: [66, 24.5],
   },

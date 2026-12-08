@@ -242,10 +242,53 @@ type OutdoorArgs = {
   onSelect: (id: BuildingId) => void
 }
 
+const outdoorPaths = outdoorShapes.filter((shape) => shape.kind === "weg")
+// areas lie on top of the paths: paths are hidden under them (no darker overlaps through the translucent fills)
+const outdoorAreasOverPaths = outdoorShapes.filter((shape) => shape.kind !== "weg" && shape.kind !== "strasse")
+
+// Masks for the joint path surface: without the areas above it, and for the edge also without the paths themselves,
+// so only the outline of all paths together remains.
+function renderPathMasks(maskId: string) {
+  const x = WORLD_BOUNDS.minX - MASK_MARGIN
+  const y = WORLD_BOUNDS.minY - MASK_MARGIN
+  const width = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX + 2 * MASK_MARGIN
+  const height = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY + 2 * MASK_MARGIN
+  const mask = (id: string, withPaths: boolean) => (
+    <mask id={id} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
+      <rect x={x} y={y} width={width} height={height} fill="white" />
+      {outdoorAreasOverPaths.map((shape) => (
+        <path key={shape.id} d={shape.d} fill="black" />
+      ))}
+      {withPaths && outdoorPaths.map((shape) => <path key={shape.id} d={shape.d} fill="black" />)}
+    </mask>
+  )
+  return (
+    <defs>
+      {mask(`${maskId}-wege`, false)}
+      {mask(`${maskId}-wegkanten`, true)}
+    </defs>
+  )
+}
+
+const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id: BuildingId) => void) => ({
+  d: shape.d,
+  role: "button",
+  tabIndex: 0,
+  "aria-label": shape.name,
+  onClick: () => onSelect(shape.id),
+  onKeyDown: (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      onSelect(shape.id)
+    }
+  },
+})
+
 // Clickable outdoor areas below the buildings, plus the stairs' steps, the school fence and its gates.
 export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
   return (
     <g mask={`url(#${maskId})`}>
+      {renderPathMasks(maskId)}
       <path
         d={fenceShape.d}
         className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.fence)}
@@ -261,13 +304,49 @@ export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
           aria-hidden="true"
         />
       ))}
-      {outdoorShapes.map((shape) => (
+      {outdoorShapes.map((shape) =>
+        shape.kind === "strasse" ? (
+          <path
+            key={shape.id}
+            {...outdoorShapeProps(shape, onSelect)}
+            className={cn(
+              "cursor-pointer outline-none transition-colors duration-200",
+              OUTDOOR_STYLE.fill[shape.kind],
+              OUTDOOR_STYLE.edge,
+              OUTDOOR_STYLE.hover
+            )}
+            style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
+          />
+        ) : null
+      )}
+      {/* all paths as one surface; the edge is twice as wide, its inner half lies under the paths' mask */}
+      <g mask={`url(#${maskId}-wege)`} className="pointer-events-none fill-foreground" opacity={OUTDOOR_STYLE.pathFill} aria-hidden="true">
+        {outdoorPaths.map((shape) => (
+          <path key={shape.id} d={shape.d} />
+        ))}
+      </g>
+      <g
+        mask={`url(#${maskId}-wegkanten)`}
+        className="pointer-events-none fill-none stroke-foreground"
+        opacity={OUTDOOR_STYLE.pathEdge}
+        style={{ strokeWidth: 2 * OUTDOOR_STYLE.edgeWidth }}
+        aria-hidden="true"
+      >
+        {outdoorPaths.map((shape) => (
+          <path key={shape.id} d={shape.d} />
+        ))}
+      </g>
+      {outdoorPaths.map((shape) => (
         <path
           key={shape.id}
-          d={shape.d}
-          role="button"
-          tabIndex={0}
-          aria-label={shape.name}
+          {...outdoorShapeProps(shape, onSelect)}
+          className={cn("cursor-pointer fill-transparent outline-none transition-colors duration-200", OUTDOOR_STYLE.hover)}
+        />
+      ))}
+      {outdoorAreasOverPaths.map((shape) => (
+        <path
+          key={shape.id}
+          {...outdoorShapeProps(shape, onSelect)}
           className={cn(
             "cursor-pointer outline-none transition-colors duration-200",
             OUTDOOR_STYLE.fill[shape.kind],
@@ -275,13 +354,6 @@ export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
             OUTDOOR_STYLE.hover
           )}
           style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
-          onClick={() => onSelect(shape.id)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              onSelect(shape.id)
-            }
-          }}
         />
       ))}
       {outdoorShapes.map((shape) =>

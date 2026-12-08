@@ -40,12 +40,17 @@ export const OUTDOOR_STYLE = {
     sand: "fill-amber-300/[0.3]",
     fahrrad: "fill-emerald-500/[0.16]",
     treppe: "fill-foreground/[0.1]",
+    // paths are drawn together as one surface with pathFill / pathEdge below; kept for completeness of the kinds
     weg: "fill-foreground/[0.09]",
     wirtschaft: "fill-orange-200/[0.07]",
     muell: "fill-zinc-400/[0.3]",
   },
   edge: "stroke-foreground/15",
   edgeWidth: 0.12,
+  // paths: one joint surface (opacity of the whole group), so crossings and junctions show no inner edges and no
+  // darker overlaps; paths end under other areas instead of shining through them
+  pathFill: 0.09,
+  pathEdge: 0.15,
   hover: "hover:fill-primary/15",
   // step lines of outdoor stairs
   steps: "stroke-foreground/40",

@@ -498,6 +498,23 @@ Ablauf jeder Sitzung:
     etwas über die Südwand hinaus). Die Treppe am Notausgang lag schon außen und bleibt.
   - Annahme: Beide Treppen liegen direkt an der Stirnwand auf dem Weg zwischen Sporthalle und Haus 3; das Luftbild
     ist dort gegen die Gebäude um einige Meter verschoben und gibt die Lage nicht genauer her.
+- 08.12.2026: M18h Wege (erster Teil).
+  - Darstellung: Alle Wege werden als eine gemeinsame Fläche gezeichnet (Deckkraft der ganzen Gruppe), die Kante
+    nur außen um alle Wege zusammen (doppelt breiter Strich, die innere Hälfte liegt unter einer Maske aus den
+    Wegen). An Kreuzungen und Einmündungen gibt es damit keine inneren Kanten und keine dunkleren Überlappungen
+    mehr. Unter Höfen und anderen Flächen werden Wege nicht gezeichnet, sie scheinen also nicht mehr durch;
+    Wegenden dürfen deshalb in eine Fläche hineinragen. Klickbar bleibt jeder Weg einzeln (transparente Fläche).
+  - Weg Langer Grund → Hof 1: beginnt am Straßenrand (nicht mehr in der Straße), läuft direkt vor der Stirnwand von
+    Haus 3 über beide Außentreppen (vorher zum Teil unter Haus 3), dann zwischen Kelleranbau von Haus 1 und
+    Kleinspielfeld nach Süden und biegt in Hof 1 ein. Die Grünfläche zwischen Haus 1 und Haus 3 reicht jetzt bis an
+    den Weg.
+  - Weg vom Parkplatz an der Sporthalle: beginnt am Parkplatz, endet jetzt im Weg zwischen Sporthalle und Haus 3
+    (vorher 2 m davor zu Ende).
+  - Neu: Weg von Hof 1 zur Prenzlauer Chaussee. Annahme nach dem DOP20 und dem Schrägluftbild der Skizze: gerade
+    von der Südspitze von Hof 1 am Aula-Flügel von Haus 2 entlang, zwischen Parkplatz und Fahrradständer zum
+    südlichen Tor an der Parkplatzeinfahrt (das Tor liegt genau auf der Linie des Wegs, rund 2 m vom Parkplatzrand).
+  - Zufahrten: Feuerwehrzufahrt beginnt senkrecht am Straßenrand und reicht bis an Hof 3 (vorher blieb ein Spalt);
+    Parkplatz- und Sprintbahnzufahrt reichen bis an den Straßenrand.
 
 ## 11. Offene Fragen
 
