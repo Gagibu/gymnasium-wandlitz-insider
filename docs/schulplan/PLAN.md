@@ -195,7 +195,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 ## 9. Fortsetzung über mehrere Sitzungen
 
 Fortsetzungen laufen als geplante Starts direkt im Chat des Nutzers (Opus 5.5, Aufwand „Extra hoch“, Auto-Modus) –
-zuletzt am 07.12.2026 ab 01:03 Uhr. Der Lauf am 06.12. um 03:53 blieb an einer Berechtigungsabfrage hängen, weil die
+zuletzt am 07.12.2026 ab 01:03 Uhr; nächster Lauf am 09.12.2026 um 01:54 Uhr mit dem Plan in 12 (läuft nur, solange
+diese Chat-Sitzung offen ist). Der Lauf am 06.12. um 03:53 blieb an einer Berechtigungsabfrage hängen, weil die
 damalige geplante Aufgabe mit anderen Einstellungen startete.
 Ablauf jeder Sitzung:
 1. Diese Datei vollständig lesen, `git status` und `git log --oneline -10` prüfen.
@@ -650,3 +651,87 @@ Ablauf jeder Sitzung:
   (Haus 1, 2, 3, 5); Parkplatz an der Turnhalle = Schulparkplatz außerhalb des Zauns, ein weiterer auf dem
   Wirtschaftshof (eingezäunt); der Garten hat keinen Namen und ist kein Pausenbereich; der Hof nördlich von Haus 2
   (steiler Hang, Mauer, Beton an Haus 1) gehört zum Wirtschaftshof.
+
+## 12. Stabilität und Struktur (Plan für den Lauf am 09.12.2026, 01:54 Uhr)
+
+Auftrag des Nutzers (08.12.2026): Beim Rein- und Rauszoomen ruckelt die Karte manchmal, weil es so viele Formen gibt.
+Ideen sammeln – gern auch große Strukturänderungen –, die den Schulplan stabiler machen und gegen Fehler durch
+Überlappungen helfen; umsetzen im geplanten Lauf um 01:54 Uhr, zwischendurch immer committen und pushen.
+
+### 12.1 Ausgangslage (gemessen am 08.12.2026, Dev-Server, Browserbereich verdeckt → nur JS + Stil, ohne Malen)
+Messung im Browser: 60 synthetische Mausrad-Schritte auf das Karten-SVG, nach jedem Schritt zwei MessageChannel-Runden
+und erzwungenes Layout (Skript: siehe 12.4, Schritt 0).
+- Zoom 0,5 (Ebene 1): 306–310 SVG-Knoten, je Schritt Median 10,4 ms, 90 % 38,7 ms, max. 74 ms.
+- Zoom 5 (Details und Beschriftungen an): 515 Knoten, davon 97 Texte; Median 12,2 ms, 90 % 51,8 ms, max. 65 ms.
+- 80 Elemente mit `transition-all`, 3 SVG-Masken (Außenbereich unter allen Gebäuden, Wegefläche, Wegkanten).
+Ein Bild hat 16 ms – schon ohne Malen reißt jeder zehnte Schritt das Budget; dazu kommt das Neu-Rastern der Masken
+bei jeder Skalierung.
+
+### 12.2 Ursachen (aus dem Code)
+1. Jeder Mausrad-/Touch-/Maus-Schritt ruft `setView` auf → `SchoolMap` rendert alles neu: alle Gebäudeformen dreimal
+   gefiltert, alle Pläne (`renderPlanGeometry`), die ganze Außenanlage samt Masken und Beschriftungen.
+2. Viele Attribute hängen direkt am Zoom: Strichstärke der Gebäudeumrisse (`STROKE_WIDTH / zoom`), Außenbeschriftungen
+   (`unitsPerPx`), Detailstufen (`zoom >= PLAN_LOD…`) – jeder Schritt ändert also wirklich DOM-Attribute.
+3. `transition-all duration-200` auf allen Formen: jede Änderung der Strichstärke startet CSS-Übergänge auf Dutzenden
+   Elementen gleichzeitig.
+4. SVG-Masken (`renderOutdoorMask` mit allen Grundrissen, `renderPathMasks` für Wege) und Gruppen-Deckkraft (Wege)
+   werden bei jeder Skalierung neu gerastert – teuer bei Zoom 5.
+5. `keptStreetLabel` ruft sich selbst für alle vorherigen Beschriftungen auf (exponentiell; heute nur wenige
+   Straßenlabels, aber jede neue macht es doppelt so teuer).
+6. Struktur: Umrisse stehen mehrfach im Code (Plan-Umriss + Hilfsumrisse `L1oB`, `nTal`, `Bergs-komp`, `haus25` in
+   `data.ts`) – bei jeder Änderung (z. B. Haus 3 verkleinert) müssen drei Stellen von Hand nachgezogen werden;
+   Überlappungen fallen nur auf, wenn man sie zufällig sieht.
+
+### 12.3 Ideen (nach Nutzen/Risiko geordnet)
+- **A Schnelle Gewinne:** `transition-all` → `transition-colors` (nur Hover/Auswahl-Farben); Zoom-Schritte pro
+  Bild bündeln (`requestAnimationFrame`, höchstens ein `setView` pro Bild); `keptStreetLabel` iterativ (einmal je
+  Straße, gemerkt je gerundetem Maßstab); Strichstärke der Umrisse über eine CSS-Variable `--map-zoom` am SVG statt
+  pro Element.
+- **B Große Änderung 1 – Gesten ohne React:** Während Zoom/Verschieben/Drehen nur das `transform` der Kartenebene per
+  Ref setzen (im `requestAnimationFrame`), den React-Zustand erst am Ende der Geste übernehmen (z. B. 120 ms nach dem
+  letzten Ereignis bzw. bei `touchend`/`mouseup`). Dazu die Ebenen als gemerkte Komponenten (`React.memo`):
+  Außenanlage, Grundrisse, Gebäudeformen (abhängig von Ebene + Auswahl), Pläne (abhängig von Ebene + Detailstufe
+  0/1/2 statt Zoom), Beschriftungen. Ergebnis: während der Geste keine React-Arbeit, danach nur die Ebenen, deren
+  Detailstufe sich geändert hat.
+- **C Große Änderung 2 – Deckende Mischfarben statt Masken:** Alle Außenflächen, Wege und Straßen mit deckenden
+  Farben (`color-mix(in srgb, <Farbe> x %, var(--map-bg))`, hell und dunkel), Reihenfolge Straßen → Wegkanten (doppelt
+  breiter Strich) → Wegflächen → Flächen → Zaun → Grundrisse deckend in Hintergrundfarbe → Dächer. Dann braucht es
+  keine Maske mehr (Gebäude decken die Außenanlage einfach ab), keine Gruppen-Deckkraft und keine Wege-Masken;
+  Überlappungen können nicht mehr dunkler werden. Vorher/Nachher-Bildschirmfotos (hell/dunkel, Zoom 1 und 5, alle
+  Ebenen) müssen gleich aussehen.
+- **D Große Änderung 3 – Geometrie-Prüfung im Repo:** Die Prüfungen aus M18m (Räume überlappen nicht, Räume im
+  Umriss, Umrisse je Ebene überlappen nicht, Außenflächen disjunkt außer ausgeschnittenen Flächen, Wege nur unter
+  erlaubten Flächen, gemeinsame Wände, Doppelwände bis 0,9 m, Hilfsumrisse laufen nicht durch Pläne) als
+  `tools/schulplan/check-geometry.ts` in TypeScript (Rasterung in ein `Uint8Array`, 10–20 px/m) mit
+  `npm run check:schulplan` (über das vorhandene `jiti`). Nach jeder Kartenänderung laufen lassen; bekannte,
+  gewollte Fälle (Treppen im Weg, Schacht in Haus 1 UG, Wegenden unter Höfen) stehen in einer Ausnahmeliste.
+- **E Eine Quelle für Umrisse:** Hilfsumrisse, die nur noch über Plänen liegen, abschalten (`Bergs-komp` auf
+  Ebene 1, `haus25` auf Ebene 2 – die Pläne zeichnen dieselben Außenwände; vorher prüfen, dass Auswahl, Suche und
+  Beschreibungen nicht daran hängen). Graue „darunter“-Umrisse (`nTal` u. a.) aus den Plan-Umrissen erzeugen statt
+  Koordinaten zu kopieren.
+- **F Nur falls A–C nicht reichen:** Außenanlage in ein `<canvas>` (neu zeichnen nur bei Ebene/Thema/Zoom-Ende) oder
+  Kacheln; DOM-Knoten der Pläne bei kleinem Zoom zu einem Pfad je Ebene zusammenfassen, Treffer per Punkt-in-Polygon.
+
+### 12.4 Ablauf für den Lauf um 01:54 (je Schritt: tsc, Prüfung, Bildvergleich, committen und pushen)
+0. PLAN.md lesen, `git status`, `git log`. Grundlinie messen: Browserbereich sichtbar machen (`show_pane` „preview“),
+   `/schulplan`, dann im Browser per JavaScript 60 Mausrad-Ereignisse auf `svg[aria-label="Interaktiver Schulplan"]`
+   (abwechselnd ±40, vorher 45 × −120 für Zoom 5), je Ereignis Zeit bis nach zwei MessageChannel-Runden und
+   erzwungenem Layout; zusätzlich mit sichtbarem Bereich die Bildabstände per `requestAnimationFrame`. Werte ins
+   Protokoll.
+1. Schnelle Gewinne (A). Messen, committen.
+2. Gesten ohne React (B) mit gemerkten Ebenen. Testen: Mausrad, Ziehen, Drehen (Umschalt/rechte Taste), Touch-Pinch per
+   Ereignis-Simulation, Doppelklick, Kompass, „Ansicht zurücksetzen“, Ebenenwechsel, Auswahl/Suche. Messen, committen.
+3. Deckende Farben statt Masken (C). Vorher/Nachher-Bilder hell/dunkel; bei sichtbaren Unterschieden, die sich nicht
+   beheben lassen, zurücknehmen und im Protokoll begründen. Messen, committen.
+4. Geometrie-Prüfung (D) ins Repo, `package.json`-Skript, alle Befunde abarbeiten oder als Ausnahme begründen.
+5. Hilfsumrisse aufräumen (E), danach wieder die Prüfung.
+6. Abschluss: Messwerte vorher/nachher, offene Punkte, Checkliste (M19a–M19e unten) und Zusammenfassung im Chat.
+Rahmen: keine neuen Abhängigkeiten ohne Rückfrage (Downloads brauchen die Zustimmung des Nutzers); Aussehen bleibt
+gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; nach `npx tsc --noEmit` immer
+`git checkout -- tsconfig.tsbuildinfo`.
+
+- [ ] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
+- [ ] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
+- [ ] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
+- [ ] M19d Geometrie-Prüfung `npm run check:schulplan`
+- [ ] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)
