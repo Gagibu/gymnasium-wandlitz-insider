@@ -34,24 +34,26 @@ export const feldschuleEg: FloorPlan = {
   // mobile Trennwand zwischen 050 und 051
   partitions: [[[6.83, -0.15], [6.83, -5.86]]],
   doors: [
-    { hinge: [6.4, -5.92], close: [5.6, -5.92], into: [0, -1] }, // 050
-    { hinge: [7.4, -5.92], close: [8.2, -5.92], into: [0, -1] }, // 051
-    { hinge: [20.4, -5.92], close: [21.2, -5.92], into: [0, -1] }, // 052
-    { hinge: [6.4, -8.63], close: [5.6, -8.63], into: [0, 1] }, // 055
-    { hinge: [7.4, -8.63], close: [8.2, -8.63], into: [0, 1] }, // 054
-    { hinge: [20.4, -8.63], close: [21.2, -8.63], into: [0, 1] }, // 053
+    // Türen 12/2026 nach …_Fluchtplan_Ausschnitt.jpg nachgemessen (Foto unten = +x, rechts = +y): die Klassenraumtüren
+    // schlagen in die Klassenräume auf, 051 liegt am Südende des Raums, die Windfangtür schlägt in Fluchtrichtung auf.
+    { hinge: [5.63, -5.92], close: [4.85, -5.92], into: [0, 1] }, // 050
+    { hinge: [11.55, -5.92], close: [12.34, -5.92], into: [0, 1] }, // 051
+    { hinge: [20.97, -5.92], close: [21.81, -5.92], into: [0, 1] }, // 052
+    { hinge: [5.63, -8.63], close: [4.85, -8.63], into: [0, -1] }, // 055
+    { hinge: [8.0, -8.63], close: [8.8, -8.63], into: [0, -1] }, // 054
+    { hinge: [20.97, -8.63], close: [21.81, -8.63], into: [0, -1] }, // 053
     { hinge: [4.67, -7.0], close: [4.67, -7.8], into: [-1, 0] }, // Vorbereitung
-    { hinge: [22.12, -7.0], close: [22.12, -7.8], into: [1, 0] }, // Lehrerzimmer
+    { hinge: [22.12, -7.88], close: [22.12, -7.02], into: [1, 0] }, // Lehrerzimmer
     { hinge: [17.22, -8.63], close: [16.36, -8.63], into: [0, -1] }, // Musikschule
     { hinge: [13.83, -8.63], close: [14.5, -8.63], into: [0, -1] }, // Putzmittel
     { hinge: [13.43, -5.17], close: [14.15, -5.17], into: [0, 1] }, // WC Jungen
-    { hinge: [15.4, -5.17], close: [16.12, -5.17], into: [0, 1] }, // WC Mädchen
+    { hinge: [17.22, -5.17], close: [16.45, -5.17], into: [0, 1] }, // WC Mädchen (Vorraum, Südende)
     { hinge: [18.59, -5.17], close: [17.85, -5.17], into: [0, 1] }, // WC Lehrer
     { hinge: [19.75, -5.17], close: [18.96, -5.17], into: [0, -1] }, // Hausmeister
     { hinge: [17.72, -14.53], close: [18.79, -14.53], into: [0, -1] }, // Eingang (nach außen)
     { hinge: [19.86, -14.53], close: [18.79, -14.53], into: [0, -1] },
-    { hinge: [17.85, -13.2], close: [18.7, -13.2], into: [0, 1] }, // Windfang -> Flur
-    { hinge: [19.55, -13.2], close: [18.7, -13.2], into: [0, 1] },
+    { hinge: [17.85, -13.2], close: [18.7, -13.2], into: [0, -1] }, // Flur -> Windfang
+    { hinge: [19.55, -13.2], close: [18.7, -13.2], into: [0, -1] },
   ],
   safety: [
     { icon: "feuerloescher", at: [4.84, -6.4] },

@@ -175,6 +175,10 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18c Außenanlagen: Wirtschaftshof, Zugangswege, Parkplätze, Müll, F in Hof 3, Weitsprung, Außen-Essbereich
 - [x] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
 - [x] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
+- [x] M18f Türen aller Ebenen noch einmal Raum für Raum mit den Fluchtplänen abgeglichen
+- [ ] M18g Treppen: Außentreppe West an Haus 1 als Außentreppe zeichnen, verschobene Treppen auf den Höfen
+- [ ] M18h Wege ohne unschöne Überschneidungen, Weg Hof 1 → Prenzlauer Chaussee, Basketballfeld und
+  Fahrradständer an der Prenzlauer größer
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -465,6 +469,24 @@ Ablauf jeder Sitzung:
     die Höhe für das Bottom-Sheet misst jetzt die Unterkante der Karte statt der Fensterhöhe.
   - Startseite: Fußzeile im normalen Fluss statt `absolute` (überlappte im Querformat den Text).
   - Geprüft im Browser: 375 × 812 (hoch) und 812 × 375 (quer), Webdesign unverändert.
+- 08.12.2026: M18f Türen. Der Nutzer meldete noch viele falsche Türen (z. B. 041, 043, 045). Alle Ebenen wurden noch
+  einmal mit den Fluchtplänen abgeglichen: Türlagen je Raum zwischen den Wänden interpoliert (statt einer Umrechnung
+  für das ganze Foto), zur Kontrolle die Plantüren als Overlay auf die Fotos gezeichnet.
+  - Haus 3: alle Türen neu (041–049, WCs; die Flurtüren schlagen in Fluchtrichtung auf). Die Technik ist nur über den
+    Vorraum des WC Herren erreichbar; die Nische am Westausgang ist eine Öffnung ohne Tür.
+  - Haus 1 EG: Türen 104–118 neu vermessen (mehrere lagen 0,5–1 m daneben, 104 und 118 schlugen falsch herum auf),
+    neue Verbindungstür 112 ↔ 111, Lehrerzimmer 116, Türen am Foyer. Haus 1 OG: Biologie → Sammlung und Flur →
+    Treppenhaus.
+  - Haus 2 EG, Sporttrakt nach dem Plan 2026: Technik nur über Umkleide 2, WC/Duschen 2 und 3 mit eigenen Türen,
+    neue Flurtür zum Sporttrakt, Außentür, Notausgang und Geräteraum 1 der Halle.
+  - Haus 2 OG: alle Raumtüren lagen rund 0,5 m zu weit westlich, die Tür von WC-D liegt am Ostende des Raums;
+    Kopierraum, 220 und die Tür zum Treppenraum schlagen in Fluchtrichtung auf. Haus 2 UG: Windfangtür leicht
+    verschoben.
+  - Feldschule: die Klassenraumtüren schlagen in die Klassenräume auf (nicht in den Flur), 051 liegt am Südende des
+    Raums; Lehrerzimmer, WC Mädchen (Vorraum am Südende) und Windfangtür (in Fluchtrichtung) korrigiert.
+  - Sporthalle: Duschtüren mit den Bändern am Mittelsteg; Nebenraum 2/3 sind schmaler (Wand bei x 3,68), ihre Türen
+    schlagen in den Nebenraum auf; WC 3 liegt weiter westlich (nach Foto 3, auf dem Ausschnitt ohne Türblatt).
+  - Ohne Änderung geprüft: Haus 1 UG, Haus 2 EG (Flügel, Foyer, Westeingang), Haus 5 EG/OG, Mensa, Verbinder UG.
 
 ## 11. Offene Fragen
 

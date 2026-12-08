@@ -61,10 +61,11 @@ export const haus2Eg: FloorPlan = {
     { key: "umkleide-1", name: "Umkleide 1", label: "Umkleide", kind: "sonstiges", poly: rect(19.42, -43.14, 23.47, -41.53) },
     { key: "wc-sport-1", name: "WC Sporttrakt", label: "WC", kind: "wc", poly: rect(19.42, -41.53, 23.47, -40.28) },
     { key: "umkleide-2", name: "Umkleide 2", label: "Umkleide", kind: "sonstiges", poly: rect(19.42, -40.28, 23.47, -37.37) },
-    { key: "technik-sport", name: "Technik Sporttrakt", label: "Technik", kind: "technik", poly: rect(22.04, -37.37, 23.47, -35.9) },
-    { key: "wc-sport-2", name: "WC/Duschen 2", label: "WC", kind: "wc", poly: [[19.42, -37.37], [22.04, -37.37], [22.04, -35.9], [23.47, -35.9], [23.47, -34.45], [19.42, -34.45]] },
-    { key: "wc-sport-3", name: "WC/Duschen 3", label: "WC", kind: "wc", poly: rect(19.42, -34.45, 23.47, -31.45) },
-    { key: "umkleide-3", name: "Umkleide 3", label: "Umkleide", kind: "sonstiges", poly: rect(19.42, -31.45, 23.47, -28.52) },
+    { key: "technik-sport", name: "Technik Sporttrakt", label: "Technik", kind: "technik", poly: rect(21.55, -37.37, 23.47, -35.9) },
+    { key: "wc-sport-2", name: "WC/Duschen 2", label: "WC", kind: "wc", poly: [[19.42, -37.37], [21.55, -37.37], [21.55, -35.9], [23.47, -35.9], [23.47, -34.45], [19.42, -34.45]] },
+    // Umkleide 3 greift laut Plan 2026 am Flur um eine Achse nach Süden aus (L-Form)
+    { key: "wc-sport-3", name: "WC/Duschen 3", label: "WC", kind: "wc", poly: [[19.42, -34.45], [23.47, -34.45], [23.47, -32.97], [21.47, -32.97], [21.47, -31.45], [19.42, -31.45]] },
+    { key: "umkleide-3", name: "Umkleide 3", label: "Umkleide", kind: "sonstiges", poly: [[19.42, -31.45], [21.47, -31.45], [21.47, -32.97], [23.47, -32.97], [23.47, -28.52], [19.42, -28.52]] },
     // kleine Turnhalle
     { key: "turnhalle", name: "Kleine Turnhalle", label: "Turnhalle", number: "145", kind: "halle", poly: rect(8.32, -53.18, 25.9, -43.14) },
     { key: "geraete-1", name: "Geräteraum 1", label: "Geräte", kind: "lager", poly: rect(25.9, -53.18, 28.75, -45.94) },
@@ -103,21 +104,23 @@ export const haus2Eg: FloorPlan = {
     { hinge: [25.83, -25.12], close: [25.09, -25.12], into: [0, -1] },
     { hinge: [22.69, -25.12], close: [23.54, -25.12], into: [0, -1] },
     // Sporttrakt
-    { hinge: [22.24, -28.04], close: [22.24, -27.04], into: [1, 0] }, // Reinigung
-    { hinge: [25.64, -25.4], close: [25.64, -26.0], into: [1, 0] }, // Außentür (nach außen)
-    { hinge: [25.64, -26.6], close: [25.64, -26.0], into: [1, 0] },
+    // Sporttrakt – Türen 12/2026 nach dem Plan 2026 (Sporttrakt_EG-Ebene2_Fluchtplan_2026.jpg) nachgemessen
+    { hinge: [22.24, -27.75], close: [22.24, -26.85], into: [1, 0] }, // Reinigung
+    { hinge: [25.64, -26.3], close: [25.64, -26.95], into: [1, 0] }, // Außentür (nach außen)
+    { hinge: [25.64, -27.6], close: [25.64, -26.95], into: [1, 0] },
+    { hinge: [23.6, -28.52], close: [24.62, -28.52], into: [0, 1] }, // Flurtür zum Sporttrakt
     { hinge: [23.47, -41.6], close: [23.47, -42.25], into: [-1, 0] }, // Umkleide 1
     { hinge: [22.7, -41.53], close: [22.0, -41.53], into: [0, 1] }, // WC (über Umkleide 1)
-    { hinge: [23.47, -38.2], close: [23.47, -39.0], into: [-1, 0] }, // Umkleide 2
-    { hinge: [19.9, -37.37], close: [20.7, -37.37], into: [0, 1] }, // WC/Duschen 2 (über Umkleide 2, angenommen)
-    { hinge: [23.47, -36.3], close: [23.47, -36.95], into: [1, 0] }, // Technik (angenommen)
-    { hinge: [19.9, -31.45], close: [20.7, -31.45], into: [0, -1] }, // WC/Duschen 3 (über Umkleide 3, angenommen)
-    { hinge: [23.47, -29.4], close: [23.47, -30.3], into: [-1, 0] }, // Umkleide 3
+    { hinge: [23.47, -38.89], close: [23.47, -38.12], into: [-1, 0] }, // Umkleide 2
+    { hinge: [21.47, -37.37], close: [20.73, -37.37], into: [0, 1] }, // WC/Duschen 2 (über Umkleide 2)
+    { hinge: [21.77, -37.37], close: [22.47, -37.37], into: [0, 1] }, // Technik (über Umkleide 2)
+    { hinge: [21.42, -31.45], close: [20.66, -31.45], into: [0, -1] }, // WC/Duschen 3 (über Umkleide 3)
+    { hinge: [23.47, -29.62], close: [23.47, -30.42], into: [-1, 0] }, // Umkleide 3
     // kleine Turnhalle
     { hinge: [23.7, -43.14], close: [24.6, -43.14], into: [0, 1] }, // Halle -> Flur
-    { hinge: [21.37, -53.18], close: [22.2, -53.18], into: [0, -1] }, // Notausgang (nach außen)
-    { hinge: [23.03, -53.18], close: [22.2, -53.18], into: [0, -1] },
-    { hinge: [25.9, -51.45], close: [25.9, -50.75], into: [-1, 0] }, // Geräteraum 1
+    { hinge: [20.8, -53.18], close: [21.58, -53.18], into: [0, -1] }, // Notausgang (nach außen)
+    { hinge: [22.36, -53.18], close: [21.58, -53.18], into: [0, -1] },
+    { hinge: [25.9, -51.72], close: [25.9, -50.94], into: [-1, 0] }, // Geräteraum 1
     { hinge: [25.9, -44.51], close: [25.9, -45.21], into: [1, 0] }, // Geräteraum 2
   ],
   // Tor zwischen Halle und Geräteraum 1
@@ -134,6 +137,8 @@ export const haus2Eg: FloorPlan = {
     [[22.24, -25.12], [22.69, -25.12]],
     [[23.54, -25.12], [24.36, -25.12]],
     [[25.83, -25.12], [27.94, -25.12]],
+    // Querwand mit Flurtür vor dem Sporttrakt
+    [[24.62, -28.52], [25.64, -28.52]],
   ],
   lines: [
     [[22.24, -5.56], [20.39, -5.56], [20.39, -10.13], [22.24, -10.13]],

@@ -49,10 +49,10 @@ export const haus1Og: FloorPlan = {
     { hinge: [18.99, 7.66], close: [19.7, 7.66], into: [0, 1] },
     { hinge: [1.65, 7.05], close: [1.65, 6.25], into: [-1, 0] },
     { hinge: [30.92, 7.66], close: [30.19, 7.66], into: [0, 1] },
-    { hinge: [34.12, 9.27], close: [34.12, 10.06], into: [-1, 0] },
+    { hinge: [34.12, 9.94], close: [34.12, 9.16], into: [-1, 0] }, // Biologie → Sammlung (Anschlag oben, 12/2026)
     { hinge: [34.12, 6.11], close: [34.12, 6.85], into: [-1, 0] },
     { hinge: [21.85, 6.06], close: [21.85, 6.87], into: [1, 0] },
-    { hinge: [28.94, 6.8], close: [28.94, 5.98], into: [-1, 0] },
+    { hinge: [28.94, 6.08], close: [28.94, 6.88], into: [-1, 0] }, // Flur → Treppenhaus (Anschlag unten, 12/2026)
     { hinge: [3.76, 5.32], close: [3.19, 5.32], into: [0, 1] },
     { hinge: [10.71, 5.32], close: [10.14, 5.32], into: [0, 1] },
     { hinge: [17.39, 5.32], close: [16.78, 5.32], into: [0, 1] },

@@ -40,25 +40,28 @@ export const haus1Eg: FloorPlan = {
     { key: "vorbereitung-physik", name: "Vorbereitung Physik", label: "Vorb. Physik", number: "118", kind: "lager", poly: rect(29.06, 0, 32.78, 5.24) },
     { key: "physik", name: "Fachraum Physik", label: "Physik", number: "117", kind: "fachraum", poly: rect(32.78, 0, 42.08, 5.24) },
   ],
+  // Türen 12/2026 Raum für Raum nachgemessen (Lage relativ zu den Raumwänden des Fotos, Anschlag und
+  // Aufschlagrichtung wie gezeichnet)
   doors: [
-    { hinge: [3.58, 7.79], close: [2.91, 7.79], into: [0, 1] },
-    { hinge: [7.57, 7.79], close: [6.91, 7.79], into: [0, 1] },
-    { hinge: [9.67, 7.79], close: [9.07, 7.79], into: [0, 1] },
-    { hinge: [14.13, 7.79], close: [13.46, 7.79], into: [0, 1] },
-    { hinge: [18.01, 7.79], close: [17.17, 7.79], into: [0, 1] },
-    { hinge: [18.86, 7.79], close: [19.7, 7.79], into: [0, 1] },
-    { hinge: [31.26, 7.79], close: [30.5, 7.79], into: [0, 1] },
-    { hinge: [34.56, 7.79], close: [33.92, 7.79], into: [0, 1] },
-    { hinge: [35.97, 6.81], close: [35.97, 5.83], into: [-1, 0] },
-    { hinge: [3.58, 5.24], close: [2.81, 5.24], into: [0, 1] },
-    { hinge: [10, 5.24], close: [9.24, 5.24], into: [0, 1] },
-    { hinge: [16.75, 5.24], close: [15.91, 5.24], into: [0, 1] },
-    { hinge: [31.41, 5.24], close: [30.65, 5.24], into: [0, 1] },
-    { hinge: [34.56, 5.24], close: [33.8, 5.24], into: [0, 1] },
-    { hinge: [32.78, 4.85], close: [32.78, 4.19], into: [1, 0] },
-    { hinge: [22.43, 7.59], close: [22.43, 6.22], into: [1, 0] },
-    { hinge: [29.06, 6.03], close: [29.06, 7], into: [-1, 0] },
-    { hinge: [1.65, 6.42], close: [1.65, 7.51], into: [-1, 0] },
+    { hinge: [3.45, 7.79], close: [2.78, 7.79], into: [0, 1] }, // 107
+    { hinge: [7.36, 7.79], close: [6.7, 7.79], into: [0, 1] }, // 108 WC-H
+    { hinge: [9.64, 7.79], close: [9.04, 7.79], into: [0, 1] }, // 109
+    { hinge: [13.94, 7.79], close: [13.28, 7.79], into: [0, 1] }, // 110 WC-D
+    { hinge: [17.96, 7.79], close: [17.12, 7.79], into: [0, 1] }, // 111
+    { hinge: [18.98, 7.79], close: [19.82, 7.79], into: [0, 1] }, // 112
+    { hinge: [18.44, 9.07], close: [18.44, 9.85], into: [-1, 0] }, // Verbindungstür 112 → 111
+    { hinge: [31.16, 7.79], close: [30.4, 7.79], into: [0, 1] }, // 114
+    { hinge: [34.4, 7.79], close: [33.76, 7.79], into: [0, 1] }, // 115
+    { hinge: [35.97, 6.06], close: [35.97, 6.96], into: [-1, 0] }, // 116 Lehrerzimmer (schlägt in den Flur)
+    { hinge: [3.4, 5.24], close: [2.62, 5.24], into: [0, 1] }, // 106
+    { hinge: [9.96, 5.24], close: [9.2, 5.24], into: [0, 1] }, // 105
+    { hinge: [15.76, 5.24], close: [16.6, 5.24], into: [0, 1] }, // 104
+    { hinge: [30.46, 5.24], close: [31.22, 5.24], into: [0, 1] }, // 118
+    { hinge: [34.58, 5.24], close: [33.82, 5.24], into: [0, 1] }, // 117
+    { hinge: [32.78, 4.85], close: [32.78, 4.19], into: [1, 0] }, // 118 → 117
+    { hinge: [22.43, 6.04], close: [22.43, 7.0], into: [1, 0] }, // Flur → Foyer
+    { hinge: [29.06, 6.91], close: [29.06, 5.95], into: [-1, 0] }, // Foyer → Flur Ost
+    { hinge: [1.65, 6.42], close: [1.65, 7.51], into: [-1, 0] }, // Ausgang zur Außentreppe West
   ],
   stairs: [
     { rect: [23.18, 8.37, 28.85, 10.13], up: "y" },

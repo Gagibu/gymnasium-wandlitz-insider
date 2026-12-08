@@ -40,7 +40,7 @@ export const haus2Ug: FloorPlan = {
     { hinge: [53.21, -20.16], close: [54.43, -20.16], into: [0, -1] }, // Schülerraum
     { hinge: [55.25, -19.95], close: [55.25, -19.25], into: [1, 0] }, // WC
     { hinge: [55.25, -18.2], close: [55.25, -17.5], into: [1, 0] }, // WC 2
-    { hinge: [53.3, -17.1], close: [54.5, -17.1], into: [0, 1] }, // Flur → Windfang
+    { hinge: [53.45, -17.1], close: [54.85, -17.1], into: [0, 1] }, // Flur → Windfang
     { hinge: [53.6, -15.2], close: [54.85, -15.2], into: [0, 1] }, // Ausgang (nach außen)
   ],
   // zweiläufige Treppe am Ostende (Lage aus dem Foto, grob)

@@ -26,9 +26,9 @@ export const sporthalleEg: FloorPlan = {
     { key: "windfang", name: "Windfang (Eingang)", label: "Windfang", kind: "foyer", poly: rect(-2.83, 18.09, 0, 22.71) },
     { key: "foyer", name: "Foyer und Flur", label: "Foyer", kind: "foyer", poly: [[0, 12.9], [8.76, 12.9], [8.76, 14.62], [4.75, 14.62], [4.75, 20.43], [8.76, 20.43], [8.76, 22.44], [0, 22.44]] },
     // Umkleidetrakt oben (Foto oben)
-    { key: "nebenraum-1", name: "Nebenraum (Zugang von außen)", label: "Nebenraum", kind: "lager", poly: rect(0, 32.93, 2.81, 35.4) },
-    { key: "nebenraum-2", name: "Nebenraum 2", kind: "lager", poly: rect(2.81, 34.16, 5.0, 35.4) },
-    { key: "nebenraum-3", name: "Nebenraum 3", kind: "lager", poly: rect(2.81, 32.93, 5.0, 34.16) },
+    { key: "nebenraum-1", name: "Nebenraum (Zugang von außen)", label: "Nebenraum", kind: "lager", poly: rect(0, 32.93, 3.68, 35.4) },
+    { key: "nebenraum-2", name: "Nebenraum 2", kind: "lager", poly: rect(3.68, 34.16, 5.0, 35.4) },
+    { key: "nebenraum-3", name: "Nebenraum 3", kind: "lager", poly: rect(3.68, 32.93, 5.0, 34.16) },
     { key: "duschen-1", name: "Duschen und WC (Umkleiden 1/2)", label: "Duschen", kind: "wc", poly: rect(0, 28.83, 5.0, 32.93) },
     { key: "umkleide-1", name: "Umkleide 1", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(0, 22.44, 2.62, 28.83) },
     { key: "umkleide-2", name: "Umkleide 2", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(2.62, 22.44, 5.0, 28.83) },
@@ -59,16 +59,18 @@ export const sporthalleEg: FloorPlan = {
     { hinge: [26.65, 2.8], close: [26.65, 2.1], into: [1, 0] },
     // oberer Trakt
     { hinge: [0, 34.65], close: [0, 33.69], into: [-1, 0] }, // Nebenraum, Außentür
-    { hinge: [2.81, 35.0], close: [2.81, 34.35], into: [1, 0] }, // Nebenraum 2
-    { hinge: [2.81, 33.85], close: [2.81, 33.2], into: [1, 0] }, // Nebenraum 3
-    { hinge: [1.45, 28.83], close: [2.62, 28.83], into: [0, -1] }, // Duschen ↔ Umkleide 1
-    { hinge: [3.68, 28.83], close: [2.62, 28.83], into: [0, -1] }, // Duschen ↔ Umkleide 2
+    // 12/2026 nachgemessen: Nebenraum 2/3 sind schmaler (Wand bei x 3,68), ihre Türen schlagen in den Nebenraum auf;
+    // die Duschtüren haben die Bänder am Mittelsteg zwischen den Umkleiden.
+    { hinge: [3.68, 35.09], close: [3.68, 34.27], into: [-1, 0] }, // Nebenraum 2
+    { hinge: [3.68, 33.12], close: [3.68, 33.95], into: [-1, 0] }, // Nebenraum 3
+    { hinge: [2.5, 28.83], close: [1.7, 28.83], into: [0, -1] }, // Duschen ↔ Umkleide 1
+    { hinge: [2.74, 28.83], close: [3.54, 28.83], into: [0, -1] }, // Duschen ↔ Umkleide 2
     { hinge: [0.48, 22.44], close: [1.36, 22.44], into: [0, 1] }, // Umkleide 1
     { hinge: [4.85, 22.44], close: [3.97, 22.44], into: [0, 1] }, // Umkleide 2
     { hinge: [5.23, 22.44], close: [5.91, 22.44], into: [0, 1] }, // WC
     { hinge: [7.17, 22.44], close: [7.85, 22.44], into: [0, 1] }, // WC 2
     // Mittelblock
-    { hinge: [6.75, 20.43], close: [6.0, 20.43], into: [0, 1] }, // WC 3 (schlägt in den Flur)
+    { hinge: [6.22, 20.43], close: [5.42, 20.43], into: [0, 1] }, // WC 3 (schlägt in den Flur)
     { hinge: [7.17, 20.43], close: [7.98, 20.43], into: [0, -1] }, // Sanitätsraum
     { hinge: [4.75, 17.92], close: [4.75, 17.14], into: [-1, 0] }, // WC barrierefrei
     { hinge: [5.39, 14.62], close: [6.1, 14.62], into: [0, 1] }, // Nebenraum 4
@@ -77,8 +79,8 @@ export const sporthalleEg: FloorPlan = {
     { hinge: [4.85, 12.9], close: [3.97, 12.9], into: [0, -1] }, // Umkleide 4
     { hinge: [5.33, 12.9], close: [5.91, 12.9], into: [0, -1] }, // WC 4
     { hinge: [7.95, 12.9], close: [7.27, 12.9], into: [0, -1] }, // WC 5
-    { hinge: [1.74, 6.41], close: [2.62, 6.41], into: [0, 1] }, // Duschen ↔ Umkleide 3
-    { hinge: [3.68, 6.41], close: [2.62, 6.41], into: [0, 1] }, // Duschen ↔ Umkleide 4
+    { hinge: [2.5, 6.41], close: [1.7, 6.41], into: [0, 1] }, // Duschen ↔ Umkleide 3
+    { hinge: [2.74, 6.41], close: [3.54, 6.41], into: [0, 1] }, // Duschen ↔ Umkleide 4
     { hinge: [2.85, 0], close: [1.85, 0], into: [0, -1] }, // Nebenraum 5, Außentür
   ],
   openings: [

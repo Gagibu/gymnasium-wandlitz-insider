@@ -61,26 +61,37 @@ export const haus3Plan: FloorPlan = {
     { key: "wc-2", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(-4.22, -9.41, -2.54, -4.88) },
     { key: "technik", name: "Technik", kind: "technik", poly: rect(-4.22, -2.03, -2.54, 0.84) },
   ],
+  // Türen nach den Ausschnitten 1–3 des Fluchtplans (der Plan ist gegenüber der Karte um 180° gedreht), relativ
+  // zu den Raumwänden übertragen: Die Räume nördlich des Flurs (041/043/045) haben ihre Tür am Raumende und
+  // schlagen in den Raum, die Räume südlich (042–049) schlagen in den Flur.
   doors: [
-    { hinge: [33.6, -9.45], close: [32.7, -9.45], into: [0, 1] }, // 041
-    { hinge: [28.0, -9.45], close: [27.1, -9.45], into: [0, 1] }, // 043
-    { hinge: [22.5, -9.45], close: [21.6, -9.45], into: [0, 1] }, // 045
-    { hinge: [33.6, -7.6], close: [32.7, -7.6], into: [0, -1] }, // 042
-    { hinge: [28.0, -7.6], close: [27.1, -7.6], into: [0, -1] }, // 044
-    { hinge: [22.4, -7.6], close: [21.5, -7.6], into: [0, -1] }, // 046
-    { hinge: [16.7, -7.6], close: [15.8, -7.6], into: [0, -1] }, // 047
-    { hinge: [11.7, -7.6], close: [10.8, -7.6], into: [0, -1] }, // 048
-    { hinge: [5.9, -7.6], close: [5.0, -7.6], into: [0, -1] }, // 049
-    { hinge: [-2.54, -3.0], close: [-2.54, -3.8], into: [-1, 0] }, // WC Herren
-    { hinge: [-2.54, -6.5], close: [-2.54, -7.3], into: [-1, 0] }, // WC Damen
-    { hinge: [-2.54, -0.2], close: [-2.54, -1.0], into: [-1, 0] }, // Technik
-    { hinge: [34.49, -9.35], close: [34.49, -8.52], into: [1, 0] }, // Notausgang Stirnseite (nach außen)
-    { hinge: [34.49, -7.7], close: [34.49, -8.52], into: [1, 0] },
+    { hinge: [29.07, -9.45], close: [29.91, -9.45], into: [0, -1] }, // 041
+    { hinge: [23.69, -9.45], close: [24.51, -9.45], into: [0, -1] }, // 043
+    { hinge: [22.88, -9.45], close: [22.03, -9.45], into: [0, -1] }, // 045
+    { hinge: [29.85, -7.6], close: [29.04, -7.6], into: [0, -1] }, // 042
+    { hinge: [27.44, -7.6], close: [26.62, -7.6], into: [0, -1] }, // 044
+    { hinge: [22.83, -7.6], close: [22.0, -7.6], into: [0, -1] }, // 046
+    { hinge: [16.12, -7.6], close: [16.93, -7.6], into: [0, -1] }, // 047
+    { hinge: [10.96, -7.6], close: [11.82, -7.6], into: [0, -1] }, // 048
+    { hinge: [4.96, -7.6], close: [5.82, -7.6], into: [0, -1] }, // 049
+    { hinge: [-2.54, -8.75], close: [-2.54, -7.9], into: [1, 0] }, // WC Damen (schlägt in den Flur)
+    { hinge: [-2.54, -2.41], close: [-2.54, -3.21], into: [1, 0] }, // WC Herren (schlägt in den Flur)
+    { hinge: [-3.48, -2.03], close: [-2.67, -2.03], into: [0, -1] }, // Technik – laut Plan nur über den Vorraum WC Herren
+    // Flurtüren (zweiflüglig, schlagen in Fluchtrichtung): vor dem Ausgang West, am Ende der Nordräume, vor dem
+    // Gang zum Verbinder
+    { hinge: [31.6, -9.45], close: [31.6, -8.52], into: [1, 0] },
+    { hinge: [31.6, -7.6], close: [31.6, -8.52], into: [1, 0] },
+    { hinge: [16.9, -9.45], close: [16.9, -8.52], into: [1, 0] },
+    { hinge: [16.9, -7.6], close: [16.9, -8.52], into: [1, 0] },
+    { hinge: [-2.54, -0.4], close: [-1.4, -0.4], into: [0, 1] },
+    { hinge: [-0.25, -0.4], close: [-1.4, -0.4], into: [0, 1] },
     { hinge: [-2.7, 6.5], close: [-1.42, 6.5], into: [0, 1] }, // Flurtür im Verbindungsgang
     { hinge: [-0.13, 6.5], close: [-1.42, 6.5], into: [0, 1] },
     { hinge: [-2.7, 12.06], close: [-1.42, 12.06], into: [0, 1] }, // Übergang zum Verbinder
     { hinge: [-0.13, 12.06], close: [-1.42, 12.06], into: [0, 1] },
   ],
+  // Ausgang West: offene Nische vor der Flurtür (im Plan ohne Türflügel gezeichnet)
+  openings: [[[34.49, -9.45], [34.49, -7.6]]],
   // the corridor meets the connector building here
   noWindows: [[[-2.83, 12.06], [0, 12.06]]],
   walls: [[[-2.83, 6.5], [-2.7, 6.5]], [[-0.13, 6.5], [0, 6.5]]],

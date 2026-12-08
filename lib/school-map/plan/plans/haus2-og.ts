@@ -84,22 +84,24 @@ export const haus2Og: FloorPlan = {
   // Treppe Ost gibt es im OG nicht mehr: halbhohe Mauer, dahinter offen bis ins EG (Treppenhaus Ost)
   voids: [{ poly: rect(58.8, -17.86, 61.39, -15.2), label: "Luftraum" }],
   doors: [
-    { hinge: [23.39, -16.2], close: [23.39, -17.0], into: [-1, 0] }, // Kopierraum
-    { hinge: [23.39, -18.6], close: [23.39, -19.4], into: [-1, 0] }, // Unterricht 6
-    { hinge: [32.3, -17.86], close: [31.5, -17.86], into: [0, 1] }, // Raum der Stille
-    { hinge: [34.9, -17.86], close: [34.2, -17.86], into: [0, 1] }, // Bodenzug
-    { hinge: [37.2, -17.86], close: [36.5, -17.86], into: [0, 1] }, // Lehrmittel
-    { hinge: [40.6, -17.86], close: [39.8, -17.86], into: [0, 1] }, // WC-H
-    { hinge: [44.8, -17.86], close: [44.0, -17.86], into: [0, 1] }, // WC-D
-    { hinge: [51.7, -17.86], close: [50.9, -17.86], into: [0, 1] }, // Lehrmittel 2
-    { hinge: [56.3, -17.86], close: [55.5, -17.86], into: [0, 1] }, // Vorbereitung
-    { hinge: [29.0, -19.23], close: [28.2, -19.23], into: [0, 1] }, // Unterricht 1
-    { hinge: [35.4, -19.23], close: [34.6, -19.23], into: [0, 1] }, // Unterricht 2
-    { hinge: [42.2, -19.23], close: [41.4, -19.23], into: [0, 1] }, // Unterricht 3
-    { hinge: [48.8, -19.23], close: [48.0, -19.23], into: [0, 1] }, // Unterricht 4
-    { hinge: [55.6, -19.23], close: [54.8, -19.23], into: [0, 1] }, // Unterricht 5
-    { hinge: [24.1, -20.02], close: [25.4, -20.02], into: [0, 1] }, // Treppenraum <-> Flur
-    { hinge: [26.7, -20.02], close: [25.4, -20.02], into: [0, 1] },
+    // Türen 12/2026 nach …_Plan1v3_Ausschnitt.jpg nachgemessen (je Raum zwischen den Wänden interpoliert):
+    // Bandseite jeweils im Osten; Kopierraum, 220 und die Treppenhaustür schlagen in Fluchtrichtung auf.
+    { hinge: [23.39, -16.23], close: [23.39, -17.13], into: [1, 0] }, // Kopierraum
+    { hinge: [23.39, -18.75], close: [23.39, -19.6], into: [1, 0] }, // Unterricht 6
+    { hinge: [32.7, -17.86], close: [31.9, -17.86], into: [0, 1] }, // Raum der Stille
+    { hinge: [35.47, -17.86], close: [34.72, -17.86], into: [0, 1] }, // Bodenzug
+    { hinge: [37.45, -17.86], close: [36.61, -17.86], into: [0, 1] }, // Lehrmittel
+    { hinge: [39.63, -17.86], close: [38.81, -17.86], into: [0, 1] }, // WC-H
+    { hinge: [47.94, -17.86], close: [47.12, -17.86], into: [0, 1] }, // WC-D (am Ostende des Raums)
+    { hinge: [52.62, -17.86], close: [51.86, -17.86], into: [0, 1] }, // Lehrmittel 2
+    { hinge: [56.41, -17.86], close: [55.64, -17.86], into: [0, 1] }, // Vorbereitung
+    { hinge: [29.51, -19.23], close: [28.7, -19.23], into: [0, 1] }, // Unterricht 1
+    { hinge: [35.96, -19.23], close: [35.08, -19.23], into: [0, 1] }, // Unterricht 2
+    { hinge: [42.71, -19.23], close: [41.86, -19.23], into: [0, 1] }, // Unterricht 3
+    { hinge: [49.38, -19.23], close: [48.5, -19.23], into: [0, 1] }, // Unterricht 4
+    { hinge: [56.27, -19.23], close: [55.37, -19.23], into: [0, 1] }, // Unterricht 5
+    { hinge: [24.55, -20.02], close: [25.4, -20.02], into: [0, -1] }, // Flur → Treppenraum
+    { hinge: [26.25, -20.02], close: [25.4, -20.02], into: [0, -1] },
     { hinge: [23.39, -26.4], close: [23.39, -27.2], into: [-1, 0] }, // Technik Aula
     { hinge: [24.4, -28.26], close: [25.3, -28.26], into: [0, -1] }, // Aula
     { hinge: [26.2, -28.26], close: [25.3, -28.26], into: [0, -1] },
