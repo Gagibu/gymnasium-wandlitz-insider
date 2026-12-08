@@ -13,7 +13,12 @@
 //   x = 22,24 + (py − 265)·0,02327): Stufenband über die ganze Breite, dann der Lauf an der Westwand nach Norden
 //   hinauf (Fluchtrichtung) bis zur Tür bei y −1,63.
 // Westlich von Haus 1 liegt ein Kelleranbau (Lager, x −5,68 … 1,65) mit Außentreppe – auch die isometrische Übersicht
-// zeigt das Untergeschoss dort länger als das Erdgeschoss. Der Ostteil (ab x 33,94) ist auf dem Foto abgeschnitten.
+// zeigt das Untergeschoss dort länger als das Erdgeschoss.
+// Ostteil (ab x 28,98) seit 12/2026 nach dem neuen Fluchtplan „Schulgebäude 1, Untergeschoss, Stand Juli 2026,
+// Plan 1 von 2“ (Foto des Nutzers, gleiche Ausrichtung wie 2011): x = 22,43 + (1190 − px)/39,49 (Westwand der Halle
+// px 1190, Ostwand px 414), y = (py − 844)/38,14 (Südwand py 844, Nordwand py 1238). Die Küche liegt danach auf 0,2 m
+// dort, wo sie nach dem Plan von 2011 eingezeichnet war. Neu: Speiseraum, Flur nach Osten mit Ausgang, Kiosk,
+// Umkleide und zwei WCs; die Halle mit den Stützen (Cafeteria) reicht bis zur Flurtür bei x 36,1.
 // Local metres in CAMPUS_FRAME.
 
 import { rect } from "../engine"
@@ -81,25 +86,29 @@ export const haus1Ug: FloorPlan = {
     },
     { key: "kunst", name: "Fachraum Kunst 011", label: "Kunst", number: "011", kind: "fachraum", poly: [[4.92, 5.13], [7.48, 5.13], [7.48, 6.11], [8.23, 6.11], [8.23, 5.13], [14.23, 5.13], [14.23, 10.33], [4.92, 10.33]] },
     { key: "vorb-sammlung", name: "Vorbereitung/Sammlung", label: "Vorb./Sammlung", kind: "lager", poly: rect(1.65, 5.13, 4.92, 10.33) },
-    // Ostteil: Cafeteria mit Küche (Raum 002 laut Etagentafel „Cafeteria/Kiosk“)
+    // Ostteil: Halle mit Stützen (Cafeteria, Raum 002 laut Etagentafel „Cafeteria/Kiosk“), Küche, Speiseraum, Kiosk
     {
       key: "cafeteria",
       name: "Cafeteria",
       number: "002",
-      kind: "sonstiges",
-      description: "Cafeteria mit Kiosk im Untergeschoss von Haus 1 (Raum 002); daneben die Küche mit Essenausgabe, drei Ausgänge ins Freie auf der Nordseite.",
-      poly: [[22.43, 0], [33.94, 0], [33.94, 4.93], [28.98, 4.93], [28.98, 10.33], [22.43, 10.33]],
+      kind: "halle",
+      description:
+        "Halle mit Stützen im Untergeschoss von Haus 1 (Raum 002, „Cafeteria/Kiosk“) am Gang unter dem Foyer; daneben Küche mit Essenausgabe, Speiseraum und Kiosk, drei Ausgänge ins Freie auf der Nordseite.",
+      poly: [[22.43, 0], [36.1, 0], [36.1, 5.0], [28.98, 5.0], [28.98, 10.33], [22.43, 10.33]],
     },
-    { key: "kueche", name: "Küche/Essenausgabe", label: "Küche", kind: "sonstiges", poly: rect(28.98, 4.93, 33.94, 10.33) },
+    { key: "kueche", name: "Küche/Essenausgabe", label: "Küche", kind: "sonstiges", poly: rect(28.98, 5.0, 34.2, 10.33) },
     {
-      key: "ost",
-      name: "Untergeschoss Ost (ohne Plan)",
-      label: "ohne Plan",
+      key: "speiseraum",
+      name: "Speiseraum",
       kind: "sonstiges",
-      windows: false,
-      description: "Östlicher Teil des Untergeschosses von Haus 1. Er ist auf dem vorhandenen Fluchtplan (Stand 2011) abgeschnitten; die Raumaufteilung ist nicht bekannt.",
-      poly: rect(33.94, 0, 42.08, 10.33),
+      description: "Speiseraum am Ostende des Untergeschosses von Haus 1, neben der Küche mit Essenausgabe (Fluchtplan 2026).",
+      poly: rect(34.2, 5.0, 42.08, 10.33),
     },
+    { key: "flur-ost", name: "Flur Ost", label: "Flur", kind: "flur", poly: rect(36.1, 3.25, 42.08, 5.0) },
+    { key: "kiosk", name: "Kiosk", kind: "sonstiges", description: "Kiosk an der Halle (Cafeteria) im Untergeschoss von Haus 1.", poly: rect(36.1, 0, 38.0, 3.25) },
+    { key: "umkleide", name: "Umkleide", kind: "sonstiges", poly: rect(38.0, 0, 39.9, 3.25) },
+    { key: "wc-ost-1", name: "WC", kind: "wc", poly: rect(39.9, 0, 42.08, 1.6) },
+    { key: "wc-ost-2", name: "WC", kind: "wc", poly: rect(39.9, 1.6, 42.08, 3.25) },
     // Kelleranbau westlich von Haus 1
     { key: "lagerraum-1", name: "Lagerraum 1", label: "Lager", kind: "lager", poly: rect(-5.68, 0, 1.65, 2.84) },
     { key: "lager", name: "Lager", kind: "lager", poly: rect(-1.7, 2.84, 1.65, 11.51) },
@@ -134,7 +143,15 @@ export const haus1Ug: FloorPlan = {
     { hinge: [4.92, 5.99], close: [4.92, 6.78], into: [1, 0] }, // Kunst ↔ Vorb./Sammlung
     { hinge: [2.56, 10.33], close: [3.31, 10.33], into: [0, 1] }, // Ausgang Vorb./Sammlung
     { hinge: [1.65, 3.51], close: [1.65, 4.34], into: [-1, 0] }, // Werkstatt → Lager
-    { hinge: [33.8, 4.93], close: [32.95, 4.93], into: [0, 1] }, // Küche
+    { hinge: [34.0, 5.0], close: [33.2, 5.0], into: [0, 1] }, // Küche
+    // Ostteil (Fluchtplan 2026)
+    { hinge: [36.1, 4.95], close: [36.1, 4.1], into: [1, 0] }, // Flurtür zwischen Halle und Flur Ost
+    { hinge: [38.2, 5.0], close: [39.0, 5.0], into: [0, 1] }, // Speiseraum
+    { hinge: [36.2, 3.25], close: [36.95, 3.25], into: [0, -1] }, // Kiosk (auf dem Foto vom Standort-Zeichen verdeckt, angenommen)
+    { hinge: [39.8, 3.25], close: [39.05, 3.25], into: [0, -1] }, // Umkleide
+    { hinge: [39.95, 3.25], close: [40.75, 3.25], into: [0, -1] }, // WC (vorn)
+    { hinge: [41.75, 1.6], close: [40.95, 1.6], into: [0, -1] }, // WC (hinten, durch das vordere)
+    { hinge: [42.08, 4.95], close: [42.08, 4.1], into: [1, 0] }, // Ausgang Ost
     // Ausgänge der Cafeteria (zweiflügelig, nach außen)
     { hinge: [28.48, 10.33], close: [27.66, 10.33], into: [0, 1] },
     { hinge: [26.84, 10.33], close: [27.66, 10.33], into: [0, 1] },
@@ -183,5 +200,7 @@ export const haus1Ug: FloorPlan = {
     { icon: "brandmelder", at: [32.6, 4.2] },
     { icon: "feuerloescher", at: [31.6, 4.2] },
     { icon: "brandmelder", at: [24.8, 9.6] },
+    { icon: "feuerloescher", at: [41.6, 3.8] },
+    { icon: "brandmelder", at: [39.6, 4.6] },
   ],
 }

@@ -184,8 +184,8 @@ const baseBuildings: BuildingData[] = [
     floorDetails: {
       1: {
         description:
-          "Im Untergeschoss von Haus 1 liegen die Cafeteria mit Küche und Essenausgabe, die beiden Kunsträume 011 und 013 (früher Musik) mit zwei Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
-        rooms: ["Cafeteria (002)", "Küche/Essenausgabe", "Fachraum Kunst (011)", "Fachraum Kunst 2 (013)", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Toiletten"],
+          "Im Untergeschoss von Haus 1 liegen die Cafeteria (Halle mit Kiosk) mit Küche und Essenausgabe, der Speiseraum, eine Umkleide, die beiden Kunsträume 011 und 013 (früher Musik) mit zwei Vorbereitungsräumen, der Serverraum, der Hausmeister mit Werkstatt und mehrere Lagerräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
+        rooms: ["Cafeteria (002)", "Kiosk", "Küche/Essenausgabe", "Speiseraum", "Fachraum Kunst (011)", "Fachraum Kunst 2 (013)", "Hausmeister/Werkstatt", "Serverraum", "Lager", "Umkleide", "Toiletten"],
       },
       2: {
         description:

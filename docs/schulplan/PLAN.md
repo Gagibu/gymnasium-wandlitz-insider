@@ -186,6 +186,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18i Außenanlagen mit dem Infrarot-Luftbild abgeglichen: Grünflächen, Basketballplatz, Feuerwehrzufahrt,
   Zaun am Feldrand, Grenze Wirtschaftshof (Haus 3 und die Treppe an seiner Südwestecke offen, siehe 11)
 - [x] M18j Haus 3 nach dem Luftbild verkleinert (mit Räumen, Türen, Wegen, Treppen), Basketballplatz auf den dunklen Belag
+- [x] M18k Haus 1 UG Ostteil nach dem Fluchtplan von 2026 (Speiseraum, Kiosk, Umkleide, WCs, Ausgang Ost)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -566,6 +567,12 @@ Ablauf jeder Sitzung:
     Außen-Essbereich spart die Ecke des WC-Trakts aus.
   - Basketballplatz (Nutzer: „vermutlich hattest du recht“): auf den dunklen Belag gelegt, rund 8,4 × 9,9 m; die
     Fahrradfläche endet am Heckenstreifen 1 m davor.
+- 08.12.2026 (abends): M18k Haus 1 UG Ostteil nach dem neuen Fluchtplan „Schulgebäude 1, Untergeschoss, Stand Juli
+  2026“ (Foto des Nutzers, gleiche Ausrichtung wie der Plan von 2011; Maßstab über West- und Ostwand der Halle und
+  Süd-/Nordwand, 39,5 bzw. 38,1 px/m). Die Küche liegt auf 0,2 m dort, wo sie schon nach 2011 lag – die Einpassung
+  passt. Neu: Speiseraum (x 34,2 … 42,08, Nordhälfte), Flur nach Osten mit Ausgang Ost, Kiosk, Umkleide und zwei WCs
+  in der Südostecke; die Halle mit den Stützen (Cafeteria 002) reicht bis zur Flurtür bei x 36,1. Türen nach dem
+  Plan, die Kiosktür ist angenommen (auf dem Foto verdeckt). Feuerlöscher und Brandmelder am Ostflur ergänzt.
 
 ## 11. Offene Fragen
 
@@ -574,7 +581,7 @@ Ablauf jeder Sitzung:
 - **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
 - **Haus 5:** Wie verteilen sich die Nummern 150–152 / 250–252 auf die Ostseite (je Etage nur zwei Räume)?
 - **Haus 5 OG:** Wie heißen Gruppen-/Konferenzraum, Lehrerzimmer und Nebentreppe wirklich (Nutzer fragt nach)?
-- **Haus 1 UG:** Kelleranbau im Westen (Nutzer klärt das); Ostteil ohne Plan (Nutzer bringt ein Foto).
+- **Haus 1 UG:** Kelleranbau im Westen (Nutzer klärt das). Kiosk: Lage der Tür (zur Halle angenommen) bestätigen.
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
