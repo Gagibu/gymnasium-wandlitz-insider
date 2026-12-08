@@ -33,9 +33,10 @@ export interface BuildingData {
   ariaLabel: string
   geometry: ShapeGeometry
   floors: Record<Floor, FloorState>
-  // floor-plan rooms draw real-size interior walls; traffic areas get a light tint;
+  // floor-plan rooms draw real-size interior walls; traffic areas get a light tint; exterior parts of a plan
+  // (stairs in front of a wall) get a thin edge instead of walls;
   // outdoor areas (courtyards, sports grounds, parking, streets) are drawn in their own layer on every floor
-  style?: "room" | "traffic" | "outdoor"
+  style?: "room" | "traffic" | "exterior" | "outdoor"
 }
 
 export type SearchResult = {

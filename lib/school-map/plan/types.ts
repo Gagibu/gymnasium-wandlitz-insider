@@ -37,6 +37,8 @@ export interface PlanRoom {
   description?: string
   // overrides the automatic window rule: false = none, number = windows per exterior wall segment
   windows?: false | number
+  // lies outside the building (exterior stair): drawn with a thin edge and a light tint instead of walls
+  outside?: true
 }
 
 export interface PlanDoor {

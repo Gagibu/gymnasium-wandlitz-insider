@@ -173,7 +173,7 @@ function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
     ariaLabel: name,
     geometry: { kind: "path", d: pathOf(plan.frame, room.poly, true) },
     floors,
-    style: TRAFFIC.includes(room.kind) ? "traffic" : "room",
+    style: room.outside ? "exterior" : TRAFFIC.includes(room.kind) ? "traffic" : "room",
   }
 }
 

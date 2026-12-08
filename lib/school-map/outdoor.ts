@@ -302,8 +302,9 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Außentreppe",
     kind: "treppe",
     description:
-      "Außentreppe an der Südwestecke von Haus 3 auf dem Weg zwischen Sporthalle und Schulhof (Lage nach der Skizze, auf dem Luftbild erkennbar).",
-    poly: [[49.44, 35.61], [52.0, 33.52], [48.39, 29.11], [45.83, 31.2]],
+      "Außentreppe vor der Stirnseite von Haus 3 an der Südwestecke, auf dem Weg zwischen Sporthalle und Schulhof (Lage nach der Skizze, auf dem Luftbild erkennbar).",
+    // 12/2026 vor die Stirnwand gerückt (lag zu gut einem Drittel unter Haus 3): Haus-3-Koordinaten x 34,49–37,8, y −4,0..1,7
+    poly: [[45.99, 36.33], [48.55, 34.24], [44.94, 29.82], [42.37, 31.92]],
   },
   {
     id: "parkplatz-sued",

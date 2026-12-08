@@ -13,15 +13,25 @@ export const haus1Eg: FloorPlan = {
   buildingName: "Haus 1",
   floor: 2,
   frame: CAMPUS_FRAME,
-  // the west stair (x 0–1.65) is an exterior escape stair in front of the west wall; south of it is outside
-  outline: [[[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33], [0, 5.24], [1.65, 5.24]]],
-  // the foyer (Eingangshalle) is attached here
+  outline: [[[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [1.65, 10.33]]],
+  // the foyer (Eingangshalle) is attached here; the west wall has no windows
   noWindows: [
     [[22.24, 0], [29.89, 0]],
-    [[1.65, 0], [1.65, 5.24]],
+    [[1.65, 0], [1.65, 10.33]],
   ],
   rooms: [
-    { key: "treppe-west", name: "Außentreppe West", label: "Treppe W", kind: "treppe", windows: false, poly: rect(0, 5.24, 1.65, 10.33) },
+    // Außentreppe vor der Westwand (12/2026 nach dem Ausschnitt des Plans 2012 neu gezeichnet, 2 m breit): Podest am
+    // Ausgang, nach Süden ein paar Stufen ins Freie, nach Norden zwei Läufe mit Wendepodest zum OG
+    {
+      key: "treppe-west",
+      name: "Außentreppe West",
+      label: "Treppe W",
+      kind: "treppe",
+      outside: true,
+      windows: false,
+      description: "Außentreppe vor der Westwand von Haus 1: vom Notausgang am Westende des Flurs im Erdgeschoss führen ein paar Stufen nach Süden ins Freie, zwei Läufe nach Norden hinauf zum Obergeschoss.",
+      poly: rect(-0.3, 4.78, 1.65, 10.33),
+    },
     { key: "lehrmittel-1", name: "Lehrmittel", number: "107", kind: "lager", poly: rect(1.65, 7.79, 3.75, 10.33) },
     { key: "wc-h", name: "WC Herren", label: "WC-H", number: "108", kind: "wc", poly: rect(3.75, 7.79, 7.81, 10.33) },
     { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "109", kind: "lager", poly: rect(7.81, 7.79, 9.8, 10.33) },
@@ -65,8 +75,10 @@ export const haus1Eg: FloorPlan = {
   ],
   stairs: [
     { rect: [23.18, 8.37, 28.85, 10.13], up: "y" },
-    { rect: [0.08, 8.18, 1.57, 10.13], up: "y" },
-    { rect: [0.08, 5.32, 1.57, 6.42], up: "y" },
+    // Außentreppe West: zwei Läufe zum OG, Stufen nach Süden ins Freie
+    { rect: [-0.3, 7.79, 0.62, 9.62], up: "y" },
+    { rect: [0.75, 7.79, 1.65, 9.62], up: "y" },
+    { rect: [-0.3, 4.78, 1.65, 5.35], up: "y" },
   ],
   safety: [
     { icon: "feuerloescher", at: [2.48, 7.28] },

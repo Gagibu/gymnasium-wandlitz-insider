@@ -15,14 +15,23 @@ export const haus1Og: FloorPlan = {
   floor: 3,
   frame: CAMPUS_FRAME,
   outline: [
-    // the west stair (x 0–1.65) is an exterior escape stair in front of the west wall; south of it is outside
-    [[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [0, 10.33], [0, 5.32], [1.65, 5.32]],
+    [[1.65, 0], [42.08, 0], [42.08, 10.33], [22.43, 10.33], [22.43, 12.74], [14.23, 12.74], [14.23, 10.33], [1.65, 10.33]],
     // lift shaft in front of the building (towards the foyer)
     rect(27.94, -1.95, 29.89, 0),
   ],
-  noWindows: [[[1.65, 0], [1.65, 5.32]]],
+  noWindows: [[[1.65, 0], [1.65, 10.33]]],
   rooms: [
-    { key: "treppe-west", name: "Außentreppe West", label: "Treppe W", kind: "treppe", windows: false, poly: rect(0, 5.32, 1.65, 10.33) },
+    // Außentreppe vor der Westwand (12/2026 nach dem Plan 2026 neu gezeichnet, wie im EG)
+    {
+      key: "treppe-west",
+      name: "Außentreppe West",
+      label: "Treppe W",
+      kind: "treppe",
+      outside: true,
+      windows: false,
+      description: "Außentreppe vor der Westwand von Haus 1: vom Notausgang am Westende des Flurs im Obergeschoss führen zwei Läufe hinunter zum Erdgeschoss und weiter ins Freie.",
+      poly: rect(-0.3, 5.27, 1.65, 10.33),
+    },
     { key: "lehrmittel", name: "Lehrmittel", number: "206", kind: "lager", poly: rect(1.65, 7.66, 3.8, 10.33) },
     // Herren/Damen wie im EG (108/110; „M | W“ laut Nutzer auf beiden Etagen)
     { key: "wc-h", name: "WC Herren", label: "WC-H", number: "207", kind: "wc", poly: rect(3.8, 7.66, 8.01, 10.33) },
@@ -64,8 +73,10 @@ export const haus1Og: FloorPlan = {
     { hinge: [32.25, 0.57], close: [32.25, 1.31], into: [-1, 0] },
   ],
   stairs: [
-    { rect: [0.08, 7.74, 1.61, 10.21], up: "y" },
-    { rect: [0.08, 5.36, 1.61, 6.11], up: "y" },
+    // Außentreppe West: zwei Läufe mit Wendepodest im Norden, Stufen am Südende
+    { rect: [-0.3, 7.66, 0.62, 9.51], up: "y" },
+    { rect: [0.75, 7.66, 1.65, 9.51], up: "y" },
+    { rect: [-0.3, 5.27, 1.65, 5.81], up: "y" },
     { rect: [8.18, 7.79, 8.66, 10.14], up: "y" },
     { rect: [22.53, 8.36, 23.88, 9.2], up: "y" },
     { rect: [27.54, 8.36, 28.89, 9.2], up: "y" },
@@ -76,10 +87,7 @@ export const haus1Og: FloorPlan = {
     [[28.94, 7.66], [28.94, 6.8]],
     [[28.94, 5.98], [28.94, 5.32]],
   ],
-  lines: [
-    [[0.83, 10.21], [0.83, 7.74]],
-    [[22.48, 9.27], [28.94, 9.27]],
-  ],
+  lines: [[[22.48, 9.27], [28.94, 9.27]]],
   safety: [
     { icon: "feuerloescher", at: [2.11, 7.47] },
     { icon: "brandmelder", at: [11.2, 7.22] },

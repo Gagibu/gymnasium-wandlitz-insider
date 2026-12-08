@@ -4,6 +4,8 @@
 export const PLAN_STYLE = {
   exteriorWall: 0.3,
   interiorWall: 0.12,
+  // edge of plan parts outside the building (exterior stairs)
+  exteriorEdge: 0.06,
   selectedWall: 0.2,
   // masks cut through walls slightly wider than the wall itself
   cutMargin: 0.06,

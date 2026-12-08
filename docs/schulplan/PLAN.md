@@ -176,7 +176,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M18d Überschneidungen der Ebenen (dunkle Löcher) beheben, alle Ebenen prüfen
 - [x] M18e Einstellungen im Burger-Menü: App-/Webdesign, Leiste unten bzw. links im Querformat
 - [x] M18f Türen aller Ebenen noch einmal Raum für Raum mit den Fluchtplänen abgeglichen
-- [ ] M18g Treppen: Außentreppe West an Haus 1 als Außentreppe zeichnen, verschobene Treppen auf den Höfen
+- [x] M18g Treppen: Außentreppe West an Haus 1 als Außentreppe zeichnen, verschobene Treppen auf den Höfen
 - [ ] M18h Wege ohne unschöne Überschneidungen, Weg Hof 1 → Prenzlauer Chaussee, Basketballfeld und
   Fahrradständer an der Prenzlauer größer
 
@@ -487,6 +487,17 @@ Ablauf jeder Sitzung:
   - Sporthalle: Duschtüren mit den Bändern am Mittelsteg; Nebenraum 2/3 sind schmaler (Wand bei x 3,68), ihre Türen
     schlagen in den Nebenraum auf; WC 3 liegt weiter westlich (nach Foto 3, auf dem Ausschnitt ohne Türblatt).
   - Ohne Änderung geprüft: Haus 1 UG, Haus 2 EG (Flügel, Foyer, Westeingang), Haus 5 EG/OG, Mensa, Verbinder UG.
+- 08.12.2026: M18g Treppen.
+  - Außentreppe West an Haus 1: Sie liegt jetzt außerhalb des Gebäudes (x −0,3–1,65 vor der Westwand); der Umriss
+    von Haus 1 EG/OG endet an der Westwand. Räume mit `outside: true` (neuer Gebäudestil „exterior“) werden mit
+    dünner Kante und heller Tönung statt mit Wänden gezeichnet, ohne Fenster. EG: Podest am Ausgang, ein paar Stufen
+    nach Süden ins Freie, zwei Läufe nach Norden hinauf; OG: Podest und die zwei Läufe hinunter.
+  - Hoftreppen: In der Skizze sind nur die zwei Treppen an der Stirnseite von Haus 3 lila (die drei anderen lila
+    Treppen liegen in Haus 1 und Haus 2). Die Treppe an der Südwestecke lag zu 39 % unter Haus 3 und ist jetzt vor
+    die Stirnwand gerückt (Haus-3-Koordinaten x 34,49–37,8, y −4,0..1,7, wie in der Skizze neben der Südreihe und
+    etwas über die Südwand hinaus). Die Treppe am Notausgang lag schon außen und bleibt.
+  - Annahme: Beide Treppen liegen direkt an der Stirnwand auf dem Weg zwischen Sporthalle und Haus 3; das Luftbild
+    ist dort gegen die Gebäude um einige Meter verschoben und gibt die Lage nicht genauer her.
 
 ## 11. Offene Fragen
 

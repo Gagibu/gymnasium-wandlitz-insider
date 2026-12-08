@@ -116,7 +116,9 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, rot
   const strokeWidth = isPlanRoom
     ? isSelected
       ? PLAN_STYLE.selectedWall
-      : PLAN_STYLE.interiorWall
+      : building.style === "exterior"
+        ? PLAN_STYLE.exteriorEdge
+        : PLAN_STYLE.interiorWall
     : isSelected
       ? (STROKE_WIDTH * 1.35) / zoom
       : STROKE_WIDTH / zoom
@@ -172,6 +174,7 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, rot
     className: cn(
       getVisualClass(mode, clickable),
       building.style === "traffic" && mode === "visible" && "fill-foreground/[0.05]",
+      building.style === "exterior" && mode === "visible" && "fill-foreground/[0.1] stroke-foreground/60",
       pointerClass
     ),
     // plan rooms draw walls in map units so they grow with the zoom like a printed plan
