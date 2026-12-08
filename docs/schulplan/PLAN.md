@@ -187,6 +187,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Zaun am Feldrand, Grenze Wirtschaftshof (Haus 3 und die Treppe an seiner Südwestecke offen, siehe 11)
 - [x] M18j Haus 3 nach dem Luftbild verkleinert (mit Räumen, Türen, Wegen, Treppen), Basketballplatz auf den dunklen Belag
 - [x] M18k Haus 1 UG Ostteil nach dem Fluchtplan von 2026 (Speiseraum, Kiosk, Umkleide, WCs, Ausgang Ost)
+- [x] M18l Haus 5 OG nach dem Fluchtplan von 2026 (Raumnamen, Rampe und Treppe im Verbindungsgang), Haus 2 OG Flur
+  und Ostende (Vorraum mit Tür, Unterrichtsräume ab −20,16)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -567,6 +569,22 @@ Ablauf jeder Sitzung:
     Außen-Essbereich spart die Ecke des WC-Trakts aus.
   - Basketballplatz (Nutzer: „vermutlich hattest du recht“): auf den dunklen Belag gelegt, rund 8,4 × 9,9 m; die
     Fahrradfläche endet am Heckenstreifen 1 m davor.
+- 08.12.2026 (spät): M18l Fluchtplan „Schulgebäude 5, Obergeschoss, Stand Juli 2026“ (Pläne 1 und 2; Nutzer: im
+  markierten Teil – Verbindungsgang und Ostende von Haus 2 – ist nur die eingezeichnete Treppe Quatsch).
+  - Annahme: gemeint ist die L-Treppe am Ostende von Haus 2 (frühere Treppe Ost) – die gibt es laut Nutzer im OG
+    nicht mehr; die Karte zeigt dort weiter Luftraum hinter einer halbhohen Mauer.
+  - Verbindungsgang: Rampe (Nordhälfte, Keil-Symbol wie auf dem Plan) und Treppe (Südhälfte) nebeneinander bei
+    y −22,4 … −25,8 (Foto-x 610 … 762,5; y = −18,76 − (px − 446,75)/44,8). Vorher eine Treppe in der Mitte
+    (y −21,4 … −27,1 nach dem Plan von 2024). Brandmelder am Westende ergänzt.
+  - Haus 2 OG: Der Plan von 2026 und noch einmal der von 2011 (…_Plan1v3_Ausschnitt.jpg, 35,5 px/m quer) zeigen den
+    Flur rund 2,3–2,4 m breit; die Unterrichtsräume sind halb so tief wie das Haus (4,9 m) und beginnen wie im EG
+    bei y −20,16 (vorher −19,23 aus den Vektor-Räumen). Raumwände 230–234, Türen und Treppenraum West (−20,02 →
+    −20,16) angepasst. Der frühere Treppenraum Ost reicht wie im EG ab x 57,62: Vorraum mit Tür vom Flur (Plan 2026)
+    und Öffnung zum Verbindungsgang, nördlich davon Luftraum hinter der halbhohen Mauer; Vorbereitung 228 endet an
+    dieser Wand.
+  - Haus 5 OG: Technikraum → Elektro (mit Tür), „Nebentreppe“ → Heizung (Treppe entfernt), Gruppen-/Konferenzraum
+    → zweimal Allg. Unterricht (mobile Trennwand bleibt), WC 4 → Sammlung; Lehrerzimmer und Informatik bestätigt.
+    Wandlagen unverändert nach dem Plan von 2024 (der Plan von 2026 ist dort ungenauer, z. B. Heizung nur ~1,3 m).
 - 08.12.2026 (abends): M18k Haus 1 UG Ostteil nach dem neuen Fluchtplan „Schulgebäude 1, Untergeschoss, Stand Juli
   2026“ (Foto des Nutzers, gleiche Ausrichtung wie der Plan von 2011; Maßstab über West- und Ostwand der Halle und
   Süd-/Nordwand, 39,5 bzw. 38,1 px/m). Die Küche liegt auf 0,2 m dort, wo sie schon nach 2011 lag – die Einpassung
@@ -580,22 +598,24 @@ Ablauf jeder Sitzung:
 - **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
 - **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
 - **Haus 5:** Wie verteilen sich die Nummern 150–152 / 250–252 auf die Ostseite (je Etage nur zwei Räume)?
-- **Haus 5 OG:** Wie heißen Gruppen-/Konferenzraum, Lehrerzimmer und Nebentreppe wirklich (Nutzer fragt nach)?
+- **Haus 5 OG:** Neben Plan 2 von 2026 hängt ein Türschild „25… Reinigu…“ – welcher Raum ist das, und haben die
+  beiden Unterrichtsräume Nummern (250–252)?
 - **Haus 1 UG:** Kelleranbau im Westen (Nutzer klärt das). Kiosk: Lage der Tür (zur Halle angenommen) bestätigen.
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
 - **Haus 3:** Die Wände liegen jetzt 0,4 m innerhalb der Dachtraufe (angenommener Überstand) – vor Ort prüfbar, z. B.
   ob der Flur wirklich rund 1,95 m breit ist und ob der WC-Trakt an der Südseite 0,5 m vorspringt.
-- **Haus 2 OG:** Hat der Flur vor dem früheren Treppenraum Ost noch eine Tür? (Gezeichnet: offen, halbhohe Mauer
-  zum Luftraum.) Wie tief ist die Bühne im Theaterraum von Haus 5 (geschätzt 1,6 m)?
+- **Haus 2/5 OG:** Welche Treppe im markierten Teil war „Quatsch“? Angenommen: die L-Treppe am Ostende von Haus 2
+  (Rampe und Treppe im Verbindungsgang sind jetzt nach dem Plan von 2026 gezeichnet). Wie tief ist die Bühne im
+  Theaterraum von Haus 5 (geschätzt 1,6 m)?
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
   Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
-- Verbindungsgang Haus 2/Haus 5: Die Haus-2- und Haus-5-Pläne zeigen die beiden kurzen Treppenläufe an verschiedenen
-  Stellen (gezeichnet nach dem Haus-5-Plan). Ein Blick vor Ort würde das klären.
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
 
 ### Geklärt (Antworten des Nutzers vom 08.12.2026)
+- Haus 5 OG (Fluchtplan 2026): Elektro, Heizung, zweimal Allg. Unterricht, Sammlung, Lehrerzimmer, Informatik;
+  im Verbindungsgang Rampe und Treppe nebeneinander; Haus 2 OG: Tür zwischen Flur und früherem Treppenraum Ost.
 - Haus 3 nach dem Luftbild verkleinern („das Luftbild wird ja wohl kaum lügen“); Basketballplatz = der dunkle Belag;
   die Treppe an der Südwestecke von Haus 3 ist im Luftbild zu erahnen (jetzt im Weg an der Stirnwand).
 - Dunkelblau in der Skizze = Parkplatz; „F“ = Feuerwehrstellplatz, gilt für ganz Hof 3.

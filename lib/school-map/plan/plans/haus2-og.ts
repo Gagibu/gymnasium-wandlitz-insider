@@ -9,6 +9,11 @@
 // (Grenze zu Haus 5) gibt es im OG nicht mehr: dort ist eine halbhohe Mauer, dahinter Luftraum zum EG.
 // Aula/Bühne: Außentreppe, Notausgang, Bühnenstufen, Seiten- und Hintertür nach …_Plan3v3_Ausschnitt_Aula.jpg
 // (Maßstab entlang der Aula 0,0104 m/px, quer 0,0158 m/px; Bühnenkante bei −37,66 wie bisher).
+// 12/2026 nach dem Fluchtplan „Schulgebäude 5, Obergeschoss, Stand Juli 2026“ (zeigt das Ostende von Haus 2) und
+// noch einmal nach …_Plan1v3_Ausschnitt.jpg: Der Flur ist rund 2,3 m breit, die Unterrichtsräume beginnen wie im EG
+// bei y −20,16 (beide Pläne: Unterrichtsräume = halbe Hausbreite; vorher −19,23 aus den Vektor-Räumen). Der frühere
+// Treppenraum Ost reicht wie im EG von x 57,62 bis zur Stirnwand, mit Tür vom Flur; die Treppe, die der Plan von 2026
+// dort noch zeigt, gibt es laut Nutzer im OG nicht (halbhohe Mauer, dahinter Luftraum).
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
@@ -39,14 +44,13 @@ export const haus2Og: FloorPlan = {
       poly: rect(17.33, -17.86, 23.39, -15.2),
     },
     { key: "unterricht-6", name: "Allg. Unterricht 6", label: "Unterricht", number: "220", kind: "unterricht", poly: rect(17.33, -25.12, 23.39, -17.86) },
-    // Flur mit der offenen Westhälfte von 222 (vor dem Aufzug) und dem Podest der früheren Treppe Ost
+    // Flur mit der offenen Westhälfte von 222 (vor dem Aufzug)
     {
       key: "flur",
       name: "Flur",
       kind: "flur",
       poly: [
-        [23.39, -15.2], [30.44, -15.2], [30.44, -17.86], [61.39, -17.86], [61.39, -20.16], [58.8, -20.16], [58.8, -19.23],
-        [27.45, -19.23], [27.45, -20.02], [23.39, -20.02],
+        [23.39, -15.2], [30.44, -15.2], [30.44, -17.86], [57.62, -17.86], [57.62, -20.16], [23.39, -20.16],
       ],
     },
     { key: "aufzug", name: "Aufzug Süd", kind: "aufzug", description: "Südlicher Aufzug an Haus 2, fährt nur zwischen Ebene 1 und Ebene 2. Im Brandfall nicht benutzen.", poly: rect(27.94, -15.2, 29.89, -13.22) },
@@ -64,13 +68,21 @@ export const haus2Og: FloorPlan = {
     { key: "wc-h", name: "WC Herren", label: "WC-H", number: "225", kind: "wc", poly: rect(38.11, -17.86, 42.62, -15.2) },
     { key: "wc-d", name: "WC Damen", label: "WC-D", number: "226", kind: "wc", poly: rect(42.62, -17.86, 48.8, -15.2) },
     { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "227", kind: "lager", poly: rect(48.8, -17.86, 53.2, -15.2) },
-    { key: "vorbereitung", name: "Vorbereitung", number: "228", kind: "lager", poly: rect(53.2, -17.86, 58.8, -15.2) },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "234", kind: "unterricht", poly: rect(27.45, -25.12, 33.75, -19.23) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "233", kind: "unterricht", poly: rect(33.75, -25.12, 40.56, -19.23) },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "232", kind: "unterricht", poly: rect(40.56, -25.12, 47.19, -19.23) },
-    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "231", kind: "unterricht", poly: rect(47.19, -25.12, 54.04, -19.23) },
-    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "230", kind: "unterricht", poly: [[54.04, -25.12], [61.39, -25.12], [61.39, -20.16], [58.8, -20.16], [58.8, -19.23], [54.04, -19.23]] },
-    { key: "treppenraum", name: "Treppenraum", kind: "treppe", poly: [[23.39, -20.02], [27.45, -20.02], [27.45, -25.12], [27.94, -25.12], [27.94, -28.26], [23.39, -28.26]] },
+    { key: "vorbereitung", name: "Vorbereitung", number: "228", kind: "lager", poly: rect(53.2, -17.86, 57.62, -15.2) },
+    {
+      key: "vorraum-ost",
+      name: "Vorraum am Verbindungsgang (früheres Treppenhaus Ost)",
+      label: "Vorraum",
+      kind: "flur",
+      description: "Vorraum zwischen dem Flur von Haus 2 und dem Verbindungsgang nach Haus 5. Die Treppe Ost gibt es im Obergeschoss nicht mehr: hinter einer halbhohen Mauer ist es offen bis ins Erdgeschoss.",
+      poly: rect(57.62, -20.16, 61.39, -17.86),
+    },
+    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "234", kind: "unterricht", poly: rect(27.45, -25.12, 33.75, -20.16) },
+    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "233", kind: "unterricht", poly: rect(33.75, -25.12, 40.56, -20.16) },
+    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "232", kind: "unterricht", poly: rect(40.56, -25.12, 47.19, -20.16) },
+    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "231", kind: "unterricht", poly: rect(47.19, -25.12, 54.04, -20.16) },
+    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "230", kind: "unterricht", poly: rect(54.04, -25.12, 61.39, -20.16) },
+    { key: "treppenraum", name: "Treppenraum", kind: "treppe", poly: [[23.39, -20.16], [27.45, -20.16], [27.45, -25.12], [27.94, -25.12], [27.94, -28.26], [23.39, -28.26]] },
     { key: "technik-aula", name: "Technik Aula", label: "Technik", kind: "technik", poly: rect(19.42, -28.26, 23.39, -25.12) },
     { key: "aula", name: "Aula", number: "236", kind: "halle", poly: rect(19.42, -37.66, 27.94, -28.26) },
     {
@@ -82,7 +94,7 @@ export const haus2Og: FloorPlan = {
     },
   ],
   // Treppe Ost gibt es im OG nicht mehr: halbhohe Mauer, dahinter offen bis ins EG (Treppenhaus Ost)
-  voids: [{ poly: rect(58.8, -17.86, 61.39, -15.2), label: "Luftraum" }],
+  voids: [{ poly: rect(57.62, -17.86, 61.39, -15.2), label: "Luftraum" }],
   doors: [
     // Türen 12/2026 nach …_Plan1v3_Ausschnitt.jpg nachgemessen (je Raum zwischen den Wänden interpoliert):
     // Bandseite jeweils im Osten; Kopierraum, 220 und die Treppenhaustür schlagen in Fluchtrichtung auf.
@@ -95,13 +107,14 @@ export const haus2Og: FloorPlan = {
     { hinge: [47.94, -17.86], close: [47.12, -17.86], into: [0, 1] }, // WC-D (am Ostende des Raums)
     { hinge: [52.62, -17.86], close: [51.86, -17.86], into: [0, 1] }, // Lehrmittel 2
     { hinge: [56.41, -17.86], close: [55.64, -17.86], into: [0, 1] }, // Vorbereitung
-    { hinge: [29.51, -19.23], close: [28.7, -19.23], into: [0, 1] }, // Unterricht 1
-    { hinge: [35.96, -19.23], close: [35.08, -19.23], into: [0, 1] }, // Unterricht 2
-    { hinge: [42.71, -19.23], close: [41.86, -19.23], into: [0, 1] }, // Unterricht 3
-    { hinge: [49.38, -19.23], close: [48.5, -19.23], into: [0, 1] }, // Unterricht 4
-    { hinge: [56.27, -19.23], close: [55.37, -19.23], into: [0, 1] }, // Unterricht 5
-    { hinge: [24.55, -20.02], close: [25.4, -20.02], into: [0, -1] }, // Flur → Treppenraum
-    { hinge: [26.25, -20.02], close: [25.4, -20.02], into: [0, -1] },
+    { hinge: [57.62, -19.95], close: [57.62, -19.1], into: [1, 0] }, // Flur → Vorraum am Verbindungsgang (Plan 2026)
+    { hinge: [29.51, -20.16], close: [28.7, -20.16], into: [0, 1] }, // Unterricht 1
+    { hinge: [35.96, -20.16], close: [35.08, -20.16], into: [0, 1] }, // Unterricht 2
+    { hinge: [42.71, -20.16], close: [41.86, -20.16], into: [0, 1] }, // Unterricht 3
+    { hinge: [49.38, -20.16], close: [48.5, -20.16], into: [0, 1] }, // Unterricht 4
+    { hinge: [56.27, -20.16], close: [55.37, -20.16], into: [0, 1] }, // Unterricht 5
+    { hinge: [24.55, -20.16], close: [25.4, -20.16], into: [0, -1] }, // Flur → Treppenraum
+    { hinge: [26.25, -20.16], close: [25.4, -20.16], into: [0, -1] },
     { hinge: [23.39, -26.4], close: [23.39, -27.2], into: [-1, 0] }, // Technik Aula
     { hinge: [24.4, -28.26], close: [25.3, -28.26], into: [0, -1] }, // Aula
     { hinge: [26.2, -28.26], close: [25.3, -28.26], into: [0, -1] },
@@ -121,7 +134,7 @@ export const haus2Og: FloorPlan = {
   ],
   walls: [
     // halbhohe Mauer zum Luftraum über dem Treppenhaus Ost
-    [[58.8, -17.86], [61.39, -17.86]],
+    [[57.62, -17.86], [61.39, -17.86]],
   ],
   // Bühnenkante: dünne Linie statt Wand (nur neben der Seitentür ein kurzes Wandstück)
   openings: [[[19.57, -37.66], [26.35, -37.66]], [[61.39, -20.14], [61.39, -18.94]]],

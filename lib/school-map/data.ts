@@ -126,8 +126,8 @@ const baseBuildings: BuildingData[] = [
       },
       3: {
         description:
-          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, ein großer, durch eine mobile Trennwand teilbarer Gruppen- und Konferenzraum, ein Lehrerzimmer mit Teeküche, die Sofaecke am Flur und Toiletten. Ein Verbindungsgang mit Treppe führt hinüber zu Haus 2. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
-        rooms: ["Informatik (255)", "Gruppenraum", "Konferenzraum", "Lehrerzimmer mit Teeküche", "Sofaecke („Temu-Sofa“)", "Technikraum", "Toiletten", "Verbindungsgang zu Haus 2"],
+          "Im Obergeschoss von Haus 5 liegen der Informatikraum 255, zwei Unterrichtsräume mit mobiler Trennwand, ein Lehrerzimmer mit Teeküche, eine Sammlung, die Sofaecke am Flur, Toiletten sowie Elektro- und Heizungsraum. Ein Verbindungsgang mit Rampe und Treppe führt hinüber zu Haus 2. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
+        rooms: ["Informatik (255)", "Allg. Unterricht (West)", "Allg. Unterricht (Ost)", "Lehrerzimmer mit Teeküche", "Sammlung", "Sofaecke („Temu-Sofa“)", "Elektro", "Heizung", "Toiletten", "Verbindungsgang zu Haus 2"],
       },
     },
   },
