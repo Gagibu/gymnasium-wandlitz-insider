@@ -215,12 +215,17 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Raumnummer, dann Beschreibung); Raumliste der Gebäude anklickbar
 - [x] M20c Hof 1 am Kelleranbau von Haus 1 ohne Lücken und Überschneidungen
 - [x] M20d Grünflächen mit dem Infrarot-Luftbild nachgezogen
+- [x] M21a Tore aus den Wegen abgeleitet, die den Zaun kreuzen; Prüfregel T (siehe 13.3 N1)
+- [x] M21b Navigation: Raumgraph, Ebenenwechsel, Außenraster, A*, ohne Treppen, Fluchttreppen gesperrt (13.3 N2)
+- [x] M21c Routenplanung in der Karte: Start/Ziel, Route auf der Karte, Schritte, Link (13.3 N3)
+- [x] M21d Recherche Verbesserungen/Stabilität (13.5) und erste Stabilitäts-Korrekturen
+- [ ] M22 Umgebungskarte und Ortssuche (Lauf 2, 13.4)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
 Fortsetzungen laufen als geplante Starts direkt im Chat des Nutzers (Opus 5.5, Aufwand „Extra hoch“, Auto-Modus) –
-zuletzt am 07.12.2026 ab 01:03 Uhr; nächster Lauf am 09.12.2026 um 01:54 Uhr mit dem Plan in 12 (läuft nur, solange
-diese Chat-Sitzung offen ist). Der Lauf am 06.12. um 03:53 blieb an einer Berechtigungsabfrage hängen, weil die
+zuletzt am 09.12.2026 ab 01:54 Uhr (Plan in 12); nächster Lauf am 10.12.2026 um 03:33 Uhr mit dem Plan in 13.4
+(CronCreate in dieser Sitzung, läuft nur, solange diese Chat-Sitzung offen ist). Der Lauf am 06.12. um 03:53 blieb an einer Berechtigungsabfrage hängen, weil die
 damalige geplante Aufgabe mit anderen Einstellungen startete.
 Ablauf jeder Sitzung:
 1. Diese Datei vollständig lesen, `git status` und `git log --oneline -10` prüfen.
@@ -753,6 +758,35 @@ Ablauf jeder Sitzung:
     auch der Schwerpunkt innen liegen (Karte und Prüfung gleich). Prüfung ohne Befunde, tsc und ESLint sauber.
     Übrig ohne Fläche: gepflasterte Bereiche (siehe 11) und schmale Reste an Wegen.
 
+- 09./10.12.2026: Lauf 1 des Auftrags in 13 (ab 23:30 Uhr).
+  - N1 (6993e2c): Die Tore entstehen jetzt aus den Wegen und Zufahrten, die den Zaun kreuzen (bzw. der Zaunkante der
+    Wirtschaftshof-Einfahrt); dadurch liegen sie immer genau auf dem Zaun und genau so breit wie der Weg. Dafür die
+    Zufahrt an der Sprintbahn, den Parkplatz Süd, den Weg vom Parkplatz an der Sporthalle (Knick innen statt am Zaun)
+    und eine Ecke des Parkplatzes an der Sporthalle angepasst. Neue Prüfregel T: Torenden auf dem Zaun, Wege kreuzen
+    den Zaun nur in Toren und mit beiden Kanten an den Torenden, keine Fläche liegt auf beiden Seiten des Zauns.
+  - N2 (f3d4d6c): Navigationskern in `lib/school-map/nav/` – `graph.ts` (213 Räume, 544 Wegpunkte, 36 Ausgänge,
+    Außenraster 428 × 358 Felder), `links.ts` (10 Ebenenwechsel, Durchgänge ohne Tür, Räume mit Stufen), `geometry.ts`
+    (kürzester Weg im Raum), `route.ts` (A*, Wegbeschreibung). Annahmen: Treppenhaus Haus 1 OG zum Flur offen;
+    Aufzüge öffnen zur längsten gemeinsamen Wand mit Flur/Foyer/Treppenraum; das Stufenband im Gang unter dem Foyer
+    (Haus 1 UG) trennt Cafeteria- und Verbinder-Seite für Rollstühle; Stufen ohne Rampe im Verbindungsgang Haus 5 EG,
+    vor der Heizung und an der Bühne. Ohne Treppen nicht erreichbar (28 Räume): Haus 2 UG, Verbinder UG, Haus 5 OG,
+    Südteil des Gangs in Haus 1 UG (WC Damen, Putzmittelraum). `check:schulplan` prüft jetzt auch die Navigation
+    (`tools/schulplan/check-navigation.ts`): Erreichbarkeit, Ausgänge, Ebenenwechsel, Fluchttreppen, 7 Beispielrouten,
+    Rechenzeit (Aufbau ≈ 0,1–0,15 s, Route ≤ 0,07 s).
+  - N3 (d44d66d): Routenplanung in der Karte (`components/school-map-route.tsx`): Routen-Knopf an der Karte, „Route
+    hierher“/„Von hier“ in den Details, Start/Ziel als Suchfelder oder aus der Auswahl auf der Karte („Als Start“/„Als
+    Ziel“), Tauschen, „Ohne Treppen (Aufzug)“, Dauer/Länge/Ebenenwechsel, Schrittliste (antippen = Ebene zeigen und
+    das Stück bis zum nächsten Schritt ins Bild holen). Auf der Karte: aktuelle Ebene und Außenwege kräftig blau,
+    andere Ebenen blass gestrichelt, Marken für Treppe (↑/↓) und Aufzug (↕), Start grün, Ziel als roter Stecknadelkopf
+    (auf anderen Ebenen blass). Die Route wird nach der Berechnung und nach dem Wechsel ins/aus dem Vollbild eingepasst.
+    Der Navigationscode wird erst beim ersten Bedarf geladen. Link: `?von=…&nach=…&ohne-treppen=1`. Geprüft im
+    Browser (eingebettet, Vollbild, Handy 375 × 812), keine Konsolenfehler.
+  - N4 (d48b2f6 + 13.5): Recherche; sofort umgesetzt: Mausrad in Zeilen/Seiten (Firefox) wird in Pixel umgerechnet,
+    Trackpad-Pinch (Mausrad mit Strg) zoomt passend, ein Schritt höchstens Faktor e^0,5; Safaris Pinch-Gesten
+    (`gesturestart/-change/-end`) zoomen die Karte statt der Seite; Fehlergrenze um die Karte
+    (`components/school-map-boundary.tsx`); Fehler beim Rechnen der Route werden zur Meldung. Bei Zoom 5 ist die Schrift
+    in Chrome trotz `will-change: transform` scharf (geprüft).
+
 ## 11. Offene Fragen
 
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
@@ -775,6 +809,18 @@ Ablauf jeder Sitzung:
   rund 380 m², kaum Bewuchs). Gehört die Pflasterfläche zu Hof 2 oder ist sie ein eigener Platz, und ist der Streifen
   ein Weg?
 - **Rasenstück an der Feldschule:** Im Luftbild liegen darauf etwa fünf runde helle Gebilde – Sitzsteine, Beete, Kunst?
+- Zum Streifen zwischen Sprintbahn und Parkplatz Süd (oben): Seit N1 liegt dort die „Zufahrt an der Sprintbahn“ (vom Tor
+  an der Prenzlauer Chaussee zum Parkplatz); der Rest des Streifens bleibt offen.
+- **Tor am Langen Grund (Nordost):** Es folgt seit N1 genau der Einfahrt des Wirtschaftshofs (7,9 Einheiten breit) –
+  stimmt die Breite vor Ort?
+- **Navigation (seit N2/N3), bitte vor Ort prüfen:**
+  - Nur die zwei Fluchttreppen (Außentreppe West an Haus 1, Außentreppe an der Aula) sind gesperrt. Dürfen andere
+    Notausgänge im Alltag benutzt werden (z. B. der Westausgang von Haus 3 mit der Außentreppe am Notausgang, den
+    Routen von der Sporthalle zur Cafeteria nehmen)? Falls nicht: Türen mit `emergency: true` markieren.
+  - Ist das Treppenhaus in Haus 1 OG zum Flur hin offen (im Plan keine Tür)?
+  - Auf welcher Seite haben die Aufzüge ihre Türen (angenommen: zur längsten Wand am Flur/Foyer/Treppenraum)?
+  - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG) oder im Verbindungsgang Haus 5 EG? Ohne
+    Rampe sind WC Damen und Putzmittelraum im UG sowie der Weg Haus 2 ↔ Haus 5 innen nicht stufenlos.
 
 ### Geklärt (Antworten des Nutzers vom 09.12.2026)
 - Sporttrakt: Der überdachte Gang auf Ebene 1 als Dachfläche und der Sporttrakt im OG in der Größe von `haus25` passen.
@@ -944,16 +990,16 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
   (ODbL: Namensnennung „© OpenStreetMap-Mitwirkende“). Schulergebnisse immer zuerst.
 
 ### 13.3 Lauf 1 (09.12.2026, ab 23:30)
-- [ ] N1 Tore und Ausfahrten: Lage jedes Tors zum Zaun und zum Weg/zur Zufahrt messen, gerade ziehen, Tore genau auf
+- [x] N1 Tore und Ausfahrten: Lage jedes Tors zum Zaun und zum Weg/zur Zufahrt messen, gerade ziehen, Tore genau auf
   den Zaun und mittig auf den Weg legen, Breite = Wegbreite; neue Regel in `check-geometry.ts` (Tor liegt auf dem Zaun,
   ein Weg kreuzt den Zaun nur in einem Tor).
-- [ ] N2 Navigationskern `lib/school-map/nav/` (Graph, Ebenen-Tabelle, Außenraster, A*, barrierefrei, Notfall-Sperre)
+- [x] N2 Navigationskern `lib/school-map/nav/` (Graph, Ebenen-Tabelle, Außenraster, A*, barrierefrei, Notfall-Sperre)
   + Prüfung in `check:schulplan`.
-- [ ] N3 Navigation in der Oberfläche: „Route hierher“ / „Von hier“ in den Details, Routenleiste mit Start/Ziel
+- [x] N3 Navigation in der Oberfläche: „Route hierher“ / „Von hier“ in den Details, Routenleiste mit Start/Ziel
   (Suche), Tauschen, barrierefrei; Route auf der Karte (aktuelle Ebene kräftig, andere Ebenen blass), Wechsel-Marken
   („Treppe hinauf zu Ebene 2“), Schrittliste (antippen = Ebene wechseln und hinzoomen), Länge und Gehzeit, Link teilen
   (`?von=…&nach=…`).
-- [ ] N4 Recherche: Verbesserungen und Stabilität (Web) → Liste in 13.5 mit Bewertung.
+- [x] N4 Recherche: Verbesserungen und Stabilität (Web) → Liste in 13.5 mit Bewertung.
 - Nach jedem Punkt: tsc, ESLint, Prüfung, Browser, Protokoll, committen, pushen.
 
 ### 13.4 Lauf 2 (10.12.2026, ab 03:33)
@@ -970,5 +1016,65 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
 - Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der
   Umgebungskarte, Raum-Belegung/Stundenplan-Anbindung nur als Idee.
 
-### 13.5 Recherche-Ergebnisse
-(wird in N4 gefüllt)
+### 13.5 Recherche-Ergebnisse (N4, 10.12.2026)
+Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** = nur vormerken. Status: ✓ umgesetzt,
+→ U4/U5 = Vorschlag für Lauf 2.
+
+**Verbesserungen am Plan**
+1. **„Hier bin ich“ per Link/QR-Code** (hoch, → U4): Wegweiser-Systeme setzen den Startpunkt ohne GPS über QR-Codes
+   an Eingängen und Knotenpunkten [1][2]. Der Link `?von=<Raum>` funktioniert schon (öffnet die Routenleiste mit
+   Start). Fehlt: Knopf „Link teilen“ (Web Share API, sonst kopieren) in der Routenleiste; eine Liste fertiger Links für
+   Eingänge/Treppenhäuser in `docs/schulplan/` (QR-Codes erzeugt die Schule mit einem beliebigen Generator).
+2. **Suche mit Synonymen und Tippfehlern** (hoch, → U3): Wegweiser-Suchen sollen Alltagswörter verstehen
+   („Toilette/Klo/WC“), Autovervollständigung und unscharfe Treffer bieten [2]. Synonymtabelle (WC, Sekretariat/Büro,
+   Turnhalle/Sporthalle, Mensa/Essen/Cafeteria, Lehrerzimmer, Hausmeister …) und einfache Tippfehler-Toleranz
+   zusammen mit der Ortssuche.
+3. **Wegbeschreibung in Einzelschritten mit Richtung** (mittel, → U4 falls Zeit): Die W3C-Hinweise zur kognitiven
+   Barrierefreiheit empfehlen einzelne Handlungsschritte, wenig auf einmal und mehrere Formen (Text + Karte) [3]. Text
+   und Karte gibt es; ergänzen: „links/rechts“ aus dem Winkel der Route an Türen und Treppen, Landmarken („am Ende des
+   Flurs“).
+4. **Stufenlose Route** (hoch, ✓ N2/N3): Richtlinien für digitale Wegweiser verlangen rollstuhlgerechte, stufenlose
+   Wege [4]; Forschung zeigt, dass gerade das in Navi-Systemen oft fehlt [5]. Umgesetzt mit Aufzügen und Räumen mit
+   Stufen; die Rampen-/Türfragen stehen in 11.
+5. **Sensible Räume verallgemeinern** (Idee, Frage in 11 nötig): Die ETH Zürich zeigt kritische Räume in der
+   öffentlichen Karte nur verallgemeinert [6]. Bei uns z. B. Brandmeldezentrale, Heizung, Technik, Archiv – in Suche
+   und Navigation ausblenden? (Entscheidung der Schule.)
+6. **Pflege bei Umbau/Umzug** (mittel, ✓ teilweise): Karten müssen bei Umbau und Umzügen nachgezogen werden [2].
+   `npm run check:schulplan` prüft Geometrie und Navigation; ergänzen: „Stand der Karte“ in der Legende/Details.
+7. Ideen: Raumbelegung/Vertretungsplan anbinden, Kiosk-Ansicht im Foyer, Route drucken.
+
+**Stabilität**
+1. **Erst rendern, wenn die Ansicht ruht** (✓ seit M19b): genau das empfiehlt Felt für große Karten [7].
+2. **Unschärfe durch `will-change: transform`** (geprüft, kein Handlungsbedarf): Chrome rastert Ebenen mit
+   `will-change` beim Skalieren nicht neu, Inhalt kann unscharf werden; Abhilfe wäre `will-change` nur während der
+   Geste [8]. Bei Zoom 5 war die Schrift in Chrome scharf (nach der Ruhepause rendert React neu). Firefox kann nach
+   Transformationen in „niedriger Qualität“ hängen bleiben [9] – in Firefox ansehen (→ U5, falls ein Firefox da ist).
+3. **Mausrad-Einheiten** (✓ d48b2f6): Firefox liefert beim Mausrad teils Zeilen statt Pixel, Trackpad-Pinch kommt als
+   Mausrad mit Strg [10][11]; jetzt umgerechnet und begrenzt.
+4. **Safari-Pinch** (✓ d48b2f6): Safari meldet Trackpad-Pinch als eigene Gesten und zoomt sonst die Seite [12]; jetzt
+   abgefangen. Die Safari-Tab-Übersicht per Pinch lässt sich laut WebKit-Fehlerbericht nicht immer verhindern [13].
+5. **Ein Transform je Bild** (mittel, → U5): Bei Pinch-Gesten zittert die Karte, wenn die beiden Finger in
+   verschiedenen Bildern ankommen; empfohlen: letzte Fingerpositionen merken und einmal je `requestAnimationFrame`
+   anwenden, Gesten bei `pointerup/-cancel` sicher beenden [14][15]. Heute: Transform bei jedem Touch-Ereignis.
+6. **Fehlergrenze** (✓ d48b2f6): eine Fehlergrenze nur um die Karte statt des ganzen Segments [16].
+7. **Kachel-Ebene (Lauf 2)**: Kacheln erst nach der Geste nachladen, Zahl der `<image>`-Knoten begrenzen; bei vielen
+   Elementen wäre Canvas der nächste Schritt [7].
+8. Navigationsgraph (≈ 0,1–0,15 s beim ersten Mal) bleibt im Hauptthread; erst bei deutlich mehr Daten in einen Web
+   Worker.
+
+Quellen: [1] https://mazemap.com/post/indoor-navigation-campuses ·
+[2] https://digitalsignage.com/digital_signage/docs/kiosk/wayfinding-interactive-directories ·
+[3] https://www.w3.org/TR/coga-wayfinding/ ·
+[4] https://inclusive.sa.gov.au/resources/state-authority-resources/accessible-wayfinding-and-signage/digital-wayfinding-guidelines ·
+[5] https://arxiv.org/abs/2602.13233 ·
+[6] https://www.esri.com/about/newsroom/arcwatch/swiss-university-enhances-accessibility-with-indoor-gis-technology ·
+[7] https://felt.com/blog/from-svg-to-canvas-part-1-making-felt-faster ·
+[8] https://developer.chrome.com/blog/re-rastering-composite ·
+[9] https://github.com/zcreativelabs/react-simple-maps/issues/382 ·
+[10] https://developer.mozilla.org/docs/Web/API/WheelEvent/deltaMode ·
+[11] https://developer.mozilla.org/en-us/docs/web/events/wheel ·
+[12] https://bugs.webkit.org/show_bug.cgi?id=195052 ·
+[13] https://bugs.webkit.org/show_bug.cgi?id=233141 ·
+[14] https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events/Pinch_zoom_gestures ·
+[15] https://dev.to/danburzo/pinch-me-i-m-zooming-gestures-in-the-dom-a0e ·
+[16] https://nextjs.org/docs/app/getting-started/error-handling
