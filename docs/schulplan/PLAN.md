@@ -612,6 +612,23 @@ Ablauf jeder Sitzung:
   passt. Neu: Speiseraum (x 34,2 … 42,08, Nordhälfte), Flur nach Osten mit Ausgang Ost, Kiosk, Umkleide und zwei WCs
   in der Südostecke; die Halle mit den Stützen (Cafeteria 002) reicht bis zur Flurtür bei x 36,1. Türen nach dem
   Plan, die Kiosktür ist angenommen (auf dem Foto verdeckt). Feuerlöscher und Brandmelder am Ostflur ergänzt.
+- 09.12.2026 (01:54, geplanter Lauf nach 12): Schritt 0 – Grundlinie mit sichtbarem Browserbereich, gleiche Methode
+  wie 12.1: Zoom 0,5 (306 Knoten) Median 6,8 ms, 90 % 32,2 ms, max. 38 ms; Zoom 4,2 (515 Knoten) Median 12,4 ms,
+  90 % 61,4 ms, max. 98 ms. Bildabstände per `requestAnimationFrame` nicht messbar: Das Fenster war nicht im
+  Vordergrund, der Browser gab nur etwa ein Bild pro Sekunde. Ab Schritt 1 wird `requestAnimationFrame` während der
+  Messung durch einen sofortigen Takt (MessageChannel) ersetzt, damit gebündelte Arbeit mitgezählt wird.
+  - Stolperstein beim Testen: Der Service Worker der App (`public/sw.js`) liefert `/_next/…`-Dateien „cache-first“.
+    Im Dev-Modus haben die Chunks feste Namen, daher lief im Browser alter Code (Hydration-Fehler, Server neu, Client
+    alt). Abhilfe beim Testen: `caches.delete('gw-insider-v1')` und neu laden. In Produktion sind die Namen gehasht,
+    dort tritt das nicht auf (siehe 11).
+- 09.12.2026: M19a Schnelle Gewinne. Gebäudeformen nur noch mit `transition-colors` (vorher `transition-all`, das bei
+  jedem Zoomschritt die Strichstärke 200 ms lang animierte); Strichstärke der Gebäudeumrisse als
+  `calc(1,2px / var(--map-zoom))` – die Variable sitzt nur an den beiden Gruppen der Gebäudeformen, nicht am ganzen
+  SVG (sonst müsste jeder Zoomschritt alle Knoten neu stylen); `renderBuildingShape` braucht keinen Zoom mehr;
+  Straßenbeschriftungen in einem Durchlauf statt rekursiv; `commitView` setzt die Ansicht sofort in `viewRef` und
+  rendert höchstens einmal pro Bild (`requestAnimationFrame`). Messung (3 Läufe, Spanne): Zoom 0,5 Median 7,6–13,9 ms,
+  90 % 21–35 ms; Zoom 4,2 Median 13–16 ms, 90 % 33–56 ms. Der Dev-Modus streut stark; der große Gewinn soll aus
+  Schritt 2 kommen (kein React-Render während der Geste). Strichstärke bei Zoom 4,233 geprüft: 0,2835 px = 1,2/4,233.
 
 ## 11. Offene Fragen
 
@@ -633,6 +650,9 @@ Ablauf jeder Sitzung:
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
   Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
+- **Service Worker im Dev-Modus:** `public/sw.js` liefert `/_next/…` „cache-first“; im Dev-Modus (feste Chunk-Namen)
+  bleibt dadurch alter Code im Browser hängen. Vorschlag: den Service Worker nur in Produktion registrieren oder
+  `/_next/` dort „network-first“ laden – nicht Teil dieses Umbaus, braucht die Entscheidung des Nutzers.
 
 ### Geklärt (Antworten des Nutzers vom 08.12.2026)
 - Haus 5 OG (Fluchtplan 2026): Elektro, Heizung, zweimal Allg. Unterricht, Sammlung, Lehrerzimmer, Informatik;
@@ -730,7 +750,7 @@ Rahmen: keine neuen Abhängigkeiten ohne Rückfrage (Downloads brauchen die Zust
 gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; nach `npx tsc --noEmit` immer
 `git checkout -- tsconfig.tsbuildinfo`.
 
-- [ ] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
+- [x] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
 - [ ] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
 - [ ] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
 - [ ] M19d Geometrie-Prüfung `npm run check:schulplan`

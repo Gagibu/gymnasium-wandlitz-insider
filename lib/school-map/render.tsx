@@ -11,12 +11,16 @@ import { SAFETY_ICONS } from "./safety-icons"
 // colour behind the map (set as --map-bg on the map's svg: card inline, page background in fullscreen)
 export const MAP_BACKGROUND = "var(--map-bg, var(--card))"
 
+// The current zoom as a CSS variable, set on the group of building shapes only (not on the whole map, so a zoom
+// step restyles just that group): outline widths follow the zoom without React touching every element.
+export const MAP_ZOOM_VAR = "--map-zoom"
+const perZoom = (px: number) => `calc(${px}px / var(${MAP_ZOOM_VAR}, 1))`
+
 type Args = {
   building: BuildingData
   mode: RenderMode
   floor: Floor
   selected: BuildingId | null
-  zoom: number
   // map rotation (degrees, clockwise) – signs stay upright
   rotation?: number
   onSelect: (id: BuildingId) => void
@@ -28,16 +32,20 @@ export const uprightAngle = (angle: number, rotation: number) => {
   return screen > 90 || screen <= -90 ? angle + 180 : angle
 }
 
+// only the colours fade (hover, selection); a transition on every property would also animate the outline width
+// on each zoom step
+const SHAPE_BASE = "transition-colors duration-200 outline-none"
+
 export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   switch (mode) {
     case "disabled":
-      return cn("transition-all duration-200 outline-none", "fill-transparent stroke-muted-foreground/50")
+      return cn(SHAPE_BASE, "fill-transparent stroke-muted-foreground/50")
     case "visible":
-      return cn("transition-all duration-200 outline-none", "fill-transparent stroke-foreground", clickable ? "hover:fill-primary/10 hover:stroke-primary" : null)
+      return cn(SHAPE_BASE, "fill-transparent stroke-foreground", clickable ? "hover:fill-primary/10 hover:stroke-primary" : null)
     case "hidden":
-      return cn("transition-all duration-200 outline-none", "fill-transparent stroke-transparent", clickable ? "hover:fill-primary/10 hover:stroke-primary" : null)
+      return cn(SHAPE_BASE, "fill-transparent stroke-transparent", clickable ? "hover:fill-primary/10 hover:stroke-primary" : null)
     case "selected":
-      return cn("transition-all duration-200 outline-none", "fill-primary/30 stroke-primary")
+      return cn(SHAPE_BASE, "fill-primary/30 stroke-primary")
   }
 }
 
@@ -105,7 +113,7 @@ const shouldRenderShapeInMode = (building: BuildingData, floor: Floor, selected:
   return state.visual === mode
 }
 
-export function renderBuildingShape({ building, mode, floor, selected, zoom, rotation = 0, onSelect }: Args) {
+export function renderBuildingShape({ building, mode, floor, selected, rotation = 0, onSelect }: Args) {
   if (!shouldRenderShapeInMode(building, floor, selected, mode)) return null
 
   const state = building.floors[floor]
@@ -121,8 +129,8 @@ export function renderBuildingShape({ building, mode, floor, selected, zoom, rot
         ? PLAN_STYLE.exteriorEdge
         : PLAN_STYLE.interiorWall
     : isSelected
-      ? (STROKE_WIDTH * 1.35) / zoom
-      : STROKE_WIDTH / zoom
+      ? perZoom(STROKE_WIDTH * 1.35)
+      : perZoom(STROKE_WIDTH)
   const interactive = clickable && mode !== "disabled"
   const pointerClass = interactive ? "cursor-pointer pointer-events-auto" : "pointer-events-none"
 
@@ -378,11 +386,15 @@ type OutdoorLabelArgs = {
   unitsPerPx: number
 }
 
-// greedy choice of street labels: a label is kept when it is far enough from every kept label before it
-const keptStreetLabel = (labels: [number, number][], index: number, room: number): boolean =>
-  labels
-    .slice(0, index)
-    .every(([px, py], j) => !keptStreetLabel(labels, j, room) || Math.hypot(px - labels[index][0], py - labels[index][1]) >= room)
+// greedy choice of street labels in one pass: a label is kept when it is far enough from every kept label before it
+const keptStreetLabels = (labels: [number, number][], room: number): boolean[] => {
+  const kept: [number, number][] = []
+  return labels.map(([x, y]) => {
+    const free = kept.every(([px, py]) => Math.hypot(px - x, py - y) >= room)
+    if (free) kept.push([x, y])
+    return free
+  })
+}
 
 // square sign ("P", "F") at a map point, upright and constant in size on screen
 function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], rotation: number, u: number) {
@@ -403,18 +415,16 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
   if (!(u > 0) || !Number.isFinite(u)) return null
   return (
     <g className="pointer-events-none select-none" aria-hidden="true">
-      {outdoorShapes.flatMap((shape) =>
-        shape.labels.map(([x, y], i) => {
+      {outdoorShapes.flatMap((shape) => {
+        // a repeat of a street name needs room for the text plus a gap to every name shown before it
+        const streetSize = OUTDOOR_STYLE.streetLabelPx * u
+        const kept = shape.kind === "strasse" ? keptStreetLabels(shape.labels, shape.label.length * streetSize * 0.6 * 1.6) : []
+        return shape.labels.map(([x, y], i) => {
           const key = `${shape.id}-${i}`
           if (shape.kind === "parkplatz") return renderSign(key, "parkplatz", [x, y], rotation, u)
           if (shape.kind === "strasse") {
-            const size = OUTDOOR_STYLE.streetLabelPx * u
-            // a repeat of the name needs room for the text plus a gap to every name shown before it
-            const room = shape.label.length * size * 0.6 * 1.6
-            const crowded = shape.labels
-              .slice(0, i)
-              .some(([px, py], j) => keptStreetLabel(shape.labels, j, room) && Math.hypot(px - x, py - y) < room)
-            if (crowded) return null
+            if (!kept[i]) return null
+            const size = streetSize
             return (
               <text
                 key={key}
@@ -448,7 +458,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
             </text>
           )
         })
-      )}
+      })}
       {outdoorShapes.map((shape) => (shape.sign ? renderSign(`${shape.id}-schild`, shape.sign.kind, shape.sign.at, rotation, u) : null))}
     </g>
   )

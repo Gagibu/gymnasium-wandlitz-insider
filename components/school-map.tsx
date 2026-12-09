@@ -48,6 +48,7 @@ import {
   renderOutdoorLabels,
   renderOutdoorMask,
   renderPlanGeometry,
+  MAP_ZOOM_VAR,
 } from "@/lib/school-map/render"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { DESIGN_EVENT } from "@/lib/design"
@@ -298,14 +299,27 @@ export function SchoolMap() {
     }
   }, [])
 
+  // The latest view lives in viewRef right away (the next gesture step builds on it); React renders it at most
+  // once per frame, however many wheel or touch events arrive in between.
+  const viewFrameRef = useRef<number | null>(null)
   const commitView = useCallback(
     (next: MapView) => {
       const v = { ...next, zoom: clampZoom(next.zoom) }
       const clamped = { ...v, pan: clampPan(v, getUnit()) }
       viewRef.current = clamped
-      setView(clamped)
+      if (viewFrameRef.current !== null) return
+      viewFrameRef.current = requestAnimationFrame(() => {
+        viewFrameRef.current = null
+        setView(viewRef.current)
+      })
     },
     [getUnit]
+  )
+  useEffect(
+    () => () => {
+      if (viewFrameRef.current !== null) cancelAnimationFrame(viewFrameRef.current)
+    },
+    []
   )
 
   const cancelAnimation = useCallback(() => {
@@ -880,6 +894,7 @@ export function SchoolMap() {
                 {renderOutdoorAreas({ maskId: outdoorMaskId, onSelect: handleSelect })}
                 {renderFootprints(floor)}
                 {renderOutdoorLabels({ rotation, unitsPerPx: unitPx > 0 ? 1 / (zoom * unitPx) : 0 })}
+                <g style={{ [MAP_ZOOM_VAR]: zoom } as React.CSSProperties}>
                 {buildings
                   .filter((b) => b.floors[floor].visual === "disabled")
                   .map((b) =>
@@ -888,7 +903,6 @@ export function SchoolMap() {
                       mode: "disabled",
                       floor,
                       selected,
-                      zoom,
                       onSelect: handleSelect,
                     })
                   )}
@@ -900,7 +914,6 @@ export function SchoolMap() {
                       mode: "visible",
                       floor,
                       selected,
-                      zoom,
                       onSelect: handleSelect,
                     })
                   )}
@@ -912,11 +925,12 @@ export function SchoolMap() {
                       mode: "hidden",
                       floor,
                       selected,
-                      zoom,
                       onSelect: handleSelect,
                     })
                   )}
+                </g>
                 {planGeometryByFloor[floor].map((g) => renderPlanGeometry(g, zoom, rotation))}
+                <g style={{ [MAP_ZOOM_VAR]: zoom } as React.CSSProperties}>
                 {showProtectiveEquipment &&
                   zoom >= PLAN_LOD.details &&
                   buildings
@@ -927,7 +941,6 @@ export function SchoolMap() {
                         mode: "visible",
                         floor,
                         selected,
-                        zoom,
                         rotation,
                         onSelect: handleSelect,
                       })
@@ -938,11 +951,11 @@ export function SchoolMap() {
                       mode: "selected",
                       floor,
                       selected,
-                      zoom,
                       rotation,
                       onSelect: handleSelect,
                     })
                   : null}
+                </g>
               </svg>
             </div>
             </div>
