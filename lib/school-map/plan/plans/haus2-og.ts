@@ -118,7 +118,7 @@ export const haus2Og: FloorPlan = {
     { hinge: [23.39, -26.4], close: [23.39, -27.2], into: [-1, 0] }, // Technik Aula
     { hinge: [24.4, -28.26], close: [25.3, -28.26], into: [0, -1] }, // Aula
     { hinge: [26.2, -28.26], close: [25.3, -28.26], into: [0, -1] },
-    { hinge: [19.42, -37.5], close: [19.42, -36.7], into: [-1, 0] }, // Notausgang Aula → Außentreppe
+    { hinge: [19.42, -37.5], close: [19.42, -36.7], into: [-1, 0], emergency: true }, // Notausgang Aula → Außentreppe
     { hinge: [27.7, -37.66], close: [26.5, -37.66], into: [0, 1] }, // Seitentür Aula ↔ Bühne (Ostecke)
     { hinge: [26.6, -40.3], close: [27.75, -40.3], into: [0, -1] }, // Hintertür der Bühne
   ],

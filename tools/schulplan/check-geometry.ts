@@ -22,6 +22,7 @@ import { buildings, buildingFootprints } from "../../lib/school-map/data"
 import { FENCE, GATES, OUTDOOR_AREAS, OUTDOOR_PATHS, STREETS, pathPolygon, streetPolygon } from "../../lib/school-map/outdoor"
 import { toMap } from "../../lib/school-map/plan/engine"
 import { FLOOR_PLANS, planFootprints } from "../../lib/school-map/plan/index"
+import { parsePath } from "../../lib/school-map/svg-path"
 import type { Floor } from "../../lib/school-map/types"
 
 type Vec = [number, number]
@@ -214,53 +215,6 @@ function components(m: Mask): Mask[] {
     parts.push(part)
   }
   return parts
-}
-
-// ---------- SVG paths of data.ts (absolute and relative M/L/H/V/Z; end points of A/C/Q) ----------
-
-function parsePath(d: string): Vec[][] {
-  const toks = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? []
-  const subs: Vec[][] = []
-  let cur: Vec[] = []
-  let x = 0
-  let y = 0
-  let sx = 0
-  let sy = 0
-  let cmd = ""
-  let i = 0
-  const num = () => +toks[i++]
-  while (i < toks.length) {
-    if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++]
-    const rel = cmd === cmd.toLowerCase()
-    const c = cmd.toUpperCase()
-    if (c === "Z") {
-      if (cur.length) subs.push(cur)
-      cur = []
-      x = sx
-      y = sy
-      continue
-    }
-    const skip = c === "A" ? 5 : c === "C" ? 4 : c === "Q" ? 2 : 0
-    i += skip
-    if (c === "H") x = rel ? x + num() : num()
-    else if (c === "V") y = rel ? y + num() : num()
-    else if ("MLACQ".includes(c)) {
-      const a = num()
-      const b = num()
-      x = rel ? x + a : a
-      y = rel ? y + b : b
-    } else throw new Error(`Pfadbefehl ${cmd} wird nicht unterstützt`)
-    if (c === "M") {
-      if (cur.length) subs.push(cur)
-      cur = []
-      sx = x
-      sy = y
-      cmd = rel ? "l" : "L"
-    }
-    cur.push([x, y])
-  }
-  if (cur.length) subs.push(cur)
-  return subs
 }
 
 // ---------- the map's shapes in map coordinates ----------

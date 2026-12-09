@@ -28,6 +28,7 @@ export const haus1Eg: FloorPlan = {
       label: "Treppe W",
       kind: "treppe",
       outside: true,
+      emergency: true,
       windows: false,
       description: "Außentreppe vor der Westwand von Haus 1: vom Notausgang am Westende des Flurs im Erdgeschoss führen ein paar Stufen nach Süden ins Freie, zwei Läufe nach Norden hinauf zum Obergeschoss.",
       poly: rect(-0.3, 4.78, 1.65, 10.33),

@@ -92,7 +92,7 @@ function inside(p: Vec, poly: Vec[]) {
 
 // Largest axis-aligned rectangle inside a rectilinear polygon (grid of its own coordinates),
 // so labels of L- or T-shaped rooms land in the room's main part instead of its bbox centre.
-function labelBox(poly: Vec[]) {
+export function labelBox(poly: Vec[]) {
   const xs = [...new Set(poly.map((p) => p[0]))].sort((a, b) => a - b)
   const ys = [...new Set(poly.map((p) => p[1]))].sort((a, b) => a - b)
   const cell = xs.slice(0, -1).map((x, i) => ys.slice(0, -1).map((y, j) => inside([(x + xs[i + 1]) / 2, (y + ys[j + 1]) / 2], poly)))

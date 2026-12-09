@@ -39,6 +39,8 @@ export interface PlanRoom {
   windows?: false | number
   // lies outside the building (exterior stair): drawn with a thin edge and a light tint instead of walls
   outside?: true
+  // escape stair, only for emergencies: the navigation never leads through it
+  emergency?: true
 }
 
 export interface PlanDoor {
@@ -47,6 +49,8 @@ export interface PlanDoor {
   close: Vec
   // direction the leaf swings into (local), e.g. [0, -1]
   into: Vec
+  // emergency exit onto an escape stair: the navigation never leads through it
+  emergency?: true
 }
 
 export interface PlanStair {
