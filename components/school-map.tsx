@@ -47,6 +47,7 @@ import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
 import { RouteLayer, RoutePlanner, formatDuration, routeKey, type RouteState } from "@/components/school-map-route"
 import type { Vec } from "@/lib/school-map/plan/types"
+import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
@@ -531,13 +532,17 @@ export function SchoolMap() {
     (e: WheelEvent) => {
       e.preventDefault()
       cancelAnimation()
+      // Werte in Pixel: Firefox meldet beim Mausrad teils Zeilen, selten kommen ganze Seiten
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (containerRef.current?.clientHeight ?? 800) : 1
       // Umschalt + Mausrad dreht die Karte um den Mauszeiger
       if (e.shiftKey) {
-        rotateBy((e.deltaY || e.deltaX) * 0.15, e.clientX, e.clientY)
+        rotateBy((e.deltaY || e.deltaX) * unit * 0.15, e.clientX, e.clientY)
         return
       }
-      const delta = -e.deltaY * 0.0015
-      zoomTowards(viewRef.current.zoom * (1 + delta), e.clientX, e.clientY)
+      // Trackpad-Pinch kommt als Mausrad mit Strg (Chrome, Edge, Firefox) – kleine Werte, also stärker gewichtet;
+      // ein einzelner Schritt zoomt höchstens um den Faktor e^0,5
+      const delta = Math.max(-0.5, Math.min(0.5, -e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0015)))
+      zoomTowards(viewRef.current.zoom * Math.exp(delta), e.clientX, e.clientY)
     },
     [cancelAnimation, rotateBy, zoomTowards]
   )
@@ -707,6 +712,39 @@ export function SchoolMap() {
     }
   }, [handleWheel, handleTouchStart, handleTouchMove, handleTouchEnd])
 
+  // Safari (macOS) meldet den Trackpad-Pinch als eigene Gesten-Ereignisse; ohne preventDefault zoomt es die ganze
+  // Seite. Auf Touch-Geräten zoomen die Touch-Ereignisse, dort werden die Gesten nur abgefangen.
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    let lastScale = 1
+    const start = (e: Event) => {
+      e.preventDefault()
+      lastScale = 1
+      cancelAnimation()
+    }
+    const change = (e: Event) => {
+      e.preventDefault()
+      const g = e as Event & { scale?: number; clientX?: number; clientY?: number }
+      if (pinchRef.current || touchPanRef.current || !g.scale || g.clientX === undefined || g.clientY === undefined) return
+      const ratio = g.scale / lastScale
+      lastScale = g.scale
+      zoomTowards(viewRef.current.zoom * ratio, g.clientX, g.clientY)
+    }
+    const end = (e: Event) => {
+      e.preventDefault()
+      flushView()
+    }
+    el.addEventListener("gesturestart", start)
+    el.addEventListener("gesturechange", change)
+    el.addEventListener("gestureend", end)
+    return () => {
+      el.removeEventListener("gesturestart", start)
+      el.removeEventListener("gesturechange", change)
+      el.removeEventListener("gestureend", end)
+    }
+  }, [cancelAnimation, flushView, zoomTowards])
+
   // Kompass: Tippen richtet nach Norden aus, Ziehen um den Kompass dreht die Karte frei.
   const handleCompassPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     cancelAnimation()
@@ -837,9 +875,16 @@ export function SchoolMap() {
     if (!isRouteOpen || !routeFrom || !routeTo) return
     let cancelled = false
     const timer = window.setTimeout(async () => {
-      const nav = await import("@/lib/school-map/nav")
-      if (cancelled) return
-      const result = nav.findRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+      // ein Fehler im Navigationscode (Laden oder Rechnen) wird zur Meldung im Routenfeld, nicht zum Hänger
+      let result: RouteResult
+      try {
+        const nav = await import("@/lib/school-map/nav")
+        if (cancelled) return
+        result = nav.findRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+      } catch (error) {
+        console.error("Navigation:", error)
+        result = { ok: false, error: "Die Route konnte nicht berechnet werden." }
+      }
       if (cancelled) return
       setRouteState({ key: routeKey(routeFrom, routeTo, stepFree), result })
       setActiveStep(null)

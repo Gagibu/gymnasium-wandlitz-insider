@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { SiteNavigation } from "@/components/site-navigation"
 import { SchoolMap } from "@/components/school-map"
+import { SchoolMapBoundary } from "@/components/school-map-boundary"
 
 export default function SchulplanPage() {
   return (
@@ -25,7 +26,9 @@ export default function SchulplanPage() {
           um nähere Informationen zu den Räumen und Bereichen zu erhalten.
         </p>
 
-        <SchoolMap />
+        <SchoolMapBoundary>
+          <SchoolMap />
+        </SchoolMapBoundary>
 
         {/* Footer */}
         <footer className="mt-12 pt-8 border-t border-border">
