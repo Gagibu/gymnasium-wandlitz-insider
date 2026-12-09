@@ -3,6 +3,7 @@
 
 import { floorLabels } from "../constants"
 import { buildingsById } from "../data"
+import { GROUND_METRES_PER_UNIT } from "../geo"
 import { OUTDOOR_ID_PREFIX } from "../outdoor"
 import type { Vec } from "../plan/types"
 import { parsePath } from "../svg-path"
@@ -10,8 +11,8 @@ import type { Floor } from "../types"
 import { dist, pathInPolygon, pathLength, pointInPolygon } from "./geometry"
 import { CELL, cellAt, cellCenter, nearestFreeCell, navGraph, type NavGraph } from "./graph"
 
-// one map unit is about 1.31 m (measured on the official aerial photo, see outdoor.ts)
-export const METRES_PER_UNIT = 1.31
+// metres on the ground per map unit (from the georeference, geo.ts)
+export const METRES_PER_UNIT = GROUND_METRES_PER_UNIT
 const WALK_SPEED = 1.25 // m/s
 const STAIR_SECONDS = 20
 const LIFT_SECONDS = 40

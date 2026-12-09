@@ -789,6 +789,15 @@ Ablauf jeder Sitzung:
   - Danach aus 13.5: Knopf „Teilen“ in der Routenleiste; Suche mit Synonymen („Klo“ → WC, „Fahrstuhl“ → Aufzug,
     „Direktor“ → Schulleitung …), Tippfehler-Toleranz und besserer Reihenfolge (Gebäude „Sporthalle“ vor den Flächen
     „… an der Sporthalle“, Brandmelder hinten).
+  - U1 vorgezogen: Georeferenz `lib/school-map/geo.ts` (Karte ↔ Web-Mercator ↔ WGS84). Ähnlichkeitstransformation,
+    per ICP an die OSM-Umrisse der 11 Gebäude auf/an dem Schulgelände (Weg 997035067) angepasst: Median 0,48 m,
+    80 % unter 3,1 m (Ausreißer: Sporthalle in OSM kleiner, kleiner Anbau nördlich von Haus 2 fehlt in OSM).
+    1 Einheit = 1,302 m (bisher 1,31 angenommen; die Navigation rechnet jetzt damit), Karten-oben = 0,53° östlich von
+    Norden (Luftbild-Schätzung 0,18°; `NORTH_UP_ROTATION` bleibt vorerst, Entscheidung mit der Kachel-Ebene in U2).
+    Zaun und OSM-Schulgelände decken sich (Schwerpunkte 0,9 m auseinander), Straßen liegen auf den OSM-Straßen.
+    Werkzeug `tools/schulplan/georef.ts <overpass.json>` rechnet die Konstanten nach (Abfrage im Kopf der Datei);
+    `check:schulplan` prüft jetzt auch die Georeferenz (`check-geo.ts`). Overpass-Hauptserver war ausgelastet, der
+    Spiegel maps.mail.ru lieferte (Stand der Daten 09.12.2026 23:11 UTC).
 
 ## 11. Offene Fragen
 
@@ -1006,7 +1015,8 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
 - Nach jedem Punkt: tsc, ESLint, Prüfung, Browser, Protokoll, committen, pushen.
 
 ### 13.4 Lauf 2 (10.12.2026, ab 03:33)
-- [ ] U1 Georeferenz der Karte (OSM-Gebäude über Overpass), Restfehler dokumentieren, als Konstante + Prüfung.
+- [x] U1 Georeferenz der Karte (OSM-Gebäude über Overpass), Restfehler dokumentieren, als Konstante + Prüfung.
+  (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026.)
 - [ ] U2 Kachel-Ebene unter dem Plan: sichtbare Kacheln je Zoomstufe, dreht mit, Dunkel-Darstellung im dunklen Design,
   Namensnennung, Zoombereich erweitern (bis ganz Wandlitz sichtbar), Verschieben über ganz Wandlitz erlauben,
   Schuldetails erst ab passender Zoomstufe; Leistung prüfen (Gesten, Kachelzahl).
