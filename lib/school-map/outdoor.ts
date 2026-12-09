@@ -81,7 +81,8 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     name: "Weg vom Parkplatz an der Sporthalle",
     description: "Weg vom Schulparkplatz an der Sporthalle durch das Tor zum Zugang zwischen Sporthalle und Haus 3.",
     // vom Rand des Parkplatzes durchs Tor bis in den Weg zwischen Sporthalle und Haus 3 (12/2026 angeschlossen)
-    line: [[11.41, 17.43], [12.7, 17.3], [25.72, 7.43]],
+    // Knick 12/2026 vom Zaun ein Stück nach innen gelegt, damit der Weg das Tor gerade kreuzt
+    line: [[11.41, 17.43], [13.9, 17.18], [25.72, 7.43]],
     width: 2.5,
   },
   {
@@ -121,8 +122,11 @@ export const OUTDOOR_PATHS: OutdoorPath[] = [
     id: "zufahrt-sprintbahn",
     name: "Zufahrt an der Sprintbahn",
     description: "Zufahrt von der Prenzlauer Chaussee durch das Tor am Ende der Sprintbahn zum Parkplatz.",
-    line: [[104.6, 128.2], [109.38, 131.71]],
-    width: 3.5,
+    // 12/2026 nach dem Farb-Luftbild: Pflasterband innen und außen am Zaun vermessen (Mitte 1,3 weiter nordöstlich als
+    // vorher, Richtung wie die Pflasterkante); mittig auf das Zaunstück am Tor gelegt, so breit wie das Tor. Beginnt im
+    // Parkplatz, damit sie nahtlos an dessen Ende am Tor anschließt.
+    line: [[102.87, 125.87], [109.21, 130.72]],
+    width: 3.45,
   },
 ]
 
@@ -287,8 +291,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     // Haus 3 auch das Gebüsch zwischen dem Weg an der Stirnwand von Haus 3 und der Sporthalle; seit 12/2026 (Infrarot-
     // Luftbild) auch der bewachsene Zwickel hinter dem Ende der Sprintbahn bis an den Weg zum Tor und die Zufahrt
     poly: [
-      [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [104.67, 130.42], [103.56, 129.61], [104.19, 128.75],
-      [103.05, 127.65], [100.55, 126.25], [97.6, 125.4], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
+      [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [105.3, 129.9], [103.95, 128.86], [100.55, 126.25], [97.6, 125.4], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
       [56.19, 43.35], [46.06, 30.97], [43.23, 33.29], [41.4, 31.04], [36.95, 34.68], [43.79, 43.04], [22.57, 59.18], [0.14, 31.78],
     ],
   },
@@ -374,7 +377,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Grünfläche",
     kind: "gruen",
     description: "Bäume und Sträucher zwischen dem Parkplatz an der Feldschule und dem Zaun zur Prenzlauer Chaussee.",
-    poly: [[122.0, 103.84], [123.09, 104.65], [108.59, 124.28], [106.3, 121.3]],
+    poly: [[122.0, 103.84], [123.09, 104.65], [108.59, 124.28], [106.8, 126.7], [106.3, 121.3]],
   },
   {
     id: "kleinspielfeld",
@@ -491,8 +494,8 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     description:
       "Parkplatz südlich der Feldschule mit Zufahrt von der Prenzlauer Chaussee; an der Südwestseite führt ein Weg entlang der Sprintbahn zum Tor an der Zufahrt.",
     poly: [
-      // die Einfahrt endet am Rand der Prenzlauer Chaussee
-      [73.5, 100.7], [102.1, 77.6], [122.4, 103.4], [106.3, 121.3], [111.32, 127.84], [109.42, 130.43], [102.9, 124.1],
+      // der Arm zur Zufahrt endet am Tor (vorher reichte er schräg über die Zufahrt bis an die Straße)
+      [73.5, 100.7], [102.1, 77.6], [122.4, 103.4], [106.3, 121.3], [106.8, 126.7], [105.3, 129.9], [102.9, 124.1],
     ],
     labelAt: [98, 103],
   },
@@ -504,7 +507,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "parkplatz",
     description:
       "Schulparkplatz westlich der Sporthalle mit Zufahrt vom Langen Grund; er liegt außerhalb des Schulzauns, ein Tor führt zum Weg zwischen Sporthalle und Haus 3.",
-    poly: [[-22.5, 13.4], [10.8, 11.1], [11.7, 20.5], [6.5, 25.9], [-0.9, 30], [-22.5, 30]],
+    poly: [[-22.5, 13.4], [10.8, 11.1], [11.7, 20.5], [6.5, 25.59], [-0.9, 30], [-22.5, 30]],
     labelAt: [-6, 21],
   },
 ]
@@ -521,13 +524,16 @@ export interface Gate {
   line: [Vec, Vec]
 }
 
-export const GATES: Gate[] = [
-  { name: "Tor am Langen Grund (Nordostecke)", line: [[110.2, -17.3], [102.5, -15.3]] },
-  { name: "Tor am Langen Grund (bei der Sporthalle)", line: [[27.6, 4.6], [21.8, 7.4]] },
-  { name: "Tor zum Parkplatz an der Sporthalle", line: [[12.9, 15.6], [12.5, 19.0]] },
-  { name: "Tor an der Prenzlauer Chaussee (Nord)", line: [[151.8, 65.7], [153.4, 63.7]] },
-  { name: "Tor an der Prenzlauer Chaussee (Süd)", line: [[122.8, 105.1], [126.3, 100.2]] },
-  { name: "Tor an der Parkplatzzufahrt", line: [[105.0, 130.2], [106.3, 127.7]] },
+// Tore werden nicht von Hand gezeichnet: ein Tor ist das Stück Zaun, das der Weg bzw. die Zufahrt kreuzt (bei einer
+// Fläche: ihre Kante auf dem Zaun). So liegen Tor und Weg immer genau übereinander (12/2026; vorher waren einzelne Tore
+// bis 1,5 neben ihrer Zufahrt, zu schmal oder neben dem Zaun).
+const GATE_SPECS: { name: string; path?: string; area?: string }[] = [
+  { name: "Tor am Langen Grund (Einfahrt Wirtschaftshof)", area: "wirtschaftshof" },
+  { name: "Tor am Langen Grund (bei der Sporthalle)", path: "weg-sporthalle-hof1" },
+  { name: "Tor zum Parkplatz an der Sporthalle", path: "weg-parkplatz-sporthalle" },
+  { name: "Tor an der Prenzlauer Chaussee (Nord)", path: "zufahrt-feuerwehr" },
+  { name: "Tor an der Prenzlauer Chaussee (Süd)", path: "zufahrt-parkplatz" },
+  { name: "Tor an der Parkplatzzufahrt", path: "zufahrt-sprintbahn" },
 ]
 
 export const STREETS: Street[] = [
@@ -604,6 +610,58 @@ const pathAngle = ({ line }: OutdoorPath) => {
   }
   return angle
 }
+
+const fenceSegments = FENCE.map((p, i): [Vec, Vec] => [p, FENCE[(i + 1) % FENCE.length]])
+
+const distanceToSegment = ([px, py]: Vec, [[ax, ay], [bx, by]]: [Vec, Vec]) => {
+  const L2 = (bx - ax) ** 2 + (by - ay) ** 2
+  const t = L2 ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2)) : 0
+  return Math.hypot(px - (ax + t * (bx - ax)), py - (ay + t * (by - ay)))
+}
+
+const onFence = (p: Vec) => fenceSegments.some((s) => distanceToSegment(p, s) < 0.05)
+
+// points where the polygon's outline crosses the fence (an edge ending on the fence counts once)
+const fenceCrossings = (poly: Vec[]): Vec[] => {
+  const out: Vec[] = []
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length]
+    for (const [a, b] of fenceSegments) {
+      const rx = q[0] - p[0]
+      const ry = q[1] - p[1]
+      const sx = b[0] - a[0]
+      const sy = b[1] - a[1]
+      const den = rx * sy - ry * sx
+      if (Math.abs(den) < 1e-12) continue
+      const t = ((a[0] - p[0]) * sy - (a[1] - p[1]) * sx) / den
+      const u = ((a[0] - p[0]) * ry - (a[1] - p[1]) * rx) / den
+      if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) continue
+      const x: Vec = [p[0] + t * rx, p[1] + t * ry]
+      if (!out.some((o) => Math.hypot(o[0] - x[0], o[1] - x[1]) < 0.01)) out.push(x)
+    }
+  })
+  return out
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+export const GATES: Gate[] = GATE_SPECS.map(({ name, path, area }) => {
+  let ends: Vec[] = []
+  if (path) {
+    const p = OUTDOOR_PATHS.find((o) => o.id === path)
+    if (!p) throw new Error(`Tor „${name}“: Weg ${path} gibt es nicht`)
+    ends = fenceCrossings(pathPolygon(p))
+  } else if (area) {
+    const a = OUTDOOR_AREAS.find((o) => o.id === area)
+    if (!a) throw new Error(`Tor „${name}“: Fläche ${area} gibt es nicht`)
+    // the longest edge of the area that lies on the fence
+    const edges = a.poly.map((p, i): [Vec, Vec] => [p, a.poly[(i + 1) % a.poly.length]]).filter(([p, q]) => onFence(p) && onFence(q))
+    const longest = edges.sort((e, f) => Math.hypot(f[1][0] - f[0][0], f[1][1] - f[0][1]) - Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]))[0]
+    ends = longest ?? []
+  }
+  if (ends.length !== 2) throw new Error(`Tor „${name}“: ${ends.length} statt 2 Schnittpunkte mit dem Zaun`)
+  return { name, line: [ends[0].map(r2) as Vec, ends[1].map(r2) as Vec] }
+})
 
 const polygonPath = (poly: Vec[]) =>
   `M ${poly.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join(" L ")} Z`

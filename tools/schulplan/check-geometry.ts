@@ -12,12 +12,14 @@
 //   F  a path runs under an outdoor area
 //   S  a street overlaps an outdoor area
 //   N  two outline edges on one floor run side by side closer than 0.9 without coinciding (double wall)
+//   T  fence and gates: a path crosses the fence outside a gate or not as wide as the gate, a gate lies off the fence,
+//      or an outdoor area lies on both sides of the fence
 // Outline edges that two plans share are listed for information; the engine draws them as thin interior walls.
 // Overlaps narrower than about 0.05 (rounding of shared edges) are ignored. Known, intended cases are listed in
 // EXCEPTIONS with their reason. Exit code 1 when anything else turns up.
 
 import { buildings, buildingFootprints } from "../../lib/school-map/data"
-import { OUTDOOR_AREAS, OUTDOOR_PATHS, STREETS, pathPolygon, streetPolygon } from "../../lib/school-map/outdoor"
+import { FENCE, GATES, OUTDOOR_AREAS, OUTDOOR_PATHS, STREETS, pathPolygon, streetPolygon } from "../../lib/school-map/outdoor"
 import { toMap } from "../../lib/school-map/plan/engine"
 import { FLOOR_PLANS, planFootprints } from "../../lib/school-map/plan/index"
 import type { Floor } from "../../lib/school-map/types"
@@ -49,7 +51,7 @@ const EXCEPTIONS: Exception[] = [
   { code: "F", ids: ["weg-hof1-prenzlauer", "schulhof"], near: [101.8, 72.5], reason: "Wegende unter dem Schulhof" },
   { code: "F", ids: ["weg-fahrrad-wirtschaftshof", "wirtschaftshof"], near: [100.4, -9.7], reason: "Wegende im Wirtschaftshof" },
   { code: "F", ids: ["zufahrt-feuerwehr", "innenhof"], near: [131.4, 60.5], reason: "die Feuerwehrzufahrt endet in Hof 3" },
-  { code: "F", ids: ["zufahrt-sprintbahn", "parkplatz-sued"], near: [108.6, 129.3], reason: "Zufahrt endet unter dem Parkplatz Süd" },
+  { code: "F", ids: ["zufahrt-sprintbahn", "parkplatz-sued"], near: [105.1, 126.9], reason: "Zufahrt beginnt im Parkplatz Süd (Anschluss am Tor)" },
 ]
 
 // ---------- raster masks ----------
@@ -409,6 +411,62 @@ for (const street of STREETS) {
   for (const a of areas) {
     const ov = overlap(sm, a.mask)
     if (ov.area() > 0.3) report("S", [street.id, a.id], ov.center(), `Straße ${street.id} und ${a.id} (${a.kind}) überlappen ${fmt(ov.area())} ${where(ov.center())}`)
+  }
+}
+
+// T: fence and gates
+const fenceSegs = FENCE.map((p, i): [Vec, Vec] => [p, FENCE[(i + 1) % FENCE.length]])
+const segDistance = ([px, py]: Vec, [[ax, ay], [bx, by]]: [Vec, Vec]) => {
+  const L2 = (bx - ax) ** 2 + (by - ay) ** 2
+  const t = L2 ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2)) : 0
+  return Math.hypot(px - (ax + t * (bx - ax)), py - (ay + t * (by - ay)))
+}
+const crossings = (pts: Vec[], closed: boolean): Vec[] => {
+  const out: Vec[] = []
+  const n = closed ? pts.length : pts.length - 1
+  for (let i = 0; i < n; i++) {
+    const p = pts[i]
+    const q = pts[(i + 1) % pts.length]
+    for (const [a, b] of fenceSegs) {
+      const rx = q[0] - p[0]
+      const ry = q[1] - p[1]
+      const sx = b[0] - a[0]
+      const sy = b[1] - a[1]
+      const den = rx * sy - ry * sx
+      if (Math.abs(den) < 1e-12) continue
+      const t = ((a[0] - p[0]) * sy - (a[1] - p[1]) * sx) / den
+      const u = ((a[0] - p[0]) * ry - (a[1] - p[1]) * rx) / den
+      if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) continue
+      const x: Vec = [p[0] + t * rx, p[1] + t * ry]
+      if (!out.some((o) => Math.hypot(o[0] - x[0], o[1] - x[1]) < 0.01)) out.push(x)
+    }
+  }
+  return out
+}
+const r1 = (p: Vec): Vec => [round1(p[0]), round1(p[1])]
+for (const g of GATES)
+  for (const end of g.line)
+    if (!fenceSegs.some((s) => segDistance(end, s) < 0.05)) report("T", [g.name], r1(end), `Tor „${g.name}“ liegt nicht auf dem Zaun ${where(r1(end))}`)
+for (const path of OUTDOOR_PATHS) {
+  for (const x of crossings(path.line, false)) {
+    const gate = GATES.find((g) => segDistance(x, g.line) < 0.05)
+    if (!gate) {
+      report("T", [path.id], r1(x), `Weg ${path.id} kreuzt den Zaun ohne Tor ${where(r1(x))}`)
+      continue
+    }
+    // both edges of the path meet the gate's ends
+    const edges = crossings(pathPolygon(path), true)
+    const fits = gate.line.every((e) => edges.some((c) => Math.hypot(c[0] - e[0], c[1] - e[1]) < 0.1))
+    if (!fits) report("T", [path.id, gate.name], r1(x), `Weg ${path.id} ist im Tor „${gate.name}“ nicht so breit wie das Tor ${where(r1(x))}`)
+  }
+}
+const fenceMask = rasterize([FENCE])
+for (const a of areas) {
+  const inside = and(a.mask, fenceMask)
+  const outside = andNot(a.mask, fenceMask)
+  if (inside.area() > 0.3 && outside.area() > 0.3) {
+    const part = inside.area() < outside.area() ? inside : outside
+    report("T", [a.id], part.center(), `Fläche ${a.id} liegt auf beiden Seiten des Zauns (${fmt(part.area())} auf der kleineren Seite) ${where(part.center())}`)
   }
 }
 
