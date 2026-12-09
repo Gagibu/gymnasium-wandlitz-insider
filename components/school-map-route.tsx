@@ -7,10 +7,12 @@ import {
   ArrowDownUp,
   ArrowUp,
   ArrowUpDown,
+  Check,
   CircleDot,
   LogIn,
   LogOut,
   MapPin,
+  Share2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { floorLabels } from "@/lib/school-map/constants"
@@ -294,18 +296,50 @@ export function RoutePlanner({
   )
 }
 
+// The page address holds the route (?von=…&nach=…): shared with the system's share sheet, else copied.
+function ShareButton() {
+  const [copied, setCopied] = useState(false)
+  const share = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Route im Schulplan", url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // abgebrochen oder nicht erlaubt: nichts zu tun
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+    >
+      {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Share2 className="h-3.5 w-3.5" aria-hidden="true" />}
+      {copied ? "Link kopiert" : "Teilen"}
+    </button>
+  )
+}
+
 function RouteSteps({ route, activeStep, onStep }: { route: Route; activeStep: number | null; onStep: (index: number) => void }) {
   const changes = route.steps.filter((s) => s.kind === "treppe" || s.kind === "aufzug").length
   return (
     <div>
-      <p className="mb-2 text-sm text-foreground" role="status">
-        <span className="text-lg font-bold">{formatDuration(route.seconds)}</span>
-        <span className="text-muted-foreground">
-          {" "}
-          · {route.metres} m{changes > 0 ? ` · ${changes} Ebenenwechsel` : ""}
-          {route.accessible ? " · ohne Treppen" : ""}
-        </span>
-      </p>
+      <div className="mb-2 flex items-center gap-2">
+        <p className="text-sm text-foreground" role="status">
+          <span className="text-lg font-bold">{formatDuration(route.seconds)}</span>
+          <span className="text-muted-foreground">
+            {" "}
+            · {route.metres} m{changes > 0 ? ` · ${changes} Ebenenwechsel` : ""}
+            {route.accessible ? " · ohne Treppen" : ""}
+          </span>
+        </p>
+        <ShareButton />
+      </div>
       <ol className="flex flex-col">
         {route.steps.map((s, i) => (
           <li key={i}>

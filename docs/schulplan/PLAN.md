@@ -786,6 +786,9 @@ Ablauf jeder Sitzung:
     (`gesturestart/-change/-end`) zoomen die Karte statt der Seite; Fehlergrenze um die Karte
     (`components/school-map-boundary.tsx`); Fehler beim Rechnen der Route werden zur Meldung. Bei Zoom 5 ist die Schrift
     in Chrome trotz `will-change: transform` scharf (geprüft).
+  - Danach aus 13.5: Knopf „Teilen“ in der Routenleiste; Suche mit Synonymen („Klo“ → WC, „Fahrstuhl“ → Aufzug,
+    „Direktor“ → Schulleitung …), Tippfehler-Toleranz und besserer Reihenfolge (Gebäude „Sporthalle“ vor den Flächen
+    „… an der Sporthalle“, Brandmelder hinten).
 
 ## 11. Offene Fragen
 
@@ -1021,14 +1024,15 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
 → U4/U5 = Vorschlag für Lauf 2.
 
 **Verbesserungen am Plan**
-1. **„Hier bin ich“ per Link/QR-Code** (hoch, → U4): Wegweiser-Systeme setzen den Startpunkt ohne GPS über QR-Codes
-   an Eingängen und Knotenpunkten [1][2]. Der Link `?von=<Raum>` funktioniert schon (öffnet die Routenleiste mit
-   Start). Fehlt: Knopf „Link teilen“ (Web Share API, sonst kopieren) in der Routenleiste; eine Liste fertiger Links für
-   Eingänge/Treppenhäuser in `docs/schulplan/` (QR-Codes erzeugt die Schule mit einem beliebigen Generator).
-2. **Suche mit Synonymen und Tippfehlern** (hoch, → U3): Wegweiser-Suchen sollen Alltagswörter verstehen
-   („Toilette/Klo/WC“), Autovervollständigung und unscharfe Treffer bieten [2]. Synonymtabelle (WC, Sekretariat/Büro,
-   Turnhalle/Sporthalle, Mensa/Essen/Cafeteria, Lehrerzimmer, Hausmeister …) und einfache Tippfehler-Toleranz
-   zusammen mit der Ortssuche.
+1. **„Hier bin ich“ per Link/QR-Code** (hoch, ✓ teilweise, Rest → U4): Wegweiser-Systeme setzen den Startpunkt ohne
+   GPS über QR-Codes an Eingängen und Knotenpunkten [1][2]. Der Link `?von=<Raum>` öffnet die Routenleiste mit Start;
+   Knopf „Teilen“ in der Routenleiste (Web Share API, sonst Link kopieren) ist da. Fehlt: eine Liste fertiger Links
+   für Eingänge/Treppenhäuser in `docs/schulplan/` (QR-Codes erzeugt die Schule mit einem beliebigen Generator).
+2. **Suche mit Synonymen und Tippfehlern** (hoch, ✓ für die Schule): Wegweiser-Suchen sollen Alltagswörter
+   verstehen („Toilette/Klo/WC“), Autovervollständigung und unscharfe Treffer bieten [2]. Umgesetzt in
+   `lib/school-map/search.ts`: Synonymtabelle, Tippfehler (1 Fehler ab 4, 2 ab 8 Buchstaben, nur wenn sonst nichts
+   passt), eigener Raumname vor dem Gebäudenamen, Feuerlöscher/Brandmelder nur nach vorn, wenn nach ihnen gesucht wird.
+   → U3: dieselbe Bewertung für die Orte aus OpenStreetMap, Schule immer zuerst.
 3. **Wegbeschreibung in Einzelschritten mit Richtung** (mittel, → U4 falls Zeit): Die W3C-Hinweise zur kognitiven
    Barrierefreiheit empfehlen einzelne Handlungsschritte, wenig auf einmal und mehrere Formen (Text + Karte) [3]. Text
    und Karte gibt es; ergänzen: „links/rechts“ aus dem Winkel der Route an Türen und Treppen, Landmarken („am Ende des
@@ -1053,9 +1057,10 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
    Mausrad mit Strg [10][11]; jetzt umgerechnet und begrenzt.
 4. **Safari-Pinch** (✓ d48b2f6): Safari meldet Trackpad-Pinch als eigene Gesten und zoomt sonst die Seite [12]; jetzt
    abgefangen. Die Safari-Tab-Übersicht per Pinch lässt sich laut WebKit-Fehlerbericht nicht immer verhindern [13].
-5. **Ein Transform je Bild** (mittel, → U5): Bei Pinch-Gesten zittert die Karte, wenn die beiden Finger in
-   verschiedenen Bildern ankommen; empfohlen: letzte Fingerpositionen merken und einmal je `requestAnimationFrame`
-   anwenden, Gesten bei `pointerup/-cancel` sicher beenden [14][15]. Heute: Transform bei jedem Touch-Ereignis.
+5. **Ein Transform je Bild** (geprüft, nicht betroffen): Bei Pinch-Gesten mit Pointer Events zittert die Karte, wenn
+   die Ereignisse der beiden Finger in verschiedenen Bildern ankommen; empfohlen: letzte Positionen merken und einmal je
+   `requestAnimationFrame` anwenden, Gesten bei `pointerup/-cancel` sicher beenden [14][15]. Die Karte nutzt
+   Touch-Ereignisse – jedes enthält beide Finger, und `touchcancel` beendet die Geste schon.
 6. **Fehlergrenze** (✓ d48b2f6): eine Fehlergrenze nur um die Karte statt des ganzen Segments [16].
 7. **Kachel-Ebene (Lauf 2)**: Kacheln erst nach der Geste nachladen, Zahl der `<image>`-Knoten begrenzen; bei vielen
    Elementen wäre Canvas der nächste Schritt [7].
