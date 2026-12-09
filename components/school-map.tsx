@@ -7,6 +7,7 @@ import {
   Maximize2,
   Minimize2,
   MoreVertical,
+  Route as RouteIcon,
   Search,
   X,
 } from "lucide-react"
@@ -44,6 +45,8 @@ import { MAP_UNIT_VAR, MAP_ZOOM_VAR } from "@/lib/school-map/render"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
+import { RouteLayer, RoutePlanner, formatDuration, routeKey, type RouteState } from "@/components/school-map-route"
+import type { Vec } from "@/lib/school-map/plan/types"
 import { DESIGN_EVENT } from "@/lib/design"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
@@ -73,6 +76,18 @@ export function SchoolMap() {
 
   const searchWrapperRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Route: Start, Ziel, ohne Treppen; das Ergebnis gehört zu einem Schlüssel aus diesen drei (veraltet = „wird berechnet“)
+  const [isRouteOpen, setIsRouteOpen] = useState(false)
+  const [routeFrom, setRouteFrom] = useState<BuildingId | null>(null)
+  const [routeTo, setRouteTo] = useState<BuildingId | null>(null)
+  const [stepFree, setStepFree] = useState(false)
+  const [routeState, setRouteState] = useState<RouteState>(null)
+  const [activeStep, setActiveStep] = useState<number | null>(null)
+  const floorRef = useRef(floor)
+  useEffect(() => {
+    floorRef.current = floor
+  }, [floor])
 
   const [isExpandToggled, setIsExpandToggled] = useState(false)
   const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false)
@@ -111,7 +126,12 @@ export function SchoolMap() {
   // Vollbild: Karte über den ganzen Bildschirm, Details als ziehbares Bottom-Sheet.
   const isFullscreen = isExpandToggled
 
-  const sheet = useBottomSheet({ enabled: isFullscreen, viewportHeight: windowHeight, selection: selected })
+  // eine neue Route oder Auswahl holt das Sheet hoch
+  const sheet = useBottomSheet({
+    enabled: isFullscreen,
+    viewportHeight: windowHeight,
+    selection: isRouteOpen ? `route|${routeFrom}|${routeTo}|${selected}` : selected,
+  })
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
   // Fensterhöhe seit dem letzten resize-Ereignis geändert hat. Im App-Design endet
@@ -306,6 +326,7 @@ export function SchoolMap() {
   const shapesRef = useRef<SVGGElement>(null)
   const overlayRef = useRef<SVGGElement>(null)
   const labelsRef = useRef<SVGGElement>(null)
+  const routeRef = useRef<SVGGElement>(null)
   const applyView = useCallback(
     (v: MapView) => {
       const layer = layerRef.current
@@ -314,6 +335,7 @@ export function SchoolMap() {
       overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
       const unit = getUnit()
       labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+      routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
     [getUnit]
   )
@@ -441,10 +463,17 @@ export function SchoolMap() {
   // Beim Wechsel zwischen Vollbild und eingebetteter Ansicht ändert sich das
   // Seitenverhältnis – ein verschobener Ausschnitt würde danach verrutscht wirken.
   // Die Drehung bleibt erhalten.
+  // Eine angezeigte Route wird danach neu eingepasst (wenn das Sheet steht).
+  const shownRouteRef = useRef<Vec[] | null>(null)
+  const refitRef = useRef<(points: Vec[]) => void>(() => {})
   useEffect(() => {
     cancelAnimation()
     viewRef.current = { zoom: 1, pan: { x: 0, y: 0 }, rotation: viewRef.current.rotation }
     flushView()
+    const points = shownRouteRef.current
+    if (!points) return
+    const timer = window.setTimeout(() => refitRef.current(points), 350)
+    return () => window.clearTimeout(timer)
   }, [isFullscreen, cancelAnimation, flushView])
 
   // Maßstab für die Beschriftung der Außenanlagen (bleibt auf dem Bildschirm gleich groß)
@@ -740,6 +769,165 @@ export function SchoolMap() {
     animate((t) => ({ ...from, pan: { x: from.pan.x + (target.x - from.pan.x) * t, y: from.pan.y + (target.y - from.pan.y) * t } }), 420)
   }, [selected, floor, animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight])
 
+  // Holt Kartenpunkte ins Bild: so weit hineingezoomt, wie es passt (höchstens maxZoom), mittig im freien Bereich
+  // zwischen Suchleiste und Sheet. Die Drehung bleibt.
+  const fitPoints = useCallback(
+    (points: Vec[], maxZoom = 3) => {
+      const container = containerRef.current
+      const origin = getOrigin()
+      const unit = getUnit()
+      if (!container || !origin || !(unit > 0) || points.length === 0) return
+      const from = viewRef.current
+      const rad = (from.rotation * Math.PI) / 180
+      const cos = Math.cos(rad)
+      const sin = Math.sin(rad)
+      let x0 = Infinity
+      let x1 = -Infinity
+      let y0 = Infinity
+      let y1 = -Infinity
+      for (const [px, py] of points) {
+        const ex = px - SVG_VIEWBOX.width / 2
+        const ey = py - SVG_VIEWBOX.height / 2
+        const rx = cos * ex - sin * ey
+        const ry = sin * ex + cos * ey
+        x0 = Math.min(x0, rx)
+        x1 = Math.max(x1, rx)
+        y0 = Math.min(y0, ry)
+        y1 = Math.max(y1, ry)
+      }
+      const rect = container.getBoundingClientRect()
+      const top = isFullscreen ? Math.max(rect.top, searchBottom) : rect.top
+      const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheet.visibleHeight) : rect.bottom
+      const margin = Math.min(48, 0.12 * Math.min(rect.width, bottom - top))
+      const w = Math.max(40, rect.width - 2 * margin)
+      const h = Math.max(40, bottom - top - 2 * margin)
+      const zoom = clampZoom(Math.min(maxZoom, w / (unit * Math.max(x1 - x0, 0.01)), h / (unit * Math.max(y1 - y0, 0.01))))
+      const k = zoom * unit
+      const target = {
+        x: (rect.left + rect.right) / 2 - origin.x - (k * (x0 + x1)) / 2,
+        y: (top + bottom) / 2 - origin.y - (k * (y0 + y1)) / 2,
+      }
+      animate(
+        (t) => ({
+          rotation: from.rotation,
+          zoom: from.zoom + (zoom - from.zoom) * t,
+          pan: { x: from.pan.x + (target.x - from.pan.x) * t, y: from.pan.y + (target.y - from.pan.y) * t },
+        }),
+        450
+      )
+    },
+    [animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight]
+  )
+  const fitPointsRef = useRef(fitPoints)
+  useEffect(() => {
+    fitPointsRef.current = fitPoints
+    refitRef.current = fitPoints
+  }, [fitPoints])
+
+  // Ebene wechseln; eine Auswahl, die es dort nicht gibt, fällt weg (wie bei den Ebenenknöpfen)
+  const showLevel = useCallback((level: Floor) => {
+    setFloor(level)
+    setSelected((prev) => (prev && !buildingsById[prev].floors[level].clickable ? null : prev))
+  }, [])
+
+  // Route berechnen: der Navigationsgraph wird erst beim ersten Bedarf geladen und aufgebaut. Danach die Startebene
+  // zeigen und die ganze Route ins Bild holen.
+  const currentRouteKey = routeKey(routeFrom, routeTo, stepFree)
+  useEffect(() => {
+    if (!isRouteOpen || !routeFrom || !routeTo) return
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      const nav = await import("@/lib/school-map/nav")
+      if (cancelled) return
+      const result = nav.findRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+      if (cancelled) return
+      setRouteState({ key: routeKey(routeFrom, routeTo, stepFree), result })
+      setActiveStep(null)
+      if (result.ok) {
+        showLevel(result.route.startLevel)
+        fitPointsRef.current(result.route.legs.flatMap((l) => l.points))
+      }
+    }, 30)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [isRouteOpen, routeFrom, routeTo, stepFree, showLevel])
+  const routeResult = isRouteOpen && routeState?.key === currentRouteKey ? routeState.result : null
+  const route = routeResult?.ok ? routeResult.route : null
+  useEffect(() => {
+    shownRouteRef.current = route ? route.legs.flatMap((l) => l.points) : null
+  }, [route])
+
+  // Route im Link: ?von=…&nach=…&ohne-treppen=1 (beim Laden übernehmen, danach mitschreiben)
+  useEffect(() => {
+    const read = () => {
+      const params = new URLSearchParams(window.location.search)
+      const valid = (id: string | null) => (id && buildingsById[id] ? (id as BuildingId) : null)
+      const from = valid(params.get("von"))
+      const to = valid(params.get("nach"))
+      if (!from && !to) return
+      setRouteFrom(from)
+      setRouteTo(to)
+      setStepFree(params.get("ohne-treppen") === "1")
+      setIsRouteOpen(true)
+    }
+    read()
+  }, [])
+  const urlReadyRef = useRef(false)
+  useEffect(() => {
+    // der erste Durchlauf käme vor dem Einlesen und würde die Parameter löschen
+    if (!urlReadyRef.current) {
+      urlReadyRef.current = true
+      return
+    }
+    const url = new URL(window.location.href)
+    for (const key of ["von", "nach", "ohne-treppen"]) url.searchParams.delete(key)
+    if (isRouteOpen) {
+      if (routeFrom) url.searchParams.set("von", routeFrom)
+      if (routeTo) url.searchParams.set("nach", routeTo)
+      if (stepFree) url.searchParams.set("ohne-treppen", "1")
+    }
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href)
+  }, [isRouteOpen, routeFrom, routeTo, stepFree])
+
+  const openRoute = useCallback((role: "from" | "to", id: BuildingId) => {
+    setIsRouteOpen(true)
+    if (role === "to") {
+      setRouteTo(id)
+      setRouteFrom((prev) => (prev === id ? null : prev))
+    } else {
+      setRouteFrom(id)
+      setRouteTo((prev) => (prev === id ? null : prev))
+    }
+  }, [])
+
+  const closeRoute = useCallback(() => {
+    setIsRouteOpen(false)
+    setRouteFrom(null)
+    setRouteTo(null)
+    setActiveStep(null)
+  }, [])
+
+  const handleRouteChange = useCallback((from: BuildingId | null, to: BuildingId | null) => {
+    setRouteFrom(from)
+    setRouteTo(to)
+  }, [])
+
+  // ein Schritt der Wegbeschreibung: seine Ebene zeigen und das Stück bis zum nächsten Schritt ins Bild holen
+  const handleStep = useCallback(
+    (index: number) => {
+      if (!route) return
+      const step = route.steps[index]
+      const next = route.steps[index + 1]
+      setActiveStep(index)
+      showLevel(step.level)
+      fitPoints(next ? [step.at, next.at] : [step.at], 3.2)
+      if (!isFullscreen) containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    },
+    [route, showLevel, fitPoints, isFullscreen]
+  )
+
   // Im Vollbild wandern die unteren Bedienelemente mit dem Sheet nach oben.
   const controlsBottom = Math.min(sheet.visibleHeight + 12, Math.round(windowHeight * 0.5))
   const sheetMotion = sheet.isDragging ? "none" : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)"
@@ -953,6 +1141,11 @@ export function SchoolMap() {
                     onSelect={handleSelect}
                   />
                 </g>
+                {route && (
+                  <g ref={routeRef}>
+                    <RouteLayer route={route} floor={floor} rotation={rotation} />
+                  </g>
+                )}
               </svg>
             </div>
             </div>
@@ -981,6 +1174,19 @@ export function SchoolMap() {
                 ) : (
                   <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (isRouteOpen ? closeRoute() : setIsRouteOpen(true))}
+              className={MAP_BUTTON}
+              aria-pressed={isRouteOpen}
+              aria-label={isRouteOpen ? "Routenplanung schließen" : "Route planen"}
+              title={isRouteOpen ? "Routenplanung schließen" : "Route planen"}
+            >
+              <span className={cn(MAP_BUTTON_FACE, isRouteOpen && "border-primary bg-primary text-primary-foreground")}>
+                <RouteIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </button>
 
@@ -1172,12 +1378,20 @@ export function SchoolMap() {
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-bold text-foreground md:text-xl">
-                  {selected ? selectionTitle(buildingsById[selected]) : "Schulplan Gymnasium Wandlitz"}
+                  {isRouteOpen ? "Route" : selected ? selectionTitle(buildingsById[selected]) : "Schulplan Gymnasium Wandlitz"}
                 </h2>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                  {selected && selectedDetails
-                    ? selectionSubtitle(buildingsById[selected], floor, selectedDetails)
-                    : "Tippe auf ein Gebäude, um Details zu sehen"}
+                  {isRouteOpen
+                    ? route
+                      ? `${formatDuration(route.seconds)} · ${route.metres} m`
+                      : routeFrom && routeTo
+                        ? routeResult && !routeResult.ok
+                          ? "Kein Weg gefunden"
+                          : "Wird berechnet …"
+                        : "Start und Ziel wählen"
+                    : selected && selectedDetails
+                      ? selectionSubtitle(buildingsById[selected], floor, selectedDetails)
+                      : "Tippe auf ein Gebäude, um Details zu sehen"}
                 </p>
               </div>
               <button
@@ -1196,15 +1410,16 @@ export function SchoolMap() {
                   <ChevronUp className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
-              {selected && (
+              {(selected || isRouteOpen) && (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    setSelected(null)
+                    if (isRouteOpen) closeRoute()
+                    else setSelected(null)
                   }}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label="Auswahl aufheben"
+                  aria-label={isRouteOpen ? "Routenplanung schließen" : "Auswahl aufheben"}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1216,12 +1431,26 @@ export function SchoolMap() {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10"
             style={{ touchAction: "pan-y" }}
           >
-            {selected && selectedDetails ? (
+            {isRouteOpen ? (
+              <RoutePlanner
+                from={routeFrom}
+                to={routeTo}
+                accessible={stepFree}
+                state={routeState}
+                floor={floor}
+                selected={selected}
+                activeStep={activeStep}
+                onChange={handleRouteChange}
+                onAccessibleChange={setStepFree}
+                onStep={handleStep}
+              />
+            ) : selected && selectedDetails ? (
               <SelectionDetails
                 building={buildingsById[selected]}
                 floor={floor}
                 details={selectedDetails}
                 onSelect={handleDetailsSelect}
+                onRoute={(role) => openRoute(role, selected)}
                 badge
               />
             ) : (
@@ -1236,7 +1465,34 @@ export function SchoolMap() {
           )}
         </div>
       ) : (
-        <div aria-live="polite">
+        <div aria-live="polite" className="flex flex-col gap-4">
+        {isRouteOpen && (
+          <div className="animate-in fade-in rounded-xl border border-border bg-card p-4 duration-300 md:p-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold text-primary md:text-2xl">Route</h2>
+              <button
+                type="button"
+                onClick={closeRoute}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
+                aria-label="Routenplanung schließen"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <RoutePlanner
+                from={routeFrom}
+                to={routeTo}
+                accessible={stepFree}
+                state={routeState}
+                floor={floor}
+                selected={selected}
+                activeStep={activeStep}
+                onChange={handleRouteChange}
+                onAccessibleChange={setStepFree}
+                onStep={handleStep}
+              />
+          </div>
+        )}
         {selected && selectedDetails ? (
           <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -1254,9 +1510,10 @@ export function SchoolMap() {
               floor={floor}
               details={selectedDetails}
               onSelect={handleDetailsSelect}
+              onRoute={(role) => openRoute(role, selected)}
             />
           </div>
-        ) : (
+        ) : isRouteOpen ? null : (
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">
             <p className="text-muted-foreground">
               Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus, um Details anzuzeigen.

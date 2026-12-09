@@ -30,6 +30,10 @@ export interface RouteStep {
   // level on which the step happens (outdoor steps: the level the route came from) and where
   level: Floor
   at: Vec
+  // stairs and lifts: direction, level and point of arrival
+  up?: boolean
+  toLevel?: Floor
+  toAt?: Vec
   // metres walked since the previous step
   metres: number
 }
@@ -67,10 +71,15 @@ interface End {
   level: Floor
 }
 
+// "215 Fachraum Chemie"; names that already hold the number ("Unterrichtsraum 050") stay as they are
 const roomLabel = (g: NavGraph, r: number) => {
   const room = g.rooms[r]
-  return room.number ? `${room.number} ${room.name}` : room.name
+  return room.number && !room.name.includes(room.number) ? `${room.number} ${room.name}` : room.name
 }
+
+// "Flur (Haus 2)", "Windfang (Eingang, Feldschule)"; "Foyer Haus 1" names its building already
+const withBuilding = (label: string, building: string) =>
+  label.includes(building) ? label : label.endsWith(")") ? `${label.slice(0, -1)}, ${building})` : `${label} (${building})`
 
 function resolve(g: NavGraph, id: string, currentLevel: Floor): End | null {
   const b = buildingsById[id]
@@ -432,7 +441,7 @@ function describe(
     // the lift or stairwell itself is named by the step
     if (room.kind === "aufzug") return
     if (seen.has(room.id)) return
-    note(room.id, roomLabel(g, r) + (room.building !== lastBuilding ? ` (${room.building})` : ""))
+    note(room.id, room.building !== lastBuilding ? withBuilding(roomLabel(g, r), room.building) : roomLabel(g, r))
     lastBuilding = room.building
   }
   const resetThrough = () => {
@@ -455,6 +464,7 @@ function describe(
         track(g.nodes[next].pos)
         push({ kind: "eingang", title: `Eingang ${room.building}`, detail: via(), level: room.floor, at: g.nodes[next].doorMid ?? g.nodes[next].pos })
         lastLevel = room.floor
+        lastBuilding = room.building
         resetThrough()
       }
       continue
@@ -498,6 +508,9 @@ function describe(
         detail: via(),
         level: room.floor,
         at: node.pos,
+        up,
+        toLevel: finalLevel,
+        toAt: g.nodes[chain[e]].pos,
       })
       lastLevel = finalLevel
       resetThrough()

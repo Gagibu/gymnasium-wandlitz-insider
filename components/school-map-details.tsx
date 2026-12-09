@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, CircleDot, MapPin } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { floorLabels } from "@/lib/school-map/constants"
 import { buildingsById } from "@/lib/school-map/data"
@@ -30,12 +30,15 @@ interface Props {
   onSelect: (id: BuildingId) => void
   /** floor or "Außenbereich" as a badge above the description (the card shows it next to the heading instead) */
   badge?: boolean
+  /** route planning: this place as destination or start */
+  onRoute?: (role: "from" | "to") => void
 }
 
-export function SelectionDetails({ building, floor, details, onSelect, badge = false }: Props) {
+export function SelectionDetails({ building, floor, details, onSelect, badge = false, onRoute }: Props) {
   const room = building.planRoom
   return (
     <>
+      {onRoute && <RouteButtons onRoute={onRoute} />}
       {room ? (
         <RoomFacts room={room} floor={floor} onSelect={onSelect} />
       ) : (
@@ -50,6 +53,26 @@ export function SelectionDetails({ building, floor, details, onSelect, badge = f
         <RoomList building={building} floor={floor} details={details} onSelect={onSelect} />
       )}
     </>
+  )
+}
+
+const ROUTE_BUTTON = cn(
+  "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+)
+
+function RouteButtons({ onRoute }: { onRoute: (role: "from" | "to") => void }) {
+  return (
+    <div className="mb-3 flex flex-wrap gap-2">
+      <button type="button" onClick={() => onRoute("to")} className={cn(ROUTE_BUTTON, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+        <MapPin className="h-4 w-4" aria-hidden="true" />
+        Route hierher
+      </button>
+      <button type="button" onClick={() => onRoute("from")} className={cn(ROUTE_BUTTON, "border border-border text-foreground hover:bg-secondary")}>
+        <CircleDot className="h-4 w-4" aria-hidden="true" />
+        Von hier
+      </button>
+    </div>
   )
 }
 
@@ -94,7 +117,7 @@ function RoomFacts({
   )
 }
 
-function RoomList({ building, floor, details, onSelect }: Omit<Props, "badge">) {
+function RoomList({ building, floor, details, onSelect }: Omit<Props, "badge" | "onRoute">) {
   const rooms = planRoomsOf(building.id, floor)
   if (rooms.length === 0 && details.rooms.length === 0) return null
   const numbered = rooms.some((r) => r.planRoom?.number)
