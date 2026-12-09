@@ -76,7 +76,7 @@ mit, wie bei einem echten Bauplan. Zentrale Werte stehen in `lib/school-map/plan
 | Schutzeinrichtungen | Schilder Brandmelder/Feuerlöscher (0,8 groß, aufrecht), standardmäßig eingeblendet, über das Menü (⋮) „Schutzeinrichtungen aus-/einblenden“ schaltbar |
 | Raumbeschriftung | Kurzname (+ Raumnummer, falls bekannt), entlang der Gebäudeachse, Schrift automatisch an Raumgröße angepasst, max. 0,9 |
 | Flure, Treppenhäuser, Foyers | ganz leicht hinterlegt (Verkehrsflächen), alle anderen Räume transparent |
-| Außenanlagen | unter den Gebäuden, auf allen Etagen, unter Gebäudeumrissen ausgeblendet (Maske): Straßen hellgrau, Parkplätze grau mit blauem „P“, Höfe sandfarben, Grünflächen grün, Sportflächen rot – alles stark zurückgenommen (`OUTDOOR_STYLE`) |
+| Außenanlagen | unter den Gebäuden, auf allen Etagen, unter Gebäudeumrissen von den deckenden Dächern verdeckt; alle Flächen deckend (Farbe mit dem Kartengrund gemischt, keine Masken): Straßen hellgrau, Parkplätze grau mit blauem „P“, Höfe sandfarben, Grünflächen grün, Sportflächen rot – alles stark zurückgenommen (`OUTDOOR_STYLE`) |
 | Beschriftung Außenanlagen | feste Bildschirmgröße (Straßen 11 px, Flächen 10 px kursiv, „P“ 14 px), immer aufrecht; Flächennamen nur, wenn sie hineinpassen; Straßennamen wiederholt, Wiederholungen fallen weg, wenn sie zu dicht stehen |
 | Drehung | Raumnamen und Straßennamen werden um 180° gewendet, sobald sie auf dem Kopf stünden; Schilder und Flächennamen bleiben waagerecht |
 
@@ -101,7 +101,13 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`).
 - `lib/school-map/plan/index.ts` – Liste aller Grundrisse, fertige Räume und Detail-Ebenen je Etage.
 - `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen, außerdem die
-  Außenanlagen (Maske unter allen Gebäude- und Grundriss-Umrissen, klickbare Flächen, Beschriftung).
+  Außenanlagen (deckende Flächen, darüber deckende Dächer aller Gebäude- und Grundriss-Umrisse; klickbare Flächen,
+  Beschriftung).
+- `lib/school-map/layers.tsx` – die Ebenen der Karte als gemerkte Komponenten (Außenanlage, Dächer,
+  Außenbeschriftungen, Gebäudeformen, Pläne nach Detailstufe, Schilder + Auswahl).
+- `components/school-map.tsx` – Gesten setzen nur das `transform` der Kartenebene und die CSS-Variablen
+  `--map-zoom`/`--map-u` direkt am DOM (`applyView`); React rendert die Ansicht nur bei Drehung, neuer Detailstufe,
+  Wechsel der Standardansicht oder wenn die Geste ruht (`commitView`/`flushView`).
 - `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) in
   Kartenkoordinaten, aus dem Luftbild abgelesen; `WORLD_BOUNDS` = Ausdehnung des Luftbilds. Die Flächen sind als
   `BuildingData` mit `style: "outdoor"` auf allen Etagen klickbar (`visual: "none"`, eigene Ebene) und erscheinen in
@@ -647,6 +653,23 @@ Ablauf jeder Sitzung:
     7,5–13,2 ms, 90 % 12,4–15,9 ms, max. 24 ms (vorher 12,4/61,4/98). Davon reine DOM-Arbeit (Transform, Variablen,
     Stil) nur 2,4 ms Median; der Rest ist Mausrad-Handler, Dev-Modus und Taktung. Einmal am Ende der Geste rendert React
     für 19–24 ms (Median).
+- 09.12.2026: M19c Deckende Mischfarben statt Masken. Alle Außenflächen, Straßen und Wege sind deckend:
+  `color-mix(in srgb, <Farbe> x %, var(--map-bg))` statt `<Farbe>/x` – über dem Kartengrund dieselbe Farbe, aber
+  Überlappungen werden nicht mehr dunkler oder heller, die spätere Fläche deckt die frühere ab. Reihenfolge: Straßen →
+  doppelt breite Wegkante → Wegflächen → Flächen → Stufen → Zaun und Tore (jetzt über den Flächen) → Dächer. Die Dächer
+  (alle Grundrisse, `OUTDOOR_STYLE.roof`) sind deckend und decken die Außenanlage unter den Gebäuden ab – damit
+  entfallen alle drei SVG-Masken (Außenbereich unter Gebäuden, Wegfläche, Wegkanten) und die Gruppen-Deckkraft von
+  Wegen und Dächern. Hover auf Flächen deckend in der Primärfarbe, auf Wegen weiter als Tönung über der Wegfläche.
+  - Bildvergleich vorher/nachher (5 Ansichten, gleiche Schritte: Karte im Seitenfluss Ebene 1 Zoom 1 und gezoomt auf
+    die Wege an der Sporthalle; Vollbild Ebene 0 Zoom 1, Ebene 2 gezoomt auf Hof 3, Ebene 1 gezoomt auf Zaun, Tore,
+    Langer Grund): mittlere Abweichung 0,1–1,5 von 255, zwei Ansichten ohne jeden Unterschied über dem JPEG-Rauschen.
+    Sichtbar anders nur Überlappungen: Die Tore sind jetzt durchgehend gleich grün (vorher heller, wo eine Straße oder
+    ein Weg über ihnen lag), die gemeinsame Kante von Fahrradständer und Grünfläche ist einen Hauch dunkler (vorher
+    lagen dort zwei halbdurchsichtige Füllungen übereinander). Die Karte im Seitenfluss (`--card`) und im Vollbild
+    (`--background`) mischen jeweils mit ihrem eigenen Grund. Die App hat nur ein dunkles Farbschema.
+  - Messung: 221 statt 326 Knoten (Zoom 0,5), 430 statt 524 (Zoom 4,1). Gesten-Schritt Zoom 0,5 Median 2,2 ms,
+    90 % 3,5–4,4 ms; Zoom 4,1 Median 5,7–7,4 ms, 90 % 9,4–13,2 ms. Render am Gestenende 17–22 ms. Das Zeichnen selbst
+    (dort wirkten die Masken) lässt sich im verdeckten Browserbereich nicht messen.
 
 ## 11. Offene Fragen
 
@@ -770,6 +793,6 @@ gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; na
 
 - [x] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
 - [x] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
-- [ ] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
+- [x] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
 - [ ] M19d Geometrie-Prüfung `npm run check:schulplan`
 - [ ] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)

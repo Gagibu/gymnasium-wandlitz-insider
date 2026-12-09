@@ -8,7 +8,6 @@ import {
   renderFootprints,
   renderOutdoorAreas,
   renderOutdoorLabels,
-  renderOutdoorMask,
   renderPlanGeometry,
 } from "./render"
 
@@ -19,16 +18,11 @@ import {
 type Select = (id: BuildingId) => void
 
 // courtyards, sports grounds, paths and streets below the buildings (static apart from the click handler)
-export const OutdoorLayer = memo(function OutdoorLayer({ maskId, onSelect }: { maskId: string; onSelect: Select }) {
-  return (
-    <>
-      {renderOutdoorMask(maskId)}
-      {renderOutdoorAreas({ maskId, onSelect })}
-    </>
-  )
+export const OutdoorLayer = memo(function OutdoorLayer({ onSelect }: { onSelect: Select }) {
+  return renderOutdoorAreas({ onSelect })
 })
 
-// faint roofs of all buildings, covered by the buildings of the shown floor
+// faint roofs of all buildings (they cover the outdoor areas), covered by the buildings of the shown floor
 export const FootprintLayer = memo(function FootprintLayer({ floor }: { floor: Floor }) {
   return renderFootprints(floor)
 })

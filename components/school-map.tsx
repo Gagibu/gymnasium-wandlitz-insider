@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
   ChevronDown,
   ChevronUp,
@@ -92,7 +92,6 @@ export function SchoolMap() {
   const mapShiftRef = useRef(0)
   const animationRef = useRef<number | null>(null)
   const [unitPx, setUnitPx] = useState(0)
-  const outdoorMaskId = `aussen-maske-${useId().replace(/:/g, "")}`
 
   const dragRef = useRef<{ mode: "pan" | "rotate"; x: number; y: number; angle: number; moved: number } | null>(null)
   const pinchRef = useRef<{ dist: number; angle: number; mid: { x: number; y: number }; rotating: boolean; twist: number } | null>(null)
@@ -932,7 +931,7 @@ export function SchoolMap() {
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
-                <OutdoorLayer maskId={outdoorMaskId} onSelect={handleSelect} />
+                <OutdoorLayer onSelect={handleSelect} />
                 <FootprintLayer floor={floor} />
                 <g ref={labelsRef}>
                   <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} />

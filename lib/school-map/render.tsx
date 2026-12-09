@@ -2,7 +2,7 @@ import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
 import { buildingFootprints, floorFootprints } from "./data"
-import { fenceShape, outdoorShapes, WORLD_BOUNDS, type OutdoorSign } from "./outdoor"
+import { fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
 import { OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
@@ -212,32 +212,13 @@ export function renderBuildingShape({ building, mode, floor, selected, rotation 
 
 // ---------- Außenanlagen ----------
 
-const MASK_MARGIN = 100
-
-// Mask that hides the outdoor layer under every building (all floors), so courtyards may touch the outlines.
-export function renderOutdoorMask(maskId: string) {
-  const x = WORLD_BOUNDS.minX - MASK_MARGIN
-  const y = WORLD_BOUNDS.minY - MASK_MARGIN
-  const width = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX + 2 * MASK_MARGIN
-  const height = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY + 2 * MASK_MARGIN
-  return (
-    <defs>
-      <mask id={maskId} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
-        <rect x={x} y={y} width={width} height={height} fill="white" />
-        {[...buildingFootprints, ...planFootprints].map((d, i) => (
-          <path key={i} d={d} fill="black" />
-        ))}
-      </mask>
-    </defs>
-  )
-}
-
-// Buildings that do not exist on the shown floor look like faint roofs; the buildings of the shown
-// floor cover them in the map's background colour, so no level shows the holes of another level.
+// Roofs: every building outline (all floors) in an opaque roof colour – they cover the outdoor areas below them, so
+// courtyards may reach under the outlines – then the buildings of the shown floor in the map's background colour, so
+// no level shows the holes of another level.
 export function renderFootprints(floor: Floor) {
   return (
     <g className="pointer-events-none" aria-hidden="true">
-      <g className="fill-foreground" opacity={0.07}>
+      <g className={OUTDOOR_STYLE.roof}>
         {[...buildingFootprints, ...planFootprints].map((d, i) => (
           <path key={i} d={d} />
         ))}
@@ -252,37 +233,13 @@ export function renderFootprints(floor: Floor) {
 }
 
 type OutdoorArgs = {
-  maskId: string
   onSelect: (id: BuildingId) => void
 }
 
+const outdoorStreets = outdoorShapes.filter((shape) => shape.kind === "strasse")
 const outdoorPaths = outdoorShapes.filter((shape) => shape.kind === "weg")
-// areas lie on top of the paths: paths are hidden under them (no darker overlaps through the translucent fills)
+// areas lie on top of the paths and cover their ends
 const outdoorAreasOverPaths = outdoorShapes.filter((shape) => shape.kind !== "weg" && shape.kind !== "strasse")
-
-// Masks for the joint path surface: without the areas above it, and for the edge also without the paths themselves,
-// so only the outline of all paths together remains.
-function renderPathMasks(maskId: string) {
-  const x = WORLD_BOUNDS.minX - MASK_MARGIN
-  const y = WORLD_BOUNDS.minY - MASK_MARGIN
-  const width = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX + 2 * MASK_MARGIN
-  const height = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY + 2 * MASK_MARGIN
-  const mask = (id: string, withPaths: boolean) => (
-    <mask id={id} maskUnits="userSpaceOnUse" x={x} y={y} width={width} height={height}>
-      <rect x={x} y={y} width={width} height={height} fill="white" />
-      {outdoorAreasOverPaths.map((shape) => (
-        <path key={shape.id} d={shape.d} fill="black" />
-      ))}
-      {withPaths && outdoorPaths.map((shape) => <path key={shape.id} d={shape.d} fill="black" />)}
-    </mask>
-  )
-  return (
-    <defs>
-      {mask(`${maskId}-wege`, false)}
-      {mask(`${maskId}-wegkanten`, true)}
-    </defs>
-  )
-}
 
 const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id: BuildingId) => void) => ({
   d: shape.d,
@@ -298,54 +255,32 @@ const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id:
   },
 })
 
-// Clickable outdoor areas below the buildings, plus the stairs' steps, the school fence and its gates.
-export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
+// Clickable outdoor areas below the buildings, plus the stairs' steps, the school fence and its gates. All fills are
+// opaque (see OUTDOOR_STYLE), so the order alone decides what lies on top: streets, the paths' joint edge, the paths,
+// the areas, steps, fence and gates. The roofs (renderFootprints) cover all of it under the buildings.
+export function renderOutdoorAreas({ onSelect }: OutdoorArgs) {
   return (
-    <g mask={`url(#${maskId})`}>
-      {renderPathMasks(maskId)}
-      <path
-        d={fenceShape.d}
-        className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.fence)}
-        style={{ strokeWidth: OUTDOOR_STYLE.fenceWidth, strokeDasharray: OUTDOOR_STYLE.fenceDash }}
-        aria-hidden="true"
-      />
-      {fenceShape.gates.map((gate) => (
+    <g>
+      {outdoorStreets.map((shape) => (
         <path
-          key={gate.name}
-          d={gate.d}
-          className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.gate)}
-          style={{ strokeWidth: OUTDOOR_STYLE.gateWidth, strokeLinecap: "round" }}
-          aria-hidden="true"
+          key={shape.id}
+          {...outdoorShapeProps(shape, onSelect)}
+          className={cn(
+            "cursor-pointer outline-none transition-colors duration-200",
+            OUTDOOR_STYLE.fill.strasse,
+            OUTDOOR_STYLE.edge,
+            OUTDOOR_STYLE.hover
+          )}
+          style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
         />
       ))}
-      {outdoorShapes.map((shape) =>
-        shape.kind === "strasse" ? (
-          <path
-            key={shape.id}
-            {...outdoorShapeProps(shape, onSelect)}
-            className={cn(
-              "cursor-pointer outline-none transition-colors duration-200",
-              OUTDOOR_STYLE.fill[shape.kind],
-              OUTDOOR_STYLE.edge,
-              OUTDOOR_STYLE.hover
-            )}
-            style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
-          />
-        ) : null
-      )}
-      {/* all paths as one surface; the edge is twice as wide, its inner half lies under the paths' mask */}
-      <g mask={`url(#${maskId}-wege)`} className="pointer-events-none fill-foreground" opacity={OUTDOOR_STYLE.pathFill} aria-hidden="true">
+      {/* all paths as one surface: a twice as wide edge first, its inner half disappears under the path fills */}
+      <g className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.pathEdge)} style={{ strokeWidth: 2 * OUTDOOR_STYLE.edgeWidth }} aria-hidden="true">
         {outdoorPaths.map((shape) => (
           <path key={shape.id} d={shape.d} />
         ))}
       </g>
-      <g
-        mask={`url(#${maskId}-wegkanten)`}
-        className="pointer-events-none fill-none stroke-foreground"
-        opacity={OUTDOOR_STYLE.pathEdge}
-        style={{ strokeWidth: 2 * OUTDOOR_STYLE.edgeWidth }}
-        aria-hidden="true"
-      >
+      <g className={cn("pointer-events-none", OUTDOOR_STYLE.pathFill)} aria-hidden="true">
         {outdoorPaths.map((shape) => (
           <path key={shape.id} d={shape.d} />
         ))}
@@ -354,7 +289,7 @@ export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
         <path
           key={shape.id}
           {...outdoorShapeProps(shape, onSelect)}
-          className={cn("cursor-pointer fill-transparent outline-none transition-colors duration-200", OUTDOOR_STYLE.hover)}
+          className={cn("cursor-pointer fill-transparent outline-none transition-colors duration-200", OUTDOOR_STYLE.pathHover)}
         />
       ))}
       {outdoorAreasOverPaths.map((shape) => (
@@ -381,6 +316,21 @@ export function renderOutdoorAreas({ maskId, onSelect }: OutdoorArgs) {
           />
         ) : null
       )}
+      <path
+        d={fenceShape.d}
+        className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.fence)}
+        style={{ strokeWidth: OUTDOOR_STYLE.fenceWidth, strokeDasharray: OUTDOOR_STYLE.fenceDash }}
+        aria-hidden="true"
+      />
+      {fenceShape.gates.map((gate) => (
+        <path
+          key={gate.name}
+          d={gate.d}
+          className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.gate)}
+          style={{ strokeWidth: OUTDOOR_STYLE.gateWidth, strokeLinecap: "round" }}
+          aria-hidden="true"
+        />
+      ))}
     </g>
   )
 }

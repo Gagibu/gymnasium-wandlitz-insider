@@ -34,28 +34,36 @@ export const planLod = (zoom: number): PlanLod => (zoom >= PLAN_LOD.labels ? 2 :
 // Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) unter den Gebäuden.
 // Flächen als Tailwind-Klassen (zurückhaltend auf dem dunklen Kartengrund), Kanten in Karteneinheiten,
 // Beschriftung in Bildschirmpixeln – sie bleibt beim Zoomen und Drehen gleich groß und aufrecht.
+// Die Flächen sind deckend: die Farbe zu x % mit dem Kartengrund (--map-bg) gemischt sieht genauso aus wie die Farbe mit
+// Deckkraft x über dem Grund, aber überlappende Flächen werden nicht dunkler – die spätere deckt die frühere einfach
+// ab. Dafür braucht es keine SVG-Masken und keine Gruppen-Deckkraft (beides kostet beim Zoomen viel Zeichenarbeit).
 export const OUTDOOR_STYLE = {
   fill: {
-    strasse: "fill-foreground/[0.13]",
-    parkplatz: "fill-foreground/[0.07]",
-    hof: "fill-amber-200/[0.08]",
-    gruen: "fill-lime-400/[0.09]",
-    sport: "fill-red-400/[0.22]",
-    sand: "fill-amber-300/[0.3]",
-    fahrrad: "fill-emerald-500/[0.16]",
-    treppe: "fill-foreground/[0.1]",
+    strasse: "fill-[color-mix(in_srgb,var(--foreground)_13%,var(--map-bg))]",
+    parkplatz: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
+    hof: "fill-[color-mix(in_srgb,var(--color-amber-200)_8%,var(--map-bg))]",
+    gruen: "fill-[color-mix(in_srgb,var(--color-lime-400)_9%,var(--map-bg))]",
+    sport: "fill-[color-mix(in_srgb,var(--color-red-400)_22%,var(--map-bg))]",
+    sand: "fill-[color-mix(in_srgb,var(--color-amber-300)_30%,var(--map-bg))]",
+    fahrrad: "fill-[color-mix(in_srgb,var(--color-emerald-500)_16%,var(--map-bg))]",
+    treppe: "fill-[color-mix(in_srgb,var(--foreground)_10%,var(--map-bg))]",
     // paths are drawn together as one surface with pathFill / pathEdge below; kept for completeness of the kinds
-    weg: "fill-foreground/[0.09]",
-    wirtschaft: "fill-orange-200/[0.07]",
-    muell: "fill-zinc-400/[0.3]",
+    weg: "fill-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
+    wirtschaft: "fill-[color-mix(in_srgb,var(--color-orange-200)_7%,var(--map-bg))]",
+    muell: "fill-[color-mix(in_srgb,var(--color-zinc-400)_30%,var(--map-bg))]",
   },
   edge: "stroke-foreground/15",
   edgeWidth: 0.12,
-  // paths: one joint surface (opacity of the whole group), so crossings and junctions show no inner edges and no
-  // darker overlaps; paths end under other areas instead of shining through them
-  pathFill: 0.09,
-  pathEdge: 0.15,
-  hover: "hover:fill-primary/15",
+  // paths: one joint surface – first a twice as wide edge under all paths, then all path fills on top, so only the
+  // outer half of the edge around the whole network remains; crossings show no inner edges; areas drawn later cover
+  // the path ends
+  pathFill: "fill-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
+  pathEdge: "stroke-[color-mix(in_srgb,var(--foreground)_15%,var(--map-bg))]",
+  // hover on areas (opaque like the areas) and on paths (a tint over the path surface)
+  hover: "hover:fill-[color-mix(in_srgb,var(--primary)_15%,var(--map-bg))]",
+  pathHover: "hover:fill-primary/15",
+  // roofs of buildings that do not exist on the shown floor (opaque: they also cover the outdoor areas below)
+  roof: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
   // step lines of outdoor stairs
   steps: "stroke-foreground/40",
   stepsWidth: 0.07,
