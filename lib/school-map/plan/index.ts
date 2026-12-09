@@ -67,6 +67,25 @@ const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan, sharedW
 
 export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
 
+// The rooms a building has on a floor: the rooms of the plans that replace its overall outline there (it is listed
+// first in `replaces`), numbered rooms first by number, then the others by name. Safety signs are left out.
+const roomsByBuilding = new Map<string, BuildingData[]>()
+for (const { plan, buildings } of built) {
+  const owner = plan.replaces[0]
+  if (!owner) continue
+  const key = `${owner}@${plan.floor}`
+  roomsByBuilding.set(key, [...(roomsByBuilding.get(key) ?? []), ...buildings.filter((b) => b.planRoom && !b.planRoom.sign)])
+}
+const byNumberThenName = (a: BuildingData, b: BuildingData) => {
+  const na = a.planRoom?.number
+  const nb = b.planRoom?.number
+  if (na && nb) return na.localeCompare(nb, "de", { numeric: true })
+  if (na || nb) return na ? -1 : 1
+  return (a.planRoom?.name ?? "").localeCompare(b.planRoom?.name ?? "", "de")
+}
+for (const rooms of roomsByBuilding.values()) rooms.sort(byNumberThenName)
+export const planRoomsOf = (building: string, floor: Floor): BuildingData[] => roomsByBuilding.get(`${building}@${floor}`) ?? []
+
 export const planGeometryByFloor: Record<Floor, PlanGeometry[]> = { 1: [], 2: [], 3: [] }
 for (const b of built) planGeometryByFloor[b.plan.floor].push(b.geometry)
 

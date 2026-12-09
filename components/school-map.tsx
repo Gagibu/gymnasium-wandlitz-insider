@@ -43,6 +43,7 @@ import { planLod } from "@/lib/school-map/plan/style"
 import { MAP_UNIT_VAR, MAP_ZOOM_VAR } from "@/lib/school-map/render"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
+import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
 import { DESIGN_EVENT } from "@/lib/design"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
@@ -110,7 +111,7 @@ export function SchoolMap() {
   // Vollbild: Karte über den ganzen Bildschirm, Details als ziehbares Bottom-Sheet.
   const isFullscreen = isExpandToggled
 
-  const sheet = useBottomSheet({ enabled: isFullscreen, viewportHeight: windowHeight })
+  const sheet = useBottomSheet({ enabled: isFullscreen, viewportHeight: windowHeight, selection: selected })
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
   // Fensterhöhe seit dem letzten resize-Ereignis geändert hat. Im App-Design endet
@@ -186,6 +187,17 @@ export function SchoolMap() {
     [floor]
   )
 
+  // a room or building picked in the details (room list, building of a room): select it and bring it into view
+  const handleDetailsSelect = useCallback(
+    (id: BuildingId) => {
+      if (!buildingsById[id].floors[floor].clickable) return
+      pendingRevealRef.current = id
+      setSelected(id)
+      if (!isFullscreen) containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    },
+    [floor, isFullscreen]
+  )
+
   const selectedDetails = useMemo(() => {
     if (!selected) return null
     return getFloorDetails(buildingsById[selected], floor)
@@ -233,10 +245,6 @@ export function SchoolMap() {
       if (result) handleResultSelect(result)
     }
   }
-
-  useEffect(() => {
-    setActiveIndex(-1)
-  }, [query])
 
   useEffect(() => {
     if (!isSearchOpen) return
@@ -470,15 +478,10 @@ export function SchoolMap() {
     }
   }, [isFullscreen, isSearchOpen, query])
 
-  const { collapse: collapseSheet, revealDetails } = sheet
-  useEffect(() => {
-    if (!isFullscreen) return
-    if (selected) revealDetails()
-    else collapseSheet()
-  }, [collapseSheet, isFullscreen, revealDetails, selected])
-
+  // ganz eingeklappt → Titelzeile, aufgezogen → Titelzeile, sonst ganz auf
   const toggleSheet = useCallback(() => {
-    if (sheet.isExpanded) sheet.collapse()
+    if (sheet.isMinimized) sheet.restore()
+    else if (sheet.isExpanded) sheet.collapse()
     else sheet.expand()
   }, [sheet])
 
@@ -786,6 +789,7 @@ export function SchoolMap() {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
+              setActiveIndex(-1)
               setIsSearchOpen(true)
             }}
             onFocus={() => setIsSearchOpen(true)}
@@ -1123,7 +1127,9 @@ export function SchoolMap() {
         <div
           className={cn(
             "absolute inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden",
-            "rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.25)]"
+            sheet.isMinimized
+              ? "pointer-events-none"
+              : "rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.25)]"
           )}
           style={{
             height: sheet.visibleHeight,
@@ -1131,6 +1137,29 @@ export function SchoolMap() {
           }}
           aria-live="polite"
         >
+          {sheet.isMinimized ? (
+            // ganz eingeklappt: nur ein schmaler Streifen mit einer Lasche in der Mitte – antippen oder hochziehen
+            <div className="relative h-full">
+              <div className="pointer-events-auto absolute inset-x-0 bottom-0 h-1.5 border-t border-border bg-card" />
+              <button
+                type="button"
+                onPointerDown={(e) => {
+                  sheetTapStartRef.current = { x: e.clientX, y: e.clientY }
+                  sheet.dragHandlers.onPointerDown(e)
+                }}
+                onClick={handleSheetHeaderClick}
+                className={cn(
+                  "pointer-events-auto absolute bottom-0 left-1/2 flex h-full w-14 -translate-x-1/2 touch-none select-none",
+                  "items-center justify-center rounded-t-xl border border-b-0 border-border bg-card text-muted-foreground",
+                  "shadow-[0_-4px_12px_rgba(0,0,0,0.2)] transition-colors hover:text-foreground"
+                )}
+                aria-label={selected ? `Details zu ${selectionTitle(buildingsById[selected])} einblenden` : "Details einblenden"}
+              >
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+          <>
           <div
             onPointerDown={(e) => {
               sheetTapStartRef.current = { x: e.clientX, y: e.clientY }
@@ -1143,13 +1172,11 @@ export function SchoolMap() {
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-bold text-foreground md:text-xl">
-                  {selected ? buildingsById[selected].name : "Schulplan Gymnasium Wandlitz"}
+                  {selected ? selectionTitle(buildingsById[selected]) : "Schulplan Gymnasium Wandlitz"}
                 </h2>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                  {selected
-                    ? buildingsById[selected].style === "outdoor"
-                      ? "Außenbereich"
-                      : `${floorLabels[floor]} · ${selectedDetails?.rooms.length ?? 0} Räume & Bereiche`
+                  {selected && selectedDetails
+                    ? selectionSubtitle(buildingsById[selected], floor, selectedDetails)
                     : "Tippe auf ein Gebäude, um Details zu sehen"}
                 </p>
               </div>
@@ -1190,40 +1217,23 @@ export function SchoolMap() {
             style={{ touchAction: "pan-y" }}
           >
             {selected && selectedDetails ? (
-              <>
-                <span className="inline-flex rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-                  {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
-                </span>
-                <p className="mt-3 leading-relaxed text-muted-foreground">
-                  {selectedDetails.description}
-                </p>
-                {selectedDetails.rooms.length > 0 && (
-                  <>
-                    <h3 className="mt-5 mb-3 text-sm font-semibold uppercase tracking-wider text-foreground">
-                      Räume & Bereiche
-                    </h3>
-                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {selectedDetails.rooms.map((room) => (
-                        <li
-                          key={room}
-                          className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-foreground"
-                        >
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                          {room}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
+              <SelectionDetails
+                building={buildingsById[selected]}
+                floor={floor}
+                details={selectedDetails}
+                onSelect={handleDetailsSelect}
+                badge
+              />
             ) : (
               <p className="leading-relaxed text-muted-foreground">
                 Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus oder nutze
                 die Suche, um Details anzuzeigen. Ziehe diese Leiste nach oben, um mehr Platz für die
-                Beschreibung zu bekommen.
+                Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt.
               </p>
             )}
           </div>
+          </>
+          )}
         </div>
       ) : (
         <div aria-live="polite">
@@ -1231,31 +1241,20 @@ export function SchoolMap() {
           <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-bold text-primary md:text-2xl">
-                {buildingsById[selected].name}
+                {selectionTitle(buildingsById[selected])}
               </h2>
-              <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
-                {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
-              </span>
+              {!buildingsById[selected].planRoom && (
+                <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
+                  {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
+                </span>
+              )}
             </div>
-            <p className="leading-relaxed text-muted-foreground">{selectedDetails.description}</p>
-            {selectedDetails.rooms.length > 0 && (
-              <>
-                <h3 className="mt-5 mb-3 text-sm font-semibold uppercase tracking-wider text-foreground">
-                  Räume & Bereiche
-                </h3>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {selectedDetails.rooms.map((room) => (
-                    <li
-                      key={room}
-                      className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-foreground"
-                    >
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                      {room}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <SelectionDetails
+              building={buildingsById[selected]}
+              floor={floor}
+              details={selectedDetails}
+              onSelect={handleDetailsSelect}
+            />
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">

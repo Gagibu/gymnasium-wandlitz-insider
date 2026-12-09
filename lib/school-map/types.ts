@@ -37,6 +37,9 @@ export interface BuildingData {
   // (stairs in front of a wall) get a thin edge instead of walls;
   // outdoor areas (courtyards, sports grounds, parking, streets) are drawn in their own layer on every floor
   style?: "room" | "traffic" | "exterior" | "outdoor"
+  // rooms and safety signs of a detailed floor plan: the building they belong to (its name and, if the plan replaces
+  // an overall outline, that outline's id) and their own name and number
+  planRoom?: { building: string; buildingId?: BuildingId; name: string; number?: string; sign?: true }
 }
 
 export type SearchResult = {

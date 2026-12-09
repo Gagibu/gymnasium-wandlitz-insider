@@ -241,6 +241,7 @@ function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
     geometry: { kind: "path", d: pathOf(plan.frame, room.poly, true) },
     floors,
     style: room.outside ? "exterior" : TRAFFIC.includes(room.kind) ? "traffic" : "room",
+    planRoom: { building: plan.buildingName, buildingId: plan.replaces[0], name: room.name, number: room.number },
   }
 }
 
@@ -463,6 +464,7 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
       ariaLabel: name,
       geometry: { kind: "icon", icon: s.icon, cx: r4(cx), cy: r4(cy) },
       floors,
+      planRoom: { building: plan.buildingName, buildingId: plan.replaces[0], name: `${label} ${k}`, sign: true },
     })
   }
 
