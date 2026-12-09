@@ -58,3 +58,18 @@ export const GROUND_METRES_PER_UNIT = GEO_FIT.scale / MERCATOR_FACTOR
 
 /** degrees: rotating the map clockwise by this angle puts north exactly up (by the georeference) */
 export const GEO_NORTH_UP_ROTATION = (-GEO_FIT.rotation * 180) / Math.PI
+
+/** bounding box of the municipality of Wandlitz (OSM relation 1335915, 10.12.2026), [lat, lon] */
+export const WANDLITZ_LAT_LON = { south: 52.6354682, west: 13.3922586, north: 52.8765924, east: 13.5962197 } as const
+
+/** the same box in map units (axis-aligned around the slightly turned corners) */
+export const WANDLITZ_BOUNDS = (() => {
+  const { south, west, north, east } = WANDLITZ_LAT_LON
+  const corners = ([[south, west], [south, east], [north, west], [north, east]] as Vec[]).map(latLonToMap)
+  return {
+    minX: Math.min(...corners.map((p) => p[0])),
+    minY: Math.min(...corners.map((p) => p[1])),
+    maxX: Math.max(...corners.map((p) => p[0])),
+    maxY: Math.max(...corners.map((p) => p[1])),
+  }
+})()

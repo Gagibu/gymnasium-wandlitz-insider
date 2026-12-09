@@ -24,6 +24,7 @@ import {
   DEFAULT_FLOOR,
   floorLabels,
   floorNumbers,
+  mapScale,
 } from "@/lib/school-map/constants"
 import { buildingsById } from "@/lib/school-map/data"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
@@ -36,12 +37,14 @@ import {
   getTouchMid,
   isDefaultView,
   normalizeAngle,
+  resetDuration,
+  resetFrame,
   rotateAt,
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
 import { planLod } from "@/lib/school-map/plan/style"
-import { MAP_UNIT_VAR, MAP_ZOOM_VAR } from "@/lib/school-map/render"
+import { MAP_UNIT_VAR, MAP_ZOOM_VAR, SchoolPin } from "@/lib/school-map/render"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
@@ -49,6 +52,8 @@ import { RouteLayer, RoutePlanner, formatDuration, routeKey, type RouteState } f
 import type { Vec } from "@/lib/school-map/plan/types"
 import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
+import { TileLayer, type TileGeometry } from "@/lib/school-map/tiles"
+import { MapAttribution } from "@/components/school-map-attribution"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
 const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
@@ -62,8 +67,9 @@ const MAP_BUTTON_FACE = cn(
   "shadow-md backdrop-blur-sm transition-colors duration-200",
   "group-hover:bg-secondary group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring"
 )
-// the compass only shows while the map is turned away from north by more than this (degrees)
-const NORTH_TOLERANCE = 0.5
+// the compass only shows while the map is turned away from north by more than this (degrees); the default view
+// (0°) is 0.53° away from north and needs no compass
+const NORTH_TOLERANCE = 0.6
 // a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
 const VIEW_SETTLE_MS = 150
 
@@ -101,6 +107,9 @@ export function SchoolMap() {
   const viewRef = useRef<MapView>(DEFAULT_VIEW)
   const { zoom, rotation } = view
   const lod = planLod(zoom)
+  const [unitPx, setUnitPx] = useState(0)
+  // 2 = alles, 1 = ohne Beschriftungen und Schilder, 0 = nur Umrisse und eine Marke für die Schule
+  const scale = unitPx > 0 ? mapScale(zoom * unitPx) : 2
 
   const containerRef = useRef<HTMLDivElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
@@ -108,7 +117,6 @@ export function SchoolMap() {
   const rootRef = useRef<HTMLDivElement>(null)
   const mapShiftRef = useRef(0)
   const animationRef = useRef<number | null>(null)
-  const [unitPx, setUnitPx] = useState(0)
 
   const dragRef = useRef<{ mode: "pan" | "rotate"; x: number; y: number; angle: number; moved: number } | null>(null)
   const pinchRef = useRef<{ dist: number; angle: number; mid: { x: number; y: number }; rotating: boolean; twist: number } | null>(null)
@@ -328,18 +336,51 @@ export function SchoolMap() {
   const overlayRef = useRef<SVGGElement>(null)
   const labelsRef = useRef<SVGGElement>(null)
   const routeRef = useRef<SVGGElement>(null)
+  const pinRef = useRef<SVGGElement>(null)
+
+  // Hintergrundkarte (basemap.de) unter dem Plan: eigene Ebene, folgt jeder Ansicht (lib/school-map/tiles.ts)
+  const tilesRef = useRef<HTMLDivElement>(null)
+  const tileLayerRef = useRef<TileLayer | null>(null)
+  // Lage der Planebene in den Koordinaten der Kachel-Ebene (beide liegen im selben verschobenen Rahmen)
+  const getTileGeometry = useCallback((): TileGeometry | null => {
+    const container = containerRef.current
+    const layer = layerRef.current
+    if (!container || !layer) return null
+    const shift = mapShiftRef.current
+    return {
+      centre: { x: layer.offsetLeft + layer.offsetWidth / 2, y: layer.offsetTop + layer.offsetHeight / 2 },
+      unit: getUnit(),
+      visible: { left: 0, top: -shift, right: container.clientWidth, bottom: container.clientHeight - shift },
+    }
+  }, [getUnit])
+
   const applyView = useCallback(
     (v: MapView) => {
       const layer = layerRef.current
       if (layer) layer.style.transform = `translate(${v.pan.x}px, ${v.pan.y}px) rotate(${v.rotation}deg) scale(${v.zoom})`
+      const tileGeometry = tileLayerRef.current && getTileGeometry()
+      if (tileGeometry) tileLayerRef.current?.setView(v, tileGeometry)
       shapesRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
       overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
       const unit = getUnit()
       labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+      pinRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
-    [getUnit]
+    [getUnit, getTileGeometry]
   )
+
+  useEffect(() => {
+    const host = tilesRef.current
+    if (!host) return
+    const tiles = new TileLayer(host)
+    tileLayerRef.current = tiles
+    applyView(viewRef.current)
+    return () => {
+      tiles.destroy()
+      tileLayerRef.current = null
+    }
+  }, [applyView])
 
   // Die neueste Ansicht steht sofort in viewRef (der nächste Gesten-Schritt baut darauf auf) und am DOM. React
   // bekommt sie nur, wenn sich am Inhalt etwas ändert – einmal pro Bild bei Drehung (Beschriftungen bleiben aufrecht),
@@ -360,14 +401,16 @@ export function SchoolMap() {
 
   const commitView = useCallback(
     (next: MapView) => {
+      const unit = getUnit()
       const v = { ...next, zoom: clampZoom(next.zoom) }
-      const clamped = { ...v, pan: clampPan(v, getUnit()) }
+      const clamped = { ...v, pan: clampPan(v, unit) }
       viewRef.current = clamped
       applyView(clamped)
       const shown = renderedViewRef.current
       const changesContent =
         shown.rotation !== clamped.rotation ||
         planLod(shown.zoom) !== planLod(clamped.zoom) ||
+        mapScale(shown.zoom * unit) !== mapScale(clamped.zoom * unit) ||
         isDefaultView(shown) !== isDefaultView(clamped)
       if (changesContent) {
         if (viewFrameRef.current === null) viewFrameRef.current = requestAnimationFrame(() => flushView())
@@ -450,15 +493,10 @@ export function SchoolMap() {
     })
   }, [animate])
 
-  // zurück zur Standardansicht (wie vor dem Drehen/Verschieben)
+  // zurück zur Standardansicht (wie vor dem Drehen/Verschieben); von weit draußen als Flug zur Schule
   const resetView = useCallback(() => {
     const from = viewRef.current
-    const delta = normalizeAngle(-from.rotation)
-    animate((t) => ({
-      zoom: from.zoom + (1 - from.zoom) * t,
-      pan: { x: from.pan.x * (1 - t), y: from.pan.y * (1 - t) },
-      rotation: t >= 1 ? 0 : from.rotation + delta * t,
-    }))
+    animate((t) => resetFrame(from, t), resetDuration(from))
   }, [animate])
 
   // Beim Wechsel zwischen Vollbild und eingebetteter Ansicht ändert sich das
@@ -974,7 +1012,8 @@ export function SchoolMap() {
   )
 
   // Im Vollbild wandern die unteren Bedienelemente mit dem Sheet nach oben.
-  const controlsBottom = Math.min(sheet.visibleHeight + 12, Math.round(windowHeight * 0.5))
+  // über dem Sheet bleibt eine Zeile frei für den Quellenvermerk der Hintergrundkarte
+  const controlsBottom = Math.min(sheet.visibleHeight + 18, Math.round(windowHeight * 0.5))
   const sheetMotion = sheet.isDragging ? "none" : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)"
   const controlsStyle = isFullscreen
     ? {
@@ -1151,6 +1190,13 @@ export function SchoolMap() {
                 willChange: "transform",
               }}
             >
+            {/* Hintergrundkarte: Kacheln je Zoomstufe; die Seite ist dunkel, darum invertiert (Helligkeit umgekehrt,
+                Farbtöne erhalten) und etwas gedämpft, damit der Plan vorne bleibt. Namensnennung unten links. */}
+            <div
+              ref={tilesRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 h-0 w-0 [filter:invert(1)_hue-rotate(180deg)_brightness(0.9)_contrast(0.8)_saturate(0.6)]"
+            />
             <div
               ref={layerRef}
               className={isFullscreen ? "h-full w-full" : undefined}
@@ -1171,24 +1217,33 @@ export function SchoolMap() {
                 <OutdoorLayer onSelect={handleSelect} />
                 <FootprintLayer floor={floor} />
                 <g ref={labelsRef}>
-                  <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} />
+                  {scale >= 2 && <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} />}
                 </g>
-                <g ref={shapesRef}>
-                  <ShapeLayer floor={floor} selected={selected} onSelect={handleSelect} />
-                </g>
+                {scale >= 1 && (
+                  <g ref={shapesRef}>
+                    <ShapeLayer floor={floor} selected={selected} onSelect={handleSelect} />
+                  </g>
+                )}
                 <PlanLayer floor={floor} lod={lod} rotation={lod >= 2 ? rotation : 0} />
-                <g ref={overlayRef}>
-                  <OverlayLayer
-                    floor={floor}
-                    selected={selected}
-                    showIcons={showProtectiveEquipment && lod >= 1}
-                    rotation={rotation}
-                    onSelect={handleSelect}
-                  />
-                </g>
-                {route && (
+                {scale >= 1 && (
+                  <g ref={overlayRef}>
+                    <OverlayLayer
+                      floor={floor}
+                      selected={selected}
+                      showIcons={showProtectiveEquipment && lod >= 1}
+                      rotation={rotation}
+                      onSelect={handleSelect}
+                    />
+                  </g>
+                )}
+                {route && scale >= 1 && (
                   <g ref={routeRef}>
                     <RouteLayer route={route} floor={floor} rotation={rotation} />
+                  </g>
+                )}
+                {scale === 0 && (
+                  <g ref={pinRef}>
+                    <SchoolPin rotation={rotation} onActivate={resetView} />
                   </g>
                 )}
               </svg>
@@ -1364,12 +1419,25 @@ export function SchoolMap() {
               Zoom zurücksetzen
             </button>
           )}
+
+          {isFullscreen && (
+            <MapAttribution
+              className="absolute right-0 z-20 rounded-tl-md bg-card/80 px-1.5 py-0.5 backdrop-blur-sm"
+              style={{
+                bottom: Math.min(sheet.visibleHeight, Math.round(windowHeight * 0.5) - 18),
+                transition: sheet.isDragging ? "none" : "bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            />
+          )}
         </div>
+
+        {!isFullscreen && <MapAttribution className="mt-1 px-1 text-right" />}
 
         {!isFullscreen && (
           <p className="text-balance text-center text-sm leading-relaxed text-muted-foreground md:text-base">
-            Klicke auf ein Gebäude oder einen Bereich, um mehr zu erfahren. Ziehen verschiebt die Karte; drehen
-            lässt sie sich mit zwei Fingern, mit Rechtsklick + Ziehen oder am Kompass.
+            Klicke auf ein Gebäude oder einen Bereich, um mehr zu erfahren. Ziehen verschiebt die Karte, herauszoomen
+            zeigt die Umgebung bis ganz Wandlitz; drehen lässt sie sich mit zwei Fingern, mit Rechtsklick + Ziehen oder
+            am Kompass.
           </p>
         )}
       </div>

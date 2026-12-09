@@ -798,6 +798,22 @@ Ablauf jeder Sitzung:
     Werkzeug `tools/schulplan/georef.ts <overpass.json>` rechnet die Konstanten nach (Abfrage im Kopf der Datei);
     `check:schulplan` prüft jetzt auch die Georeferenz (`check-geo.ts`). Overpass-Hauptserver war ausgelastet, der
     Spiegel maps.mail.ru lieferte (Stand der Daten 09.12.2026 23:11 UTC).
+  - U2 vorgezogen: **Hintergrundkarte basemap.de Web Raster** (BKG; Lizenz laut Nutzungsbedingungen CC BY 4.0,
+    Quellenvermerk „© GeoBasis-DE / BKG (Jahr) CC BY 4.0“ mit Links auf BKG und Lizenz, dazu ein Veränderungshinweis;
+    ohne Schlüssel, CORS erlaubt, 3 Tage Cache, Stufen bis 19). Gegenüber OSM-Kacheln: amtliche Gebäude (passen auf
+    rund 1 m zur Georeferenz), keine Last-Richtlinie für fremde Apps nötig. `lib/school-map/tiles.ts`: eigene
+    `<div>`-Ebene je Kachelstufe unter dem Plan, eine CSS-Matrix je Stufe (Rechenprobe: Abweichung zur Plan-Transformation
+    < 1e-7 px bei jedem Zoom und jeder Drehung); Kachelsatz alle 250 ms während einer Geste (Stufe bleibt, solange
+    Kacheln 0,5–2-fach gezeigt werden), nach der Geste die ideale Stufe; neue Stufe liegt über der alten, die erst nach
+    dem Laden verschwindet; höchstens 180 Kacheln (sonst eine Stufe gröber), gemessen 24–42 Kacheln im Fenster.
+    Die Seite ist immer dunkel (`:root`), darum Kacheln invertiert + Farbton gedreht + gedämpft (Wald dunkelgrün, See
+    dunkelblau). Zoom bis 0,004 (ganz Wandlitz, 27 km Nord–Süd, passt in ein Querformat-Fenster), Verschieben bis zum
+    Rand der Gemeinde (Box der OSM-Relation 1335915, `WANDLITZ_BOUNDS`). Maßstabsstufen (`mapScale`): unter 1,2 px je
+    Einheit keine Beschriftungen und Schilder, unter 0,4 px nur Umrisse + Marke „Gymnasium Wandlitz“ (antippen = Flug
+    zurück). „Zoom zurücksetzen“ fliegt jetzt (Zoom gleichmäßig auf der Log-Skala, Schule gleichmäßig auf dem
+    Bildschirm). Kompass-Norden = Georeferenz (0,53°). Quellenvermerk im Vollbild über dem Sheet (eine Zeile, Knöpfe
+    6 px höher), eingebettet unter der Karte. Geprüft: Desktop und 375×812 (eingebettet, Vollbild), keine
+    Konsolenfehler; die Bildrate ließ sich nicht messen (Browser-Bereich ohne Zuschauer liefert keine Animationsbilder).
 
 ## 11. Offene Fragen
 
@@ -1017,9 +1033,10 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
 ### 13.4 Lauf 2 (10.12.2026, ab 03:33)
 - [x] U1 Georeferenz der Karte (OSM-Gebäude über Overpass), Restfehler dokumentieren, als Konstante + Prüfung.
   (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026.)
-- [ ] U2 Kachel-Ebene unter dem Plan: sichtbare Kacheln je Zoomstufe, dreht mit, Dunkel-Darstellung im dunklen Design,
+- [x] U2 Kachel-Ebene unter dem Plan: sichtbare Kacheln je Zoomstufe, dreht mit, Dunkel-Darstellung im dunklen Design,
   Namensnennung, Zoombereich erweitern (bis ganz Wandlitz sichtbar), Verschieben über ganz Wandlitz erlauben,
   Schuldetails erst ab passender Zoomstufe; Leistung prüfen (Gesten, Kachelzahl).
+  (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026; Bildrate nur ohne Zuschauer nicht messbar → U6.)
 - [ ] U3 Ortssuche: Overpass-Auszug Gemeinde Wandlitz → `public/data/wandlitz-orte.json` (+ Skript in
   `tools/schulplan/`), Suche erweitert (Schule zuerst), Auswahl fliegt hin, Infokarte mit Adresse und Link „Route in
   OpenStreetMap“; Navigation zur Schule von außen nur als externer Link.

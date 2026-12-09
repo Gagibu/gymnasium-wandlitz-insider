@@ -2,7 +2,8 @@ import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
 import { buildingFootprints, floorFootprints } from "./data"
-import { fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
+import { FENCE, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
+import { GraduationCap } from "lucide-react"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
 import { OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
@@ -418,6 +419,60 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
         })
       })}
       {outdoorShapes.map((shape) => (shape.sign ? renderSign(`${shape.id}-schild`, shape.sign.kind, shape.sign.at, rotation) : null))}
+    </g>
+  )
+}
+
+// area centroid of the school grounds (inside the fence)
+const SCHOOL_PIN_AT = (() => {
+  let area = 0
+  let cx = 0
+  let cy = 0
+  FENCE.forEach(([x1, y1], i) => {
+    const [x2, y2] = FENCE[(i + 1) % FENCE.length]
+    const cr = x1 * y2 - x2 * y1
+    area += cr / 2
+    cx += (x1 + x2) * cr
+    cy += (y1 + y2) * cr
+  })
+  return [cx / (6 * area), cy / (6 * area)] as const
+})()
+
+// Pin for the school when the plan is too small to read (far out on the background map): constant size on screen,
+// upright; a click flies back to the plan.
+export function SchoolPin({ rotation, onActivate }: { rotation: number; onActivate: () => void }) {
+  const [x, y] = SCHOOL_PIN_AT
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${-rotation})`}>
+      <g
+        role="button"
+        tabIndex={0}
+        aria-label="Zum Schulplan zoomen"
+        className="cursor-pointer outline-none [&:focus-visible_path]:stroke-ring"
+        style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}
+        onClick={onActivate}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return
+          e.preventDefault()
+          onActivate()
+        }}
+      >
+        <path
+          d="M0 0C-3 -6 -12 -11 -12 -21A12 12 0 1 1 12 -21C12 -11 3 -6 0 0Z"
+          className="fill-primary"
+          style={{ stroke: MAP_BACKGROUND, strokeWidth: 2 }}
+        />
+        <GraduationCap x={-8} y={-29} width={16} height={16} className="text-primary-foreground" aria-hidden="true" />
+        <text
+          x={16}
+          y={-21}
+          dominantBaseline="central"
+          className="fill-foreground font-semibold"
+          style={{ fontSize: 13, stroke: MAP_BACKGROUND, strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" }}
+        >
+          Gymnasium Wandlitz
+        </text>
+      </g>
     </g>
   )
 }

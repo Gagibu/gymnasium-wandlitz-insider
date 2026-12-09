@@ -1,3 +1,4 @@
+import { GEO_NORTH_UP_ROTATION } from "./geo"
 import type { Floor } from "./types"
 
 export const ALL_FLOORS: Floor[] = [1, 2, 3]
@@ -7,8 +8,9 @@ export const floorLabels: Record<Floor, string> = { 1: "Ebene 0", 2: "Ebene 1", 
 // the map opens on the ground floor
 export const DEFAULT_FLOOR: Floor = 2
 
-// below 1 the whole surroundings (streets, parking) fit into the view
-export const MIN_ZOOM = 0.5
+// below 1 the surroundings come into view; at MIN_ZOOM the whole municipality of Wandlitz (27 km north to south)
+// fits into a landscape window – the background map (tiles.ts) fills everything around the plan
+export const MIN_ZOOM = 0.004
 export const MAX_ZOOM = 5
 
 export const SVG_VIEWBOX_WIDTH = 247.73793
@@ -20,6 +22,14 @@ export const STROKE_WIDTH = 1.2
 // viewBox of the map SVG (map units ≈ m); the default view shows exactly this area
 export const SVG_VIEWBOX = { width: 155.79399, height: 88.953056 } as const
 
-// The map is drawn almost north-up: on the aerial (north up) the campus appears turned by −0,18°.
+// The map is drawn almost north-up: by the georeference (geo.ts) its "up" points 0.53° east of north.
 // Rotating the map by this angle (clockwise, degrees) puts north exactly up.
-export const NORTH_UP_ROTATION = 0.18
+export const NORTH_UP_ROTATION = GEO_NORTH_UP_ROTATION
+
+// The plan at small scales, in screen pixels per map unit: below `labels` its names and signs (constant in screen
+// size) give way – the school is then less than about 190 px wide –, below `pin` the building shapes (screen-sized
+// strokes) as well, and a pin marks the school – less than about 60 px.
+export const MAP_SCALE = { labels: 1.2, pin: 0.4 } as const
+export type MapScale = 0 | 1 | 2
+export const mapScale = (pxPerUnit: number): MapScale =>
+  pxPerUnit >= MAP_SCALE.labels ? 2 : pxPerUnit >= MAP_SCALE.pin ? 1 : 0
