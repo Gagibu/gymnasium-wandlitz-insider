@@ -710,6 +710,12 @@ Ablauf jeder Sitzung:
     Pläne und bleiben ebenfalls eigene Umrisse (für Auswahl, Suche und Dach).
   Geprüft: tsc, `npm run check:schulplan` ohne Befunde, Suche („l1ob“, „zaub“ leer; „Haus 5“ unverändert), Auswahl
   Haus 5 auf Ebene 2, alle Ebenen bei Zoom 0,5, Standard und 5.
+- 09.12.2026: Abschluss des geplanten Laufs (12). Endmessung, gleiche Methode (Ebene 1, 60 Mausrad-Schritte ±40):
+  Zoom 0,5 – 217 Knoten, Median 2,3 ms, 90 % 3,1 ms, max. 27 ms; Zoom 3,8–4,2 – 426 Knoten, Median 8,3–8,6 ms,
+  90 % 11,0–14,5 ms, max. 23–33 ms (Grundlinie: 306/515 Knoten, Median 6,8/12,4 ms, 90 % 32,2/61,4 ms, max.
+  38/98 ms). Direkt an der Standardansicht (Zoom ≈ 0,9) rendert React bei jedem Schritt einmal, weil der Knopf
+  „Zoom zurücksetzen“ erscheint bzw. verschwindet (Median 7,6 ms, 90 % 12 ms) – nur dort, unkritisch. Commits:
+  4814d49 (M19a), 6d249f6 (M19b), c3837df (M19c), 810861d (M19d), 02b8c65 (M19e).
 
 ## 11. Offene Fragen
 
@@ -839,3 +845,15 @@ gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; na
 - [x] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
 - [x] M19d Geometrie-Prüfung `npm run check:schulplan`
 - [x] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)
+
+### 12.5 Ergebnis (09.12.2026)
+| Messung (Gesten-Schritt, Dev-Modus) | vorher | nachher |
+|---|---|---|
+| Zoom 0,5: Knoten / Median / 90 % / max. | 306 / 6,8 / 32,2 / 38 ms | 217 / 2,3 / 3,1 / 27 ms |
+| Zoom ≈ 4: Knoten / Median / 90 % / max. | 515 / 12,4 / 61,4 / 98 ms | 426 / 8,3–8,6 / 11,0–14,5 / 23–33 ms |
+| SVG-Masken / `transition-all`-Formen | 3 / 80 | 0 / 0 |
+
+Während einer Geste rendert React nicht mehr (nur bei Drehung, Wechsel der Detailstufe und an der Standardansicht);
+das Zeichnen ohne Masken ließ sich im verdeckten Browserbereich nicht messen. Neu: `npm run check:schulplan` nach
+jeder Kartenänderung; Gesamtumrisse von Haus 3, Haus 5, Feldschule, Mensa und der graue Umriss Haus 3 + Mensa kommen
+aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
