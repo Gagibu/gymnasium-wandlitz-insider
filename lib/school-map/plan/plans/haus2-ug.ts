@@ -13,7 +13,7 @@ import type { FloorPlan } from "../types"
 
 export const haus2Ug: FloorPlan = {
   id: "h2-ug",
-  replaces: ["Bibliothek", "zaub"],
+  replaces: ["Bibliothek"],
   buildingName: "Haus 2",
   floor: 1,
   frame: CAMPUS_FRAME,

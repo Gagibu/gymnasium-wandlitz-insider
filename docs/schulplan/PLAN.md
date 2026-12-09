@@ -55,8 +55,10 @@ rot = Bewuchs). Sie sind schärfer als das DOP20 und wurden über die DOP-Aussch
 - Gebäude-IDs in `data.ts`: `haus1`, `haus2`, `foyer` (Eingangshalle/Verbinder EG), `Foyer2`
   („unterm Foyer“, Ebene 1), `Archiv` (Verbinder UG), `Bibliothek` (Haus 2 UG), `haus3`, `building2`
   (Feldschule = Haus 4), `haus5`, `building1` (Neubau-Sporthalle, Ebene 1), `essenraum`
-  (Cafeteria/Mensa?), `uUukH` (unter Umkleiden und kleine Halle), Hilfsumrisse `L1oB`, `nTal`,
-  `Bergs-komp`, `haus25`, `zaub`.
+  (Cafeteria/Mensa?), `uUukH` (unter Umkleiden und kleine Halle), Hilfsumrisse `nTal` (grau: Haus 3 und Mensa
+  auf Ebene 2/3) und `haus25` (Haus 2 + 5 + Sporttrakt im OG). `building2`, `haus3`, `haus5`, `essenraum` und
+  `nTal` übernehmen ihren Umriss mit `planOutline(…)` aus den Plänen; `L1oB`, `zaub` und `Bergs-komp` sind seit
+  M19e gelöscht (lagen nur noch unter Plänen).
 
 ## 4. Design-System (verbindlich für alle Gebäude)
 
@@ -687,6 +689,27 @@ Ablauf jeder Sitzung:
   unter der Wand von Haus 1 im OG (D), sieben Wegenden bzw. Treppen unter Höfen, Treppen, Wirtschaftshof und
   Parkplatz Süd (F). Gegentest: alte Beachvolleyball-Ecke wieder eingesetzt → Befund E „beachvolleyball und laufbahn
   überlappen“, Exit-Code 1; danach zurückgesetzt. Laufzeit etwa 4 s.
+- 09.12.2026: M19e Hilfsumrisse aufgeräumt. Vorher per Rasterung (20 Zellen je Einheit) jeden Gesamtumriss aus
+  `data.ts` mit den Plänen verglichen:
+  - Deckungsgleich mit Plänen (Abweichung 2–19 mm): `building2` = `fs-eg`, `haus3` = `h3`, `haus5` = `h5-eg`,
+    `essenraum` = `essen`, `nTal` = `h3` + `essen`. Diese übernehmen den Umriss jetzt mit `planOutline(…)` aus
+    `plan/index.ts` (hängt die Ringe der Pläne aneinander; die gemeinsame Wand Haus 3/Mensa bleibt als Linie, wie
+    vorher im alten `nTal` – beide Pläne liegen dort 4,6 cm auseinander, unter einem Pixel).
+  - `Bergs-komp` (Ebene 1 sichtbar) lag bis auf den überdachten Gang am Sporttrakt (36 m², außerhalb der Wand laut
+    Fluchtplan) und einen 1,3 m breiten Streifen an der Außentreppe West von Haus 1 (6,6 m²) nur unter den Plänen.
+    Bildvergleich mit/ohne: Außenwände gleich (die Pläne zeichnen sie), nur der Gang erscheint jetzt als Dachfläche
+    statt als Gebäudeinneres → gelöscht.
+  - `L1oB` und `zaub` waren seit M9/M10 überall „none“, aber durch die Übernahme in `data.ts` (Plan ersetzt Umriss →
+    `clickable: true`) in der Suche zu finden („L1oB“, „zaub“, „Sonderbereich“, „Bereich …“) → gelöscht, aus
+    `replaces` von Haus 1 UG und Haus 2 UG genommen. Die Übernahme behält jetzt `clickable` des Umrisses und meldet
+    unbekannte Kennungen in `replaces` als Fehler.
+  - Dächer: alle drei gelöschten Umrisse lagen vollständig unter anderen Umrissen (0,00 m² frei), die Dachfläche
+    bleibt gleich.
+  - Bleibt von Hand: `haus25` (Ebene 2 sichtbar) – deckt zusätzlich den Sporttrakt im OG (221 m²), für den es keinen
+    OG-Plan gibt; `haus1`, `haus2`, `building1`, `Archiv`, `foyer` enthalten Außentreppen, Gänge bzw. Teile anderer
+    Pläne und bleiben ebenfalls eigene Umrisse (für Auswahl, Suche und Dach).
+  Geprüft: tsc, `npm run check:schulplan` ohne Befunde, Suche („l1ob“, „zaub“ leer; „Haus 5“ unverändert), Auswahl
+  Haus 5 auf Ebene 2, alle Ebenen bei Zoom 0,5, Standard und 5.
 
 ## 11. Offene Fragen
 
@@ -711,6 +734,9 @@ Ablauf jeder Sitzung:
 - **Service Worker im Dev-Modus:** `public/sw.js` liefert `/_next/…` „cache-first“; im Dev-Modus (feste Chunk-Namen)
   bleibt dadurch alter Code im Browser hängen. Vorschlag: den Service Worker nur in Produktion registrieren oder
   `/_next/` dort „network-first“ laden – nicht Teil dieses Umbaus, braucht die Entscheidung des Nutzers.
+- **Überdachter Gang am Sporttrakt (Ebene 1):** erscheint seit M19e als Dachfläche statt als Teil des Gebäudes (die
+  Wand liegt laut Fluchtplan bei x 25,64, der Gang davor ist nur überdacht). Im OG zeichnet `haus25` den Sporttrakt
+  samt Gang weiter als Gebäude – passt das, oder ist der Sporttrakt im OG schmaler bzw. nur die Halle zweigeschossig?
 
 ### Geklärt (Antworten des Nutzers vom 08.12.2026)
 - Haus 5 OG (Fluchtplan 2026): Elektro, Heizung, zweimal Allg. Unterricht, Sammlung, Lehrerzimmer, Informatik;
@@ -812,4 +838,4 @@ gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; na
 - [x] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
 - [x] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
 - [x] M19d Geometrie-Prüfung `npm run check:schulplan`
-- [ ] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)
+- [x] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)

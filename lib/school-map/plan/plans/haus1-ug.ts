@@ -27,7 +27,7 @@ import type { FloorPlan } from "../types"
 
 export const haus1Ug: FloorPlan = {
   id: "h1-ug",
-  replaces: ["haus1", "Foyer2", "L1oB"],
+  replaces: ["haus1", "Foyer2"],
   buildingName: "Haus 1",
   floor: 1,
   frame: CAMPUS_FRAME,

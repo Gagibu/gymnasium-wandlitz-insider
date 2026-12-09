@@ -70,16 +70,29 @@ export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
 export const planGeometryByFloor: Record<Floor, PlanGeometry[]> = { 1: [], 2: [], 3: [] }
 for (const b of built) planGeometryByFloor[b.plan.floor].push(b.geometry)
 
+// one closed ring in map units as an SVG path
+const ringPath = (ring: Vec[]) => `M${ring.map((pt) => pt.map((v) => +v.toFixed(3)).join(",")).join("L")}Z`
+const mapRings = (p: FloorPlan) => p.outline.map((ring) => ring.map((pt) => toMap(p.frame, pt)))
+
 // outlines of all plans on all floors (map units) – the outdoor layer is cut out under them
-export const planFootprints: string[] = FLOOR_PLANS.flatMap((p) =>
-  p.outline.map((ring) => `M${ring.map((pt) => toMap(p.frame, pt).map((v) => +v.toFixed(3)).join(",")).join("L")}Z`)
-)
+export const planFootprints: string[] = FLOOR_PLANS.flatMap((p) => mapRings(p).map(ringPath))
 
 // the same outlines per floor – the buildings that exist on that floor
 export const planFootprintsByFloor: Record<Floor, string[]> = { 1: [], 2: [], 3: [] }
-for (const p of FLOOR_PLANS)
-  for (const ring of p.outline)
-    planFootprintsByFloor[p.floor].push(`M${ring.map((pt) => toMap(p.frame, pt).map((v) => +v.toFixed(3)).join(",")).join("L")}Z`)
+for (const p of FLOOR_PLANS) planFootprintsByFloor[p.floor].push(...mapRings(p).map(ringPath))
+
+// Outline of one or more plans as one SVG path in map units – for the overall building outlines in data.ts (grey
+// outline on the floors a building does not reach, highlight when it is selected, roof), so they follow the plans
+// instead of repeating their coordinates. Walls two of the plans share are drawn as the line between them.
+export function planOutline(...ids: string[]): string {
+  return ids
+    .flatMap((id) => {
+      const plan = FLOOR_PLANS.find((p) => p.id === id)
+      if (!plan) throw new Error(`planOutline: Plan ${id} gibt es nicht`)
+      return mapRings(plan).map(ringPath)
+    })
+    .join(" ")
+}
 
 // buildings whose overall outline is replaced by a detailed plan on that floor
 export const plannedFloors: { building: string; floor: Floor }[] = FLOOR_PLANS.flatMap((p) =>

@@ -1,5 +1,5 @@
 import { outdoorBuildings } from "./outdoor"
-import { planBuildings, planFootprintsByFloor, plannedFloors } from "./plan"
+import { planBuildings, planFootprintsByFloor, planOutline, plannedFloors } from "./plan"
 import type { BuildingData, Floor } from "./types"
 
 const baseBuildings: BuildingData[] = [
@@ -47,7 +47,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "Gebäude B – Feldschule",
     geometry: {
       kind: "path",
-      d: "M 83.293099,65.853988 94.517521,79.564869 83.276292,88.767509 66.597331,68.393787 77.83856,59.191147 81.939956,64.201093 z",
+      d: planOutline("fs-eg"),
     },
     floors: {
       1: { visual: "disabled", clickable: false },
@@ -94,7 +94,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "Haus 3",
     geometry: {
       kind: "path",
-      d: "M73.084260,3.098805 L78.436842,9.637334 L77.361274,10.517818 L83.982969,18.610621 L81.795699,20.40117 L74.854726,11.923563 L51.524943,31.021828 L42.783449,20.343520 L54.637919,10.639194 L58.343552,15.165868 Z",
+      d: planOutline("h3"),
     },
     floors: {
       1: { visual: "none", clickable: true },
@@ -111,7 +111,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "Haus 5",
     geometry: {
       kind: "path",
-      d: "m 131.86145,16.945308 -2.56258,2.09786 8.38633,10.24409 -4.48684,3.673151 7.36895,9.001338 -8.01148,6.558608 6.51667,7.960264 16.58077,-13.573856 -13.88512,-16.962021 -1.52037,1.244655 z",
+      d: planOutline("h5-eg"),
     },
     floors: {
       1: { visual: "disabled", clickable: false },
@@ -157,7 +157,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "Essenraum",
     geometry: {
       kind: "path",
-      d: "m 85.739717,17.101957 -1.75703,1.438292 -4.90281,-5.988508 2.99211,-2.449495 -3.00303,-3.709023 7.63757,-6.2525 4.75544,5.808876 -8.89199,7.280459 z",
+      d: planOutline("essen"),
     },
     floors: {
       1: { visual: "visible", clickable: true },
@@ -267,57 +267,7 @@ const baseBuildings: BuildingData[] = [
       3: { visual: "hidden", clickable: false },
     },
   },
-  {
-    id: "L1oB",
-    name: "L1oB",
-    shortName: "L1oB",
-    description: "Bereich L1oB.",
-    rooms: [],
-    ariaLabel: "L1oB",
-    geometry: {
-      kind: "path",
-      d: "M63.36514,35.48879 L74.373269,26.477304 L72.846891,24.612733 L79.193599,19.417189 L80.719979,21.281761 L81.795699,20.401169 L74.854726,11.923563 L51.524943,31.021828 L42.783449,20.343520 L54.637919,10.639194 L58.343552,15.165868 L73.084260,3.098805 L78.436842,9.637334 L77.361274,10.517818 L83.982979,18.610618 L79.080289,12.622062 L82.072369,10.172523 L79.069409,6.463449 L86.707089,0.211085 L91.462429,6.020047 L82.570309,13.300345 L85.739969,17.172306 L95.923389,8.835944 L102.469199,16.832073 L93.038799,24.552053 L94.271619,26.058006 L92.766589,27.290051 L104.467309,41.583269 L110.052249,37.011314 L113.037589,40.658114 L107.452649,45.230074 L110.330289,48.745294 L103.731609,54.147104 L100.836009,50.609921 L99.231139,51.940381 L92.950329,44.267983 L96.677489,41.150556 L87.121399,29.396119 L69.910971,43.484959 Z",
-    },
-    floors: {
-      1: { visual: "visible", clickable: false },
-      2: { visual: "hidden", clickable: false },
-      3: { visual: "hidden", clickable: false },
-    },
-  },
-  {
-    id: "zaub",
-    name: "zaub",
-    shortName: "zaub",
-    description: "Sonderbereich zaub.",
-    rooms: [],
-    ariaLabel: "zaub",
-    geometry: {
-      kind: "path",
-      d: "m 110.052347,36.940535 2.98541,3.646745 14.7852,-12.123945 -3.27714,-4.003094 -9.40648,7.700637 -3.00377,-3.669169 -10.97641,8.985848 3.30832,4.035034 z",
-    },
-    floors: {
-      1: { visual: "disabled", clickable: false },
-      2: { visual: "hidden", clickable: false },
-      3: { visual: "hidden", clickable: false },
-    },
-  },
-  {
-    id: "Bergs-komp",
-    name: "Bergs-komp",
-    shortName: "Bergs-komp",
-    description: "Bereich Bergs-komp.",
-    rooms: [],
-    ariaLabel: "Bergs-komp",
-    geometry: {
-      kind: "path",
-      d: "m 63.365215,35.418855 11.007968,-9.011682 -1.526421,-1.864553 6.346624,-5.195648 1.526411,1.864544 15.203188,-12.4461011 6.545945,7.9960161 -9.430284,7.720102 1.232871,1.505976 -1.505011,1.23207 7.13886,8.726453 1.505004,-1.23207 1.25378,1.531517 24.37893,-19.957809 2.25579,2.755498 2.56258,-2.09786 8.38633,10.24409 1.52037,-1.244656 13.88512,16.962019 -16.58077,13.573858 -6.51667,-7.960264 8.01148,-6.558616 -7.36896,-9.00134 4.48685,-3.673141 -4.36123,-5.327335 -25.8086,21.194672 11.31567,13.90337 0.65774,-0.47475 6.35508,7.762875 -15.81268,12.945181 -6.35513,-7.762938 8.58764,-7.030278 -11.40936,-13.936773 -1.622884,1.308446 -6.280909,-7.672236 3.799348,-3.110286 -9.62854,-11.761472 -15.933472,13.043924 -3.319332,-4.054582 -1.276729,1.04521 z",
-    },
-    floors: {
-      1: { visual: "hidden", clickable: false },
-      2: { visual: "visible", clickable: false },
-      3: { visual: "hidden", clickable: false },
-    },
-  },
+  // grey outline of Haus 3 and the Mensa on the floors above them
   {
     id: "nTal",
     name: "nTal",
@@ -327,7 +277,7 @@ const baseBuildings: BuildingData[] = [
     ariaLabel: "nTal",
     geometry: {
       kind: "path",
-      d: "M85.739979,17.172302 L82.570309,13.300347 L91.462429,6.020046 L86.707089,0.211085 L79.069409,6.46345 L82.072369,10.172525 L79.080289,12.622063 L83.982979,18.610619 L77.361274,10.517818 L78.436842,9.637334 L73.084260,3.098805 L58.343552,15.165868 L54.637919,10.639194 L42.783449,20.343520 L51.524943,31.021828 L74.854726,11.923563 L81.795699,20.40117 Z",
+      d: planOutline("h3", "essen"),
     },
     floors: {
       1: { visual: "hidden", clickable: false },
@@ -354,15 +304,17 @@ const baseBuildings: BuildingData[] = [
   },
 ]
 
-// detailed floor plans replace the overall outline of their building on that floor
+// detailed floor plans replace the overall outline of their building on that floor (it stays searchable and
+// selectable as a whole if it was before)
 for (const { building, floor } of plannedFloors) {
   const b = baseBuildings.find((x) => x.id === building)
-  if (b) b.floors[floor] = { visual: "none", clickable: true }
+  if (!b) throw new Error(`Plan ersetzt unbekannten Umriss ${building}`)
+  b.floors[floor] = { ...b.floors[floor], visual: "none" }
 }
 
 export const buildings: BuildingData[] = [...baseBuildings, ...planBuildings, ...outdoorBuildings]
 
-// overall outlines of all buildings (map units, one path each – they use relative commands);
+// overall outlines of all buildings (map units, one path each – relative or absolute commands);
 // the outdoor layer is cut out under them
 export const buildingFootprints: string[] = baseBuildings.flatMap((b) => (b.geometry.kind === "path" ? [b.geometry.d] : []))
 
