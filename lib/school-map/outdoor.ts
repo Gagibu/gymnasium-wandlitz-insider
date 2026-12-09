@@ -281,12 +281,14 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     shortName: "Grünfläche",
     kind: "gruen",
     description:
-      "Hecken und Gehölze am Feldrand zwischen Sporthalle, Sprintbahn und Schulzaun sowie zwischen der Sporthalle und Hof 2.",
+      "Hecken und Gehölze am Feldrand zwischen Sporthalle, Sprintbahn und Schulzaun sowie zwischen der Sporthalle und Hof 2, am Ende der Sprintbahn bis zum Tor an der Parkplatzzufahrt.",
     // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs): außen bis zum Zaun an der Feldkante, an der Südostwand der
     // Sporthalle ein Streifen von 1 bis 9 m Abstand (davor schmales Pflaster, dahinter Hof 2); seit der Verkleinerung von
-    // Haus 3 auch das Gebüsch zwischen dem Weg an der Stirnwand von Haus 3 und der Sporthalle
+    // Haus 3 auch das Gebüsch zwischen dem Weg an der Stirnwand von Haus 3 und der Sporthalle; seit 12/2026 (Infrarot-
+    // Luftbild) auch der bewachsene Zwickel hinter dem Ende der Sprintbahn bis an den Weg zum Tor und die Zufahrt
     poly: [
-      [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
+      [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [104.67, 130.42], [103.56, 129.61], [104.19, 128.75],
+      [103.05, 127.65], [100.55, 126.25], [97.6, 125.4], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
       [56.19, 43.35], [46.06, 30.97], [43.23, 33.29], [41.4, 31.04], [36.95, 34.68], [43.79, 43.04], [22.57, 59.18], [0.14, 31.78],
     ],
   },
@@ -300,6 +302,79 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs): Westrand an Hof 2, Südostrand gut 1,8 vor der Wand der
     // Feldschule (davor ein schmaler gepflasterter Streifen von Hof 1)
     poly: [[65.67, 56.35], [68.45, 54.1], [71.9, 55.15], [75.65, 57.65], [75.74, 58.51], [70.65, 62.62]],
+  },
+  // Weitere Grünflächen 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs), wo der Bewuchs bis dahin keiner Fläche
+  // gehörte; die Ränder liegen auf den Nachbarflächen, dem Zaun oder (offen) auf der Bewuchskante. An der Sporthalle
+  // liegt das Infrarotbild 2–3 Einheiten versetzt, dort gilt das Farb-Luftbild.
+  {
+    id: "gruen-zaun-nord",
+    name: "Grünstreifen am Zaun zum Langen Grund",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Rasen, Sträucher und Bäume zwischen den Fahrradständern bzw. dem Weg zum Wirtschaftshof und dem Zaun am Langen Grund, dazu die Hecke am Weg vom Tor zu Hof 1.",
+    poly: [
+      [101, -14.85], [28, 4.4], [26.08, 5.33], [33.56, 15.94], [33.4, 13], [35.2, 9.65], [32.3, 10.4], [31.2, 6.4],
+      [88.1, -8.17], [88.21, -7.56], [100.4, -11.19],
+    ],
+  },
+  {
+    id: "gruen-sporthalle-eingang",
+    name: "Rasenstreifen am Eingang der Sporthalle",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description: "Rasenstreifen zwischen dem Gehweg an der Sporthalle und dem Weg vom Tor am Langen Grund zu Hof 1.",
+    // nach dem Farb-Luftbild: gut 1,5 vor der Hallenwand, zum Weg hin ein gepflasterter Streifen
+    poly: [[24.9, 11.15], [32.65, 20.9], [29.8, 22.7], [22.55, 13.7]],
+  },
+  {
+    id: "gruen-hof2",
+    name: "Grünstreifen zwischen Hof 2 und der Weitsprunganlage",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description: "Schmaler Rasen- und Heckenstreifen zwischen dem Ballsportplatz (Hof 2) und der Weitsprung-Anlaufbahn.",
+    poly: [[31.86, 63.2], [34.69, 66.48], [35.27, 65.85], [49.77, 79.27], [50.3, 78.7], [35.4, 60.9]],
+  },
+  {
+    id: "gruen-feldschule-rand",
+    name: "Grünstreifen an der Feldschule",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Hecken, Beete und Bäume an der Südwest- und der Südostseite der Feldschule und entlang des Parkplatzes bis zum Beachvolleyballfeld.",
+    // an der Südwestwand 2,3 breit (davor ein gepflasterter Gang zum Beachvolleyballfeld), an der Südostwand bis an den
+    // Parkplatz, am Parkplatz entlang eine Hecke von gut 1 Breite
+    poly: [
+      [66.6, 68.39], [83.28, 88.77], [94.52, 79.56], [101.01, 73.87], [103.2, 76.78], [102.1, 77.6], [74.43, 99.95],
+      [73.77, 99.13], [82.82, 91.83], [64.82, 69.85],
+    ],
+  },
+  {
+    id: "gruen-prenzlauer",
+    name: "Rasen an der Prenzlauer Chaussee",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description:
+      "Rasen mit Bäumen zwischen der Feuerwehrzufahrt, den Fahrradständern vor dem Aula-Flügel und dem Zaun zur Prenzlauer Chaussee bis zum südlichen Tor; darin liegt der Basketballplatz.",
+    // steht vor dem Basketballplatz in der Liste, damit der als Loch ausgespart wird
+    poly: [
+      [151.53, 66.14], [147.36, 64.38], [140.75, 62.02], [130.74, 62.7], [126.0, 66.18], [137.7, 81.86], [120.56, 94.67],
+      [120.89, 95.29], [124.37, 99.91], [124.79, 99.7], [126.05, 100.64],
+    ],
+  },
+  {
+    id: "gruen-parkplatz-sued",
+    name: "Grünstreifen am Parkplatz an der Feldschule",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description: "Bäume und Sträucher zwischen dem Parkplatz an der Feldschule und dem Zaun zur Prenzlauer Chaussee.",
+    poly: [[122.0, 103.84], [123.09, 104.65], [108.59, 124.28], [106.3, 121.3]],
   },
   {
     id: "kleinspielfeld",
@@ -553,12 +628,16 @@ const insideOrOn = ([px, py]: Vec, poly: Vec[]) => {
   return hit
 }
 
-// An area that lies completely inside an area listed before it (parking and waste place in the Wirtschaftshof) is cut
-// out of that area: the two semi-transparent fills would otherwise mix where they overlap. Paths are one surface of
-// their own and stay out of this.
+// An area that lies completely inside an area listed before it (parking and waste place in the Wirtschaftshof, the
+// basketball court in its lawn) is cut out of that area: the two fills would otherwise mix where they overlap. Inside
+// means all corners inside or on the outline and the centre inside – an area that only borders the earlier one from
+// outside (all its corners on that outline, like the lawn in a notch of Hof 1) stays a separate area. Paths are one
+// surface of their own and stay out of this.
+const liesInside = (inner: Vec[], outer: Vec[]) =>
+  inner.every((p) => insideOrOn(p, outer)) && insideOrOn(centroid(inner), outer)
 const areaPath = (a: OutdoorArea) => {
   const holes = OUTDOOR_AREAS.slice(OUTDOOR_AREAS.indexOf(a) + 1).filter(
-    (b) => a.kind !== "weg" && b.kind !== "weg" && b.poly.every((p) => insideOrOn(p, a.poly))
+    (b) => a.kind !== "weg" && b.kind !== "weg" && liesInside(b.poly, a.poly)
   )
   // holes run against the outline's direction, so the default (nonzero) fill rule leaves them open
   const ccw = signedArea(a.poly) > 0

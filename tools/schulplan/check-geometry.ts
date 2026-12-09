@@ -367,9 +367,27 @@ const insideOrOn = ([px, py]: Vec, poly: Vec[]) => {
   }
   return hit
 }
-// same rule as areaPath in outdoor.ts: a later area completely inside an earlier one is cut out of it
+// same rule as areaPath in outdoor.ts: a later area completely inside an earlier one (corners inside or on its outline,
+// centre inside) is cut out of it
+const centroidOf = (poly: Vec[]): Vec => {
+  let a = 0
+  let cx = 0
+  let cy = 0
+  poly.forEach(([x1, y1], i) => {
+    const [x2, y2] = poly[(i + 1) % poly.length]
+    const f = x1 * y2 - x2 * y1
+    a += f
+    cx += (x1 + x2) * f
+    cy += (y1 + y2) * f
+  })
+  return [cx / (3 * a), cy / (3 * a)]
+}
 const isHole = (outer: (typeof areas)[number], inner: (typeof areas)[number]) =>
-  outer.index < inner.index && outer.kind !== "weg" && inner.kind !== "weg" && inner.poly.every((p) => insideOrOn(p, outer.poly))
+  outer.index < inner.index &&
+  outer.kind !== "weg" &&
+  inner.kind !== "weg" &&
+  inner.poly.every((p) => insideOrOn(p, outer.poly)) &&
+  insideOrOn(centroidOf(inner.poly), outer.poly)
 for (let i = 0; i < areas.length; i++)
   for (let k = i + 1; k < areas.length; k++) {
     const a = areas[i]
