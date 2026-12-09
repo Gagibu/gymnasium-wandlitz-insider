@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
   ChevronDown,
   ChevronUp,
@@ -24,7 +24,7 @@ import {
   floorLabels,
   floorNumbers,
 } from "@/lib/school-map/constants"
-import { buildings, buildingsById } from "@/lib/school-map/data"
+import { buildingsById } from "@/lib/school-map/data"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import {
@@ -39,17 +39,9 @@ import {
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
-import { planGeometryByFloor } from "@/lib/school-map/plan"
-import { PLAN_LOD } from "@/lib/school-map/plan/style"
-import {
-  renderBuildingShape,
-  renderFootprints,
-  renderOutdoorAreas,
-  renderOutdoorLabels,
-  renderOutdoorMask,
-  renderPlanGeometry,
-  MAP_ZOOM_VAR,
-} from "@/lib/school-map/render"
+import { planLod } from "@/lib/school-map/plan/style"
+import { MAP_UNIT_VAR, MAP_ZOOM_VAR } from "@/lib/school-map/render"
+import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { DESIGN_EVENT } from "@/lib/design"
 
@@ -67,6 +59,8 @@ const MAP_BUTTON_FACE = cn(
 )
 // the compass only shows while the map is turned away from north by more than this (degrees)
 const NORTH_TOLERANCE = 0.5
+// a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
+const VIEW_SETTLE_MS = 150
 
 export function SchoolMap() {
   const [selected, setSelected] = useState<BuildingId | null>(null)
@@ -88,7 +82,8 @@ export function SchoolMap() {
   // (Zoom 1, keine Verschiebung, keine Drehung) zeigt genau den viewBox-Ausschnitt.
   const [view, setView] = useState<MapView>(DEFAULT_VIEW)
   const viewRef = useRef<MapView>(DEFAULT_VIEW)
-  const { zoom, pan, rotation } = view
+  const { zoom, rotation } = view
+  const lod = planLod(zoom)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
@@ -299,28 +294,70 @@ export function SchoolMap() {
     }
   }, [])
 
-  // The latest view lives in viewRef right away (the next gesture step builds on it); React renders it at most
-  // once per frame, however many wheel or touch events arrive in between.
+  // Ansicht direkt am DOM: Transform der Kartenebene plus die CSS-Variablen für die Strichstärke der Gebäude und die
+  // Größe der Außenbeschriftungen. Ein Gesten-Schritt kostet so nur ein paar Stil-Zuweisungen, kein React-Render.
+  const shapesRef = useRef<SVGGElement>(null)
+  const overlayRef = useRef<SVGGElement>(null)
+  const labelsRef = useRef<SVGGElement>(null)
+  const applyView = useCallback(
+    (v: MapView) => {
+      const layer = layerRef.current
+      if (layer) layer.style.transform = `translate(${v.pan.x}px, ${v.pan.y}px) rotate(${v.rotation}deg) scale(${v.zoom})`
+      shapesRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
+      overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
+      const unit = getUnit()
+      labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+    },
+    [getUnit]
+  )
+
+  // Die neueste Ansicht steht sofort in viewRef (der nächste Gesten-Schritt baut darauf auf) und am DOM. React
+  // bekommt sie nur, wenn sich am Inhalt etwas ändert – einmal pro Bild bei Drehung (Beschriftungen bleiben aufrecht),
+  // neuer Detailstufe der Pläne oder beim Verlassen/Erreichen der Standardansicht (Knopf „Zurücksetzen“) – und sonst
+  // erst, wenn die Geste ruht (dann werden die Außenbeschriftungen neu verteilt).
+  const renderedViewRef = useRef<MapView>(DEFAULT_VIEW)
   const viewFrameRef = useRef<number | null>(null)
+  const settleTimerRef = useRef<number | null>(null)
+  const flushView = useCallback(() => {
+    if (viewFrameRef.current !== null) cancelAnimationFrame(viewFrameRef.current)
+    if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
+    viewFrameRef.current = null
+    settleTimerRef.current = null
+    if (renderedViewRef.current === viewRef.current) return
+    renderedViewRef.current = viewRef.current
+    setView(viewRef.current)
+  }, [])
+
   const commitView = useCallback(
     (next: MapView) => {
       const v = { ...next, zoom: clampZoom(next.zoom) }
       const clamped = { ...v, pan: clampPan(v, getUnit()) }
       viewRef.current = clamped
-      if (viewFrameRef.current !== null) return
-      viewFrameRef.current = requestAnimationFrame(() => {
-        viewFrameRef.current = null
-        setView(viewRef.current)
-      })
+      applyView(clamped)
+      const shown = renderedViewRef.current
+      const changesContent =
+        shown.rotation !== clamped.rotation ||
+        planLod(shown.zoom) !== planLod(clamped.zoom) ||
+        isDefaultView(shown) !== isDefaultView(clamped)
+      if (changesContent) {
+        if (viewFrameRef.current === null) viewFrameRef.current = requestAnimationFrame(() => flushView())
+        return
+      }
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
+      settleTimerRef.current = window.setTimeout(flushView, VIEW_SETTLE_MS)
     },
-    [getUnit]
+    [applyView, flushView, getUnit]
   )
   useEffect(
     () => () => {
       if (viewFrameRef.current !== null) cancelAnimationFrame(viewFrameRef.current)
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
     },
     []
   )
+
+  // Nach jedem Render gilt die neueste Ansicht (React kennt nur die zuletzt übergebene, eine Geste kann weiter sein).
+  useLayoutEffect(() => applyView(viewRef.current))
 
   const cancelAnimation = useCallback(() => {
     if (animationRef.current !== null) cancelAnimationFrame(animationRef.current)
@@ -335,10 +372,11 @@ export function SchoolMap() {
         const t = Math.min(1, (now - start) / duration)
         commitView(frame(1 - Math.pow(1 - t, 3)))
         animationRef.current = t < 1 ? requestAnimationFrame(step) : null
+        if (t >= 1) flushView()
       }
       animationRef.current = requestAnimationFrame(step)
     },
-    [cancelAnimation, commitView]
+    [cancelAnimation, commitView, flushView]
   )
 
   useEffect(() => cancelAnimation, [cancelAnimation])
@@ -398,10 +436,9 @@ export function SchoolMap() {
   // Die Drehung bleibt erhalten.
   useEffect(() => {
     cancelAnimation()
-    const next = { zoom: 1, pan: { x: 0, y: 0 }, rotation: viewRef.current.rotation }
-    viewRef.current = next
-    setView(next)
-  }, [isFullscreen, cancelAnimation])
+    viewRef.current = { zoom: 1, pan: { x: 0, y: 0 }, rotation: viewRef.current.rotation }
+    flushView()
+  }, [isFullscreen, cancelAnimation, flushView])
 
   // Maßstab für die Beschriftung der Außenanlagen (bleibt auf dem Bildschirm gleich groß)
   useEffect(() => {
@@ -515,6 +552,8 @@ export function SchoolMap() {
       rotateBy(delta)
     }
     const handleUp = () => {
+      // Ende der Geste: React bekommt die Ansicht sofort, nicht erst nach der Ruhepause
+      if (dragRef.current) flushView()
       dragRef.current = null
     }
     window.addEventListener("mousemove", handleMove)
@@ -523,7 +562,7 @@ export function SchoolMap() {
       window.removeEventListener("mousemove", handleMove)
       window.removeEventListener("mouseup", handleUp)
     }
-  }, [getOrigin, panBy, rotateBy])
+  }, [flushView, getOrigin, panBy, rotateBy])
 
   const isEventInsideCard = (target: EventTarget | null) => {
     if (!(target instanceof Node)) return false
@@ -614,8 +653,11 @@ export function SchoolMap() {
       // nach dem Zoomen mit dem verbleibenden Finger weiter verschieben
       if (e.touches.length === 1) startTouchPan(e.touches[0])
     }
-    if (e.touches.length === 0) touchPanRef.current = null
-  }, [])
+    if (e.touches.length === 0) {
+      touchPanRef.current = null
+      flushView()
+    }
+  }, [flushView])
 
   useEffect(() => {
     const wheelEl = containerRef.current
@@ -876,8 +918,8 @@ export function SchoolMap() {
             <div
               ref={layerRef}
               className={isFullscreen ? "h-full w-full" : undefined}
+              // transform: nur über applyView (zoomt und verschiebt ohne React-Render)
               style={{
-                transform: `translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg) scale(${zoom})`,
                 transformOrigin: "center center",
                 willChange: "transform",
               }}
@@ -890,71 +932,23 @@ export function SchoolMap() {
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
-                {renderOutdoorMask(outdoorMaskId)}
-                {renderOutdoorAreas({ maskId: outdoorMaskId, onSelect: handleSelect })}
-                {renderFootprints(floor)}
-                {renderOutdoorLabels({ rotation, unitsPerPx: unitPx > 0 ? 1 / (zoom * unitPx) : 0 })}
-                <g style={{ [MAP_ZOOM_VAR]: zoom } as React.CSSProperties}>
-                {buildings
-                  .filter((b) => b.floors[floor].visual === "disabled")
-                  .map((b) =>
-                    renderBuildingShape({
-                      building: b,
-                      mode: "disabled",
-                      floor,
-                      selected,
-                      onSelect: handleSelect,
-                    })
-                  )}
-                {buildings
-                  .filter((b) => b.floors[floor].visual === "visible" && b.geometry.kind !== "icon")
-                  .map((b) =>
-                    renderBuildingShape({
-                      building: b,
-                      mode: "visible",
-                      floor,
-                      selected,
-                      onSelect: handleSelect,
-                    })
-                  )}
-                {buildings
-                  .filter((b) => b.floors[floor].visual === "hidden")
-                  .map((b) =>
-                    renderBuildingShape({
-                      building: b,
-                      mode: "hidden",
-                      floor,
-                      selected,
-                      onSelect: handleSelect,
-                    })
-                  )}
+                <OutdoorLayer maskId={outdoorMaskId} onSelect={handleSelect} />
+                <FootprintLayer floor={floor} />
+                <g ref={labelsRef}>
+                  <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} />
                 </g>
-                {planGeometryByFloor[floor].map((g) => renderPlanGeometry(g, zoom, rotation))}
-                <g style={{ [MAP_ZOOM_VAR]: zoom } as React.CSSProperties}>
-                {showProtectiveEquipment &&
-                  zoom >= PLAN_LOD.details &&
-                  buildings
-                    .filter((b) => b.floors[floor].visual === "visible" && b.geometry.kind === "icon")
-                    .map((b) =>
-                      renderBuildingShape({
-                        building: b,
-                        mode: "visible",
-                        floor,
-                        selected,
-                        rotation,
-                        onSelect: handleSelect,
-                      })
-                    )}
-                {selected
-                  ? renderBuildingShape({
-                      building: buildingsById[selected],
-                      mode: "selected",
-                      floor,
-                      selected,
-                      rotation,
-                      onSelect: handleSelect,
-                    })
-                  : null}
+                <g ref={shapesRef}>
+                  <ShapeLayer floor={floor} selected={selected} onSelect={handleSelect} />
+                </g>
+                <PlanLayer floor={floor} lod={lod} rotation={lod >= 2 ? rotation : 0} />
+                <g ref={overlayRef}>
+                  <OverlayLayer
+                    floor={floor}
+                    selected={selected}
+                    showIcons={showProtectiveEquipment && lod >= 1}
+                    rotation={rotation}
+                    onSelect={handleSelect}
+                  />
                 </g>
               </svg>
             </div>

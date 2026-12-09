@@ -629,6 +629,24 @@ Ablauf jeder Sitzung:
   rendert höchstens einmal pro Bild (`requestAnimationFrame`). Messung (3 Läufe, Spanne): Zoom 0,5 Median 7,6–13,9 ms,
   90 % 21–35 ms; Zoom 4,2 Median 13–16 ms, 90 % 33–56 ms. Der Dev-Modus streut stark; der große Gewinn soll aus
   Schritt 2 kommen (kein React-Render während der Geste). Strichstärke bei Zoom 4,233 geprüft: 0,2835 px = 1,2/4,233.
+- 09.12.2026: M19b Gesten ohne React-Render. `applyView` setzt bei jedem Gesten-Schritt nur das `transform` der
+  Kartenebene und die CSS-Variablen `--map-zoom` (Strichstärke der Gebäude) und `--map-u` (Größe der
+  Außenbeschriftungen und Schilder, neu: Schrift `calc(11px * var(--map-u))`, Schilder in Pixeln gezeichnet und mit
+  `scale(var(--map-u))` skaliert) direkt am DOM. React bekommt die Ansicht nur einmal pro Bild bei Drehung (Beschriftungen
+  bleiben aufrecht), beim Wechsel der Detailstufe der Pläne (`planLod`: 0 Wände, 1 Details ab Zoom 1,8, 2 Raumnamen ab
+  2,6) oder beim Verlassen/Erreichen der Standardansicht; sonst 150 ms nach dem letzten Schritt bzw. sofort bei
+  `mouseup`/`touchend`/Animationsende (dann werden die Außenbeschriftungen neu verteilt). Die Ebenen der Karte sind
+  gemerkte Komponenten in `lib/school-map/layers.tsx` (Außenanlage, Dächer, Außenbeschriftungen, Gebäudeformen, Pläne
+  nach Detailstufe, Schilder + Auswahl). Ein `useLayoutEffect` setzt nach jedem Render wieder die neueste Ansicht.
+  - Getestet im Browser: Mausrad (Transform sofort, Details/Raumnamen/Zurücksetzen-Knopf ein Bild später), Ziehen,
+    Drehen mit rechter Taste und Umschalt + Mausrad (Straßennamen bleiben aufrecht), Zwei-Finger-Pinch und Verdrehen
+    (Drehung erst ab 12°) per Touch-Ereignissen, Ein-Finger-Verschieben, Kompass (nach Norden), „Zoom zurücksetzen“,
+    Ebenen 0/1/2 bei Zoom 3,2 (Ansicht bleibt), Raum anklicken, Suche „Kiosk“ (Ebene 0, Karte schwenkt hin), Vollbild
+    hin und zurück. Einen Doppelklick-Zoom gibt es in der Karte nicht.
+  - Messung (2 Läufe): Gesten-Schritt Zoom 0,5 Median 2,5–4,1 ms, 90 % 5,7–6,9 ms (vorher 6,8/32,2); Zoom 4,1 Median
+    7,5–13,2 ms, 90 % 12,4–15,9 ms, max. 24 ms (vorher 12,4/61,4/98). Davon reine DOM-Arbeit (Transform, Variablen,
+    Stil) nur 2,4 ms Median; der Rest ist Mausrad-Handler, Dev-Modus und Taktung. Einmal am Ende der Geste rendert React
+    für 19–24 ms (Median).
 
 ## 11. Offene Fragen
 
@@ -751,7 +769,7 @@ gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; na
 `git checkout -- tsconfig.tsbuildinfo`.
 
 - [x] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
-- [ ] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
+- [x] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
 - [ ] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
 - [ ] M19d Geometrie-Prüfung `npm run check:schulplan`
 - [ ] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)

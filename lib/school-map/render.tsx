@@ -5,7 +5,7 @@ import { buildingFootprints, floorFootprints } from "./data"
 import { fenceShape, outdoorShapes, WORLD_BOUNDS, type OutdoorSign } from "./outdoor"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
-import { OUTDOOR_STYLE, PLAN_LOD, PLAN_STYLE } from "./plan/style"
+import { OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
 
 // colour behind the map (set as --map-bg on the map's svg: card inline, page background in fullscreen)
@@ -15,6 +15,11 @@ export const MAP_BACKGROUND = "var(--map-bg, var(--card))"
 // step restyles just that group): outline widths follow the zoom without React touching every element.
 export const MAP_ZOOM_VAR = "--map-zoom"
 const perZoom = (px: number) => `calc(${px}px / var(${MAP_ZOOM_VAR}, 1))`
+
+// Map units per screen pixel at the current zoom, set on the group of outdoor labels: they keep their size on
+// screen while zooming. Without the variable they stay hidden (size 0).
+export const MAP_UNIT_VAR = "--map-u"
+const perPx = (px: number) => `calc(${px}px * var(${MAP_UNIT_VAR}, 0))`
 
 type Args = {
   building: BuildingData
@@ -49,9 +54,9 @@ export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   }
 }
 
-// Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the zoom.
-export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0) {
-  const showDetails = zoom >= PLAN_LOD.details
+// Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the zoom (see planLod).
+export function renderPlanGeometry(geo: PlanGeometry, lod: PlanLod, rotation = 0) {
+  const showDetails = lod >= 1
   return (
     <g key={geo.planId} className="pointer-events-none" aria-hidden="true">
       {/* square caps close the corner where an exterior wall meets a shared (thin) one */}
@@ -79,7 +84,7 @@ export function renderPlanGeometry(geo: PlanGeometry, zoom: number, rotation = 0
           />
         </>
       )}
-      {zoom >= PLAN_LOD.labels &&
+      {lod >= 2 &&
         geo.labels.map((l, i) => (
           <text
             key={i}
@@ -396,21 +401,25 @@ const keptStreetLabels = (labels: [number, number][], room: number): boolean[] =
   })
 }
 
-// square sign ("P", "F") at a map point, upright and constant in size on screen
-function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], rotation: number, u: number) {
+// square sign ("P", "F") at a map point, upright and constant in size on screen: drawn in screen pixels and scaled
+// by the map units per pixel
+function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], rotation: number) {
   const sign = OUTDOOR_STYLE.signs[kind]
-  const size = OUTDOOR_STYLE.signPx * u
+  const size = OUTDOOR_STYLE.signPx
   return (
     <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
-      <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
-      <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className="fill-white font-bold" style={{ fontSize: size * 0.78 }}>
-        {sign.text}
-      </text>
+      <g style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}>
+        <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
+        <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className="fill-white font-bold" style={{ fontSize: size * 0.78 }}>
+          {sign.text}
+        </text>
+      </g>
     </g>
   )
 }
 
 // Names of streets and areas plus parking and fire-brigade signs – constant size on screen, always upright.
+// Their size comes from the CSS variable (follows every zoom step); unitsPerPx only decides which labels fit.
 export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArgs) {
   if (!(u > 0) || !Number.isFinite(u)) return null
   return (
@@ -421,10 +430,9 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
         const kept = shape.kind === "strasse" ? keptStreetLabels(shape.labels, shape.label.length * streetSize * 0.6 * 1.6) : []
         return shape.labels.map(([x, y], i) => {
           const key = `${shape.id}-${i}`
-          if (shape.kind === "parkplatz") return renderSign(key, "parkplatz", [x, y], rotation, u)
+          if (shape.kind === "parkplatz") return renderSign(key, "parkplatz", [x, y], rotation)
           if (shape.kind === "strasse") {
             if (!kept[i]) return null
-            const size = streetSize
             return (
               <text
                 key={key}
@@ -434,7 +442,7 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
                 textAnchor="middle"
                 dominantBaseline="central"
                 className="fill-muted-foreground font-medium"
-                style={{ fontSize: size }}
+                style={{ fontSize: perPx(OUTDOOR_STYLE.streetLabelPx) }}
               >
                 {shape.label}
               </text>
@@ -452,14 +460,14 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
               textAnchor="middle"
               dominantBaseline="central"
               className="fill-muted-foreground/80 italic"
-              style={{ fontSize: size }}
+              style={{ fontSize: perPx(OUTDOOR_STYLE.areaLabelPx) }}
             >
               {shape.label}
             </text>
           )
         })
       })}
-      {outdoorShapes.map((shape) => (shape.sign ? renderSign(`${shape.id}-schild`, shape.sign.kind, shape.sign.at, rotation, u) : null))}
+      {outdoorShapes.map((shape) => (shape.sign ? renderSign(`${shape.id}-schild`, shape.sign.kind, shape.sign.at, rotation) : null))}
     </g>
   )
 }

@@ -27,6 +27,10 @@ export const PLAN_LOD = {
   labels: 2.6,
 } as const
 
+// level of detail of the floor plans: 0 walls only, 1 with doors, windows and stairs, 2 also with room names
+export type PlanLod = 0 | 1 | 2
+export const planLod = (zoom: number): PlanLod => (zoom >= PLAN_LOD.labels ? 2 : zoom >= PLAN_LOD.details ? 1 : 0)
+
 // Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) unter den Gebäuden.
 // Flächen als Tailwind-Klassen (zurückhaltend auf dem dunklen Kartengrund), Kanten in Karteneinheiten,
 // Beschriftung in Bildschirmpixeln – sie bleibt beim Zoomen und Drehen gleich groß und aufrecht.
