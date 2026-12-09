@@ -900,3 +900,75 @@ Während einer Geste rendert React nicht mehr (nur bei Drehung, Wechsel der Deta
 das Zeichnen ohne Masken ließ sich im verdeckten Browserbereich nicht messen. Neu: `npm run check:schulplan` nach
 jeder Kartenänderung; Gesamtumrisse von Haus 3, Haus 5, Feldschule, Mensa und der graue Umriss Haus 3 + Mensa kommen
 aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
+
+## 13. Navigation, Umgebungskarte, Stabilität, Tore (Auftrag vom 09.12.2026, 23:26 Uhr)
+
+### 13.1 Auftrag
+- **Navigation:** von einem Raum den kürzesten Weg (über Treppen usw.) zu einem anderen Raum finden. Flucht- und
+  Rettungstreppen dürfen nur im Notfall benutzt werden: die **Außentreppe an der Aula** (Haus 2 OG) und die
+  **Außentreppe West an Haus 1** (EG/OG) – sie sind für die Navigation gesperrt.
+- **Recherche:** was man am Plan noch verbessern könnte, und noch einmal, wie der Plan „schön stabil“ wird (ist schon
+  deutlich besser geworden).
+- **Umgebungskarte:** die Karte nach allen Seiten durch eine kostenlose Online-Karte erweitern, mindestens ganz
+  Wandlitz; Läden, Bahnhöfe und die Häuser der umliegenden Wohngebiete über die Suche finden. Räume und Gebäude der
+  Schule stehen in der Suche immer **vor** Wohnhäusern, Geschäften oder Bahnhöfen.
+- **Tore und Ausfahrten:** alle Tore im Zaun und die Ausfahrten/Wege sollen sauber übereinanderliegen, nichts
+  verschoben.
+- Umfang: zwei volle 5-Stunden-Läufe. **Lauf 1** sofort hier im Chat, **Lauf 2** am 10.12.2026 um 03:33 Uhr hier im Chat
+  (geplant per CronCreate in dieser Sitzung). Der Nutzer kann in der Zeit keine Fragen beantworten; die offenen Fragen
+  in 11 bleiben offen, neue Unklarheiten kommen dorthin.
+
+### 13.2 Entscheidungen und Annahmen
+- **Sperre nur der zwei genannten Treppen:** Plan-Räume `h1-eg-treppe-west`, `h1-og-treppe-west` und die Tür
+  „Notausgang Aula → Außentreppe“ (`emergency: true`). Andere Notausgänge (Türen) bleiben vorerst benutzbar – als
+  offene Frage in 11 vermerkt.
+- **Navigationsmodell (ohne neue Abhängigkeit):**
+  - innen: Räume sind Knoten, Türen/Durchgänge verbinden genau zwei Räume (alle 296 eindeutig zuordenbar, 37 führen
+    ins Freie); der Weg innerhalb eines Raums ist der kürzeste Weg im Raum-Polygon (Sichtlinie, sonst über die
+    einspringenden Ecken, 0,35 m Abstand zur Wand);
+  - Ebenenwechsel über eine **geprüfte Tabelle** (Treppen und Aufzüge, siehe `lib/school-map/nav/links.ts`), weil die
+    Treppen in den Plänen unregelmäßig liegen (Treppe im Foyer, im Flur, Treppenhaus …);
+  - außen: Raster (0,5 Einheiten) über alle Außenflächen; Gebäude und Zaun sperren, Tore öffnen; Kosten je Fläche
+    (Weg/Hof 1, Grün 3, Sand 1,5, Treppe 1,3, unbenannte Flächen im Zaun 1,6); Außentüren hängen am nächsten freien
+    Feld;
+  - Suche: A* über Raumgraph + Außenraster in einem Durchlauf (Ziel kann auch eine Außenfläche oder ein ganzes
+    Gebäude sein); Modus „barrierefrei“ meidet Treppen (Aufzüge, Rampen);
+  - Prüfung in `npm run check:schulplan`: jeder Raum von jedem erreichbar (bis auf bekannte Ausnahmen), Beispielrouten
+    mit erwarteter Länge, keine Route über gesperrte Treppen.
+- **Umgebungskarte:** Kacheln einer freien Karte unter dem Plan (eigene Kachel-Ebene im vorhandenen Kartenelement,
+  dreht und zoomt mit). Kandidaten: basemap.de Web Raster (BKG, CC BY 4.0, ohne Schlüssel) oder OpenStreetMap-Kacheln
+  (Nutzungsrichtlinie: wenig Last, Namensnennung). Entscheidung nach Recherche in Lauf 2. Georeferenz: Ähnlichkeits-
+  transformation Karteneinheiten ↔ Web-Mercator, angepasst an die OSM-Gebäudeumrisse der Schule.
+- **Ortssuche:** statischer Auszug aus OpenStreetMap (Overpass) für die Gemeinde Wandlitz – Adressen, Läden, Bahnhöfe
+  und Haltestellen, Straßen, wichtige Einrichtungen –, als JSON unter `public/`, erst bei der ersten Suche geladen
+  (ODbL: Namensnennung „© OpenStreetMap-Mitwirkende“). Schulergebnisse immer zuerst.
+
+### 13.3 Lauf 1 (09.12.2026, ab 23:30)
+- [ ] N1 Tore und Ausfahrten: Lage jedes Tors zum Zaun und zum Weg/zur Zufahrt messen, gerade ziehen, Tore genau auf
+  den Zaun und mittig auf den Weg legen, Breite = Wegbreite; neue Regel in `check-geometry.ts` (Tor liegt auf dem Zaun,
+  ein Weg kreuzt den Zaun nur in einem Tor).
+- [ ] N2 Navigationskern `lib/school-map/nav/` (Graph, Ebenen-Tabelle, Außenraster, A*, barrierefrei, Notfall-Sperre)
+  + Prüfung in `check:schulplan`.
+- [ ] N3 Navigation in der Oberfläche: „Route hierher“ / „Von hier“ in den Details, Routenleiste mit Start/Ziel
+  (Suche), Tauschen, barrierefrei; Route auf der Karte (aktuelle Ebene kräftig, andere Ebenen blass), Wechsel-Marken
+  („Treppe hinauf zu Ebene 2“), Schrittliste (antippen = Ebene wechseln und hinzoomen), Länge und Gehzeit, Link teilen
+  (`?von=…&nach=…`).
+- [ ] N4 Recherche: Verbesserungen und Stabilität (Web) → Liste in 13.5 mit Bewertung.
+- Nach jedem Punkt: tsc, ESLint, Prüfung, Browser, Protokoll, committen, pushen.
+
+### 13.4 Lauf 2 (10.12.2026, ab 03:33)
+- [ ] U1 Georeferenz der Karte (OSM-Gebäude über Overpass), Restfehler dokumentieren, als Konstante + Prüfung.
+- [ ] U2 Kachel-Ebene unter dem Plan: sichtbare Kacheln je Zoomstufe, dreht mit, Dunkel-Darstellung im dunklen Design,
+  Namensnennung, Zoombereich erweitern (bis ganz Wandlitz sichtbar), Verschieben über ganz Wandlitz erlauben,
+  Schuldetails erst ab passender Zoomstufe; Leistung prüfen (Gesten, Kachelzahl).
+- [ ] U3 Ortssuche: Overpass-Auszug Gemeinde Wandlitz → `public/data/wandlitz-orte.json` (+ Skript in
+  `tools/schulplan/`), Suche erweitert (Schule zuerst), Auswahl fliegt hin, Infokarte mit Adresse und Link „Route in
+  OpenStreetMap“; Navigation zur Schule von außen nur als externer Link.
+- [ ] U4 Ausgewählte Verbesserungen aus der Recherche (13.5).
+- [ ] U5 Stabilität aus der Recherche (13.5): z. B. Fehlergrenze um die Karte, Gesten-Grenzfälle, Messung.
+- [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
+- Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der
+  Umgebungskarte, Raum-Belegung/Stundenplan-Anbindung nur als Idee.
+
+### 13.5 Recherche-Ergebnisse
+(wird in N4 gefüllt)
