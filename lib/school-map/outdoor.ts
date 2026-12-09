@@ -144,11 +144,15 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     label: "Hof 1",
     kind: "hof",
     description:
-      "Großer Pausenhof (Hof 1) zwischen Haus 1, dem Foyer, Haus 2 und der Feldschule; im südlichen Teil stehen Bäume.",
+      "Großer Pausenhof (Hof 1) zwischen Haus 1, dem Foyer, Haus 2 und der Feldschule; im südlichen Teil stehen Bäume. Im Westen reicht das Pflaster bis an den Weg zur Sporthalle und an Hof 2.",
+    // 12/2026 nach dem Luftbild im Westen erweitert: gepflastert sind auch die Fläche über dem Kelleranbau von Haus 1
+    // bis an den Weg zur Sporthalle (am Garten an Haus 3 entlang), das Wegende und der Streifen an Hof 2 bis zur
+    // Feldschule – ausgenommen das Rasenstück davor (gruen-feldschule)
     poly: [
       [63.37, 35.42], [69.91, 43.41], [87.12, 29.33], [96.75, 41.09], [92.95, 44.2], [99.23, 51.87],
       [100.85, 50.56], [112.26, 64.5], [103.68, 71.53], [94.52, 79.56], [83.29, 65.85], [81.94, 64.2],
-      [77.84, 59.19], [71.96, 52.32], [64.34, 43.08], [60.5, 37.5],
+      [77.84, 59.19], [71.8, 64.07], [70.65, 62.62], [75.74, 58.51], [75.65, 57.65], [71.9, 55.15], [68.45, 54.1],
+      [65.67, 56.35], [62.66, 52.56], [63.73, 52.56], [64.15, 48.34], [57.51, 40.22],
     ],
     labelAt: [84, 47],
   },
@@ -285,6 +289,17 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
       [-2.0, 32.3], [2.6, 39.6], [-3.11, 44.52], [98.68, 136.89], [94.9, 128.4], [25.7, 65.6], [28.4, 62.6], [31.86, 63.2],
       [56.19, 43.35], [46.06, 30.97], [43.23, 33.29], [41.4, 31.04], [36.95, 34.68], [43.79, 43.04], [22.57, 59.18], [0.14, 31.78],
     ],
+  },
+  {
+    id: "gruen-feldschule",
+    name: "Rasenstück an der Feldschule",
+    label: "",
+    shortName: "Grünfläche",
+    kind: "gruen",
+    description: "Kleine Rasenfläche zwischen Hof 2, Hof 1 und der Feldschule.",
+    // 12/2026 nach dem Infrarot-Luftbild (rot = Bewuchs): Westrand an Hof 2, Südostrand gut 1,8 vor der Wand der
+    // Feldschule (davor ein schmaler gepflasterter Streifen von Hof 1)
+    poly: [[65.67, 56.35], [68.45, 54.1], [71.9, 55.15], [75.65, 57.65], [75.74, 58.51], [70.65, 62.62]],
   },
   {
     id: "kleinspielfeld",
