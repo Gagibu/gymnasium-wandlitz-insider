@@ -159,8 +159,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   `feldschule-putzmittelraum-fix` (PR #28) pushen. Nur gezielt die Projektdateien stagen (nie
   `tsconfig.tsbuildinfo`, keine Fotos, keine Geheimnisse). Commit-Nachricht endet mit
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Nicht force-pushen, nicht mergen.
-- Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`); vorher Service Worker/Caches leeren,
-  Seite `/schulplan`.
+- Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`), Seite `/schulplan`. Der Service Worker läuft
+  seit 09.12.2026 nur in Produktion; im Dev-Modus meldet die Seite ihn ab und löscht seine Caches selbst.
+- Nach Code-Änderungen `npx eslint` auf die geänderten Dateien (Konfiguration `eslint.config.mjs`, seit 09.12.2026).
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
 - Nach jeder Änderung an Plänen, Umrissen oder Außenanlagen `npm run check:schulplan` laufen lassen; neue Befunde
   beheben oder – nur wenn gewollt – mit Begründung in `EXCEPTIONS` eintragen.
@@ -208,6 +209,12 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   und Ostende (Vorraum mit Tür, Unterrichtsräume ab −20,16)
 - [x] M18m Überlappungen und Wanddicken überall geprüft: gemeinsame Wände zweier Gebäude dünn, Außenflächen ohne
   Mischfarben
+- [x] M19a–e Stabilität und Struktur (siehe 12)
+- [x] M20a Service Worker nur in Produktion, ESLint eingerichtet und Befunde behoben
+- [x] M20b Detail-Leiste: bis auf einen kleinen Griff einklappbar; Raum und Gebäude getrennt (Raum: Ebene, Gebäude,
+  Raumnummer, dann Beschreibung); Raumliste der Gebäude anklickbar
+- [x] M20c Hof 1 am Kelleranbau von Haus 1 ohne Lücken und Überschneidungen
+- [x] M20d Grünflächen mit dem Infrarot-Luftbild nachgezogen
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -716,6 +723,35 @@ Ablauf jeder Sitzung:
   38/98 ms). Direkt an der Standardansicht (Zoom ≈ 0,9) rendert React bei jedem Schritt einmal, weil der Knopf
   „Zoom zurücksetzen“ erscheint bzw. verschwindet (Median 7,6 ms, 90 % 12 ms) – nur dort, unkritisch. Commits:
   4814d49 (M19a), 6d249f6 (M19b), c3837df (M19c), 810861d (M19d), 02b8c65 (M19e).
+- 09.12.2026: Antworten des Nutzers zu den offenen Fragen eingearbeitet (siehe 11, „Geklärt … 09.12.2026“).
+  - M20a (c627b33, 9e1f18a): Der Service Worker wird nur noch bei `NODE_ENV === "production"` registriert
+    (`components/service-worker.tsx`, im Root-Layout). Im Dev-Modus meldet dieselbe Komponente vorhandene
+    Registrierungen ab und löscht die Caches `gw-insider-*`, damit kein alter Code mehr hängen bleibt. Offline-Verhalten
+    lokal testen: `npm run build`, dann `npm run start`. ESLint mit `eslint-config-next` als Flat-Config
+    (`eslint.config.mjs`; `components/ui/**` und `hooks/**` ausgenommen, unbenutzte Variablen mit `_` erlaubt).
+    Befunde der React-Compiler-Regeln behoben: Zustand beim Rendern statt in Effekten anpassen,
+    `useSyncExternalStore` für den Standalone-Modus der PWA und das Design. Stand: 0 Fehler, 1 Warnung (`<img>` in
+    `app/login/page.tsx`).
+  - M20b (2f3447a): Die Detail-Leiste im Vollbild rastet unten, in der Mitte (Vorschau) und oben ein und lässt sich
+    ganz nach unten ziehen; dann bleibt nur ein schmaler Griff mit Pfeil, der sie wieder öffnet. Ein- und Ausklappen bei
+    Auswahl steckt jetzt im Hook `use-bottom-sheet.ts` (ohne Effekt). Räume zeigen Ebene, Gebäude (anklickbar),
+    Raumnummer und erst dann die Beschreibung; Gebäude zeigen ihre Räume als anklickbare Liste (aus den Plänen,
+    nummerierte zuerst). Gilt auch für die Karte außerhalb des Vollbilds (`components/school-map-details.tsx`).
+  - M20c (093476a): Hof 1 folgt jetzt dem Kelleranbau von Haus 1 auf Ebene 0 (vorher Lücken und Überschneidungen am
+    Anbau und seiner Außentreppe). Das Rasenstück zwischen Hof 2, Hof 1 und Feldschule ist eine eigene Grünfläche.
+  - M20d (6d74a07): Grünflächen nach dem Infrarot-Luftbild. Bewuchs = NDVI aus Nahinfrarot und Rot über 0,12; dann
+    alle Flächen innerhalb des Zauns gesucht, die zu keiner Außenfläche gehören. Neu: Grünstreifen am Zaun zum Langen
+    Grund (mit der Hecke am Weg vom Tor), Rasenstreifen am Eingang der Sporthalle, Grünstreifen zwischen Hof 2 und
+    Weitsprung, Grünstreifen an der Feldschule (Südwest- und Südostseite, Hecke am Parkplatz), Rasen an der Prenzlauer
+    Chaussee (Basketballplatz ausgespart) und Grünstreifen zwischen Parkplatz Süd und Zaun; der Grünstreifen an der
+    Sporthalle reicht jetzt bis zum Tor an der Parkplatzzufahrt. Bewuchsanteil der neuen Flächen 73–100 % (Rasen an der
+    Prenzlauer ohne den ausgesparten Basketballplatz 74 %). An der Sporthalle liegt das Infrarotbild 2–3
+    Einheiten versetzt; dort nach dem Grünanteil des Farbbilds. Nicht geändert: Fahrradständer Süd (laut Nutzer
+    gepflastert, nur Baumkronen), Garten an Haus 3 (Schatten), Bäume auf Hof 1 und dem Parkplatz.
+    Dabei aufgefallen: Eine Fläche galt schon als Loch einer früheren, wenn nur alle Ecken auf deren Rand lagen – so
+    wurden das Rasenstück an Hof 1 und die Sprintbahn ein zweites Mal in Hof 1 bzw. den Grünstreifen gemalt. Jetzt muss
+    auch der Schwerpunkt innen liegen (Karte und Prüfung gleich). Prüfung ohne Befunde, tsc und ESLint sauber.
+    Übrig ohne Fläche: gepflasterte Bereiche (siehe 11) und schmale Reste an Wegen.
 
 ## 11. Offene Fragen
 
@@ -723,26 +759,33 @@ Ablauf jeder Sitzung:
 - **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
 - **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
 - **Haus 5:** Wie verteilen sich die Nummern 150–152 / 250–252 auf die Ostseite (je Etage nur zwei Räume)?
-- **Haus 5 OG:** Neben Plan 2 von 2026 hängt ein Türschild „25… Reinigu…“ – welcher Raum ist das, und haben die
-  beiden Unterrichtsräume Nummern (250–252)?
-- **Haus 1 UG:** Kelleranbau im Westen (Nutzer klärt das). Kiosk: Lage der Tür (zur Halle angenommen) bestätigen.
+- **Haus 5 OG** (Nutzer klärt das): Neben Plan 2 von 2026 hängt ein Türschild „25… Reinigu…“ – welcher Raum ist das,
+  und haben die beiden Unterrichtsräume Nummern (250–252)? Ist die Heizung etwa 1,3 m breit (Plan 2026) oder 1,8 m?
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
-- **Haus 3:** Die Wände liegen jetzt 0,4 m innerhalb der Dachtraufe (angenommener Überstand) – vor Ort prüfbar, z. B.
-  ob der Flur wirklich rund 1,95 m breit ist und ob der WC-Trakt an der Südseite 0,5 m vorspringt.
-- **Haus 2/5 OG:** Welche Treppe im markierten Teil war „Quatsch“? Angenommen: die L-Treppe am Ostende von Haus 2
-  (Rampe und Treppe im Verbindungsgang sind jetzt nach dem Plan von 2026 gezeichnet). Wie tief ist die Bühne im
-  Theaterraum von Haus 5 (geschätzt 1,6 m)?
+- **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt 1,6 m)?
+- **Haus 1 UG:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst ist auch dem Nutzer unbekannt;
+  er bleibt ohne Raum.
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
   Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
-- **Service Worker im Dev-Modus:** `public/sw.js` liefert `/_next/…` „cache-first“; im Dev-Modus (feste Chunk-Namen)
-  bleibt dadurch alter Code im Browser hängen. Vorschlag: den Service Worker nur in Produktion registrieren oder
-  `/_next/` dort „network-first“ laden – nicht Teil dieses Umbaus, braucht die Entscheidung des Nutzers.
-- **Überdachter Gang am Sporttrakt (Ebene 1):** erscheint seit M19e als Dachfläche statt als Teil des Gebäudes (die
-  Wand liegt laut Fluchtplan bei x 25,64, der Gang davor ist nur überdacht). Im OG zeichnet `haus25` den Sporttrakt
-  samt Gang weiter als Gebäude – passt das, oder ist der Sporttrakt im OG schmaler bzw. nur die Halle zweigeschossig?
+- **Außenanlagen ohne Fläche (seit M20d):** Die gepflasterte Fläche zwischen Hof 2, Feldschule und
+  Beachvolleyballfeld und der Streifen zwischen Sprintbahn und Parkplatz Süd gehören zu keiner Außenfläche (zusammen
+  rund 380 m², kaum Bewuchs). Gehört die Pflasterfläche zu Hof 2 oder ist sie ein eigener Platz, und ist der Streifen
+  ein Weg?
+- **Rasenstück an der Feldschule:** Im Luftbild liegen darauf etwa fünf runde helle Gebilde – Sitzsteine, Beete, Kunst?
+
+### Geklärt (Antworten des Nutzers vom 09.12.2026)
+- Sporttrakt: Der überdachte Gang auf Ebene 1 als Dachfläche und der Sporttrakt im OG in der Größe von `haus25` passen.
+- Haus 2/5 OG: Die „Quatsch“-Treppe war die L-Treppe am Ostende von Haus 2; der Flur im OG von Haus 2 (etwa 2,3 m)
+  passt („erstaunlich gut“).
+- Haus 3: Wände 0,4 m innerhalb der Dachtraufe, Flur etwa 1,95 m – passt.
+- Haus 1 UG: Kiosk-Tür zur Halle stimmt; der Kelleranbau im Westen stimmt (auf Ebene 0 sauber an Hof 1 angeschlossen,
+  M20c).
+- Service Worker: nur in Produktion registrieren (M20a). ESLint einrichten (M20a).
+- Grünflächen nach dem Infrarot-Luftbild nachziehen (M20d); Detail-Leiste einklappbar, Räume mit Ebene, Gebäude und
+  Raumnummer, Raumlisten anklickbar (M20b).
 
 ### Geklärt (Antworten des Nutzers vom 08.12.2026)
 - Haus 5 OG (Fluchtplan 2026): Elektro, Heizung, zweimal Allg. Unterricht, Sammlung, Lehrerzimmer, Informatik;
