@@ -135,6 +135,13 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `to-meters.mjs` – `axis(anker)`: Foto-Pixel → lokale Meter über Ankerpunkte (Foto-Pixel ↔ bekannte
   Umriss-Meter); `localFromMap([x, y])`: Kartenkoordinate (z. B. Umrisspunkt aus `data.ts`) → lokale Meter
   im Campus-Frame. Kommandozeile: `node tools/schulplan/to-meters.mjs <x> <y>`.
+- `check-geometry.ts` – Geometrie-Prüfung der ganzen Karte: `npm run check:schulplan` (läuft über das vorhandene
+  `jiti`). Rastert alle Formen (20 Zellen je Einheit) und meldet Überlappungen von Räumen (A), Räume außerhalb des
+  Umrisses (B), Flächen ohne Raum (G), Überlappungen der Umrisse einer Ebene (C), Hilfsumrisse aus `data.ts` durch
+  Gebäude mit Plan (D), überlappende Außenflächen (E, ausgeschnittene Flächen zählen nicht), Wege unter Flächen (F),
+  Straßen über Flächen (S) und Doppelwände – Umrisskanten einer Ebene, die bis 0,9 nebeneinander laufen (N). Listet
+  die gemeinsamen Wände (werden dünn gezeichnet). Gewollte Fälle stehen mit Begründung in `EXCEPTIONS`; Exit-Code 1
+  bei allem anderen und Hinweis auf veraltete Ausnahmen.
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -153,6 +160,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`); vorher Service Worker/Caches leeren,
   Seite `/schulplan`.
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
+- Nach jeder Änderung an Plänen, Umrissen oder Außenanlagen `npm run check:schulplan` laufen lassen; neue Befunde
+  beheben oder – nur wenn gewollt – mit Begründung in `EXCEPTIONS` eintragen.
 
 ## 8. Meilensteine / Checkliste
 
@@ -670,6 +679,14 @@ Ablauf jeder Sitzung:
   - Messung: 221 statt 326 Knoten (Zoom 0,5), 430 statt 524 (Zoom 4,1). Gesten-Schritt Zoom 0,5 Median 2,2 ms,
     90 % 3,5–4,4 ms; Zoom 4,1 Median 5,7–7,4 ms, 90 % 9,4–13,2 ms. Render am Gestenende 17–22 ms. Das Zeichnen selbst
     (dort wirkten die Masken) lässt sich im verdeckten Browserbereich nicht messen.
+- 09.12.2026: M19d Geometrie-Prüfung im Repo: `tools/schulplan/check-geometry.ts`, Aufruf `npm run check:schulplan`
+  (über das schon installierte `jiti`, keine neue Abhängigkeit). Die Prüfungen aus M18m (bisher Python/OpenCV im
+  Arbeitsordner) in TypeScript: Rasterung in `Uint8Array`-Masken, Zelle zählt mit ihrem Mittelpunkt, Überlappungen
+  unter 0,05 Dicke werden weggeätzt. Erster Lauf: dieselben Ergebnisse wie M18m – 38,9 gemeinsame Wand in 7 Paaren,
+  9 Befunde, alle bekannt und als Ausnahme mit Begründung eingetragen: Schacht in Haus 1 UG (G), grauer Foyer-Umriss
+  unter der Wand von Haus 1 im OG (D), sieben Wegenden bzw. Treppen unter Höfen, Treppen, Wirtschaftshof und
+  Parkplatz Süd (F). Gegentest: alte Beachvolleyball-Ecke wieder eingesetzt → Befund E „beachvolleyball und laufbahn
+  überlappen“, Exit-Code 1; danach zurückgesetzt. Laufzeit etwa 4 s.
 
 ## 11. Offene Fragen
 
@@ -794,5 +811,5 @@ gleich; nur auf `feldschule-putzmittelraum-fix` committen/pushen, nie mergen; na
 - [x] M19a Schnelle Gewinne (transition-colors, rAF-Bündelung, Straßenlabels iterativ, Zoom als CSS-Variable)
 - [x] M19b Gesten ohne React-Render, Ebenen als gemerkte Komponenten mit Detailstufen
 - [x] M19c Deckende Mischfarben statt SVG-Masken und Gruppen-Deckkraft
-- [ ] M19d Geometrie-Prüfung `npm run check:schulplan`
+- [x] M19d Geometrie-Prüfung `npm run check:schulplan`
 - [ ] M19e Hilfsumrisse aufräumen (eine Quelle für Umrisse)
