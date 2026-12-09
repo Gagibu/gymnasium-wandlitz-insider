@@ -37,14 +37,16 @@ import {
   getTouchMid,
   isDefaultView,
   normalizeAngle,
-  resetDuration,
-  resetFrame,
+  flight,
   rotateAt,
+  viewAt,
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
 import { planLod } from "@/lib/school-map/plan/style"
-import { MAP_UNIT_VAR, MAP_ZOOM_VAR, SchoolPin } from "@/lib/school-map/render"
+import { MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin } from "@/lib/school-map/render"
+import { PLACES_ATTRIBUTION, loadPlaces, searchPlaces, type Place, type PlaceIndex, type PlaceKind } from "@/lib/school-map/places"
+import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
@@ -73,6 +75,21 @@ const NORTH_TOLERANCE = 0.6
 // a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
 const VIEW_SETTLE_MS = 150
 
+// one entry of the search list: a result of the school map or a place in Wandlitz
+type SearchOption = { key: string; school: SearchResult; place?: undefined } | { key: string; place: Place; school?: undefined }
+
+// scale (screen px per map unit) when flying to a place: a village wide, a house close
+const PLACE_SCALE: Record<PlaceKind, number> = {
+  ort: 0.08,
+  natur: 0.15,
+  strasse: 0.6,
+  bahn: 1.5,
+  bus: 2,
+  laden: 2,
+  einrichtung: 2,
+  adresse: 2.5,
+}
+
 export function SchoolMap() {
   const [selected, setSelected] = useState<BuildingId | null>(null)
   const [floor, setFloor] = useState<Floor>(DEFAULT_FLOOR)
@@ -83,6 +100,16 @@ export function SchoolMap() {
 
   const searchWrapperRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Orte in Wandlitz (OpenStreetMap): erst bei der ersten Suche geladen; ein gewählter Ort ersetzt die Auswahl im Plan
+  const [placeIndex, setPlaceIndex] = useState<PlaceIndex | null>(null)
+  const [placesFailed, setPlacesFailed] = useState(false)
+  const [place, setPlace] = useState<Place | null>(null)
+  const pendingPlaceRef = useRef<Place | null>(null)
+  const ensurePlaces = useCallback(() => {
+    if (placeIndex) return
+    loadPlaces().then(setPlaceIndex, () => setPlacesFailed(true))
+  }, [placeIndex])
 
   // Route: Start, Ziel, ohne Treppen; das Ergebnis gehört zu einem Schlüssel aus diesen drei (veraltet = „wird berechnet“)
   const [isRouteOpen, setIsRouteOpen] = useState(false)
@@ -139,7 +166,7 @@ export function SchoolMap() {
   const sheet = useBottomSheet({
     enabled: isFullscreen,
     viewportHeight: windowHeight,
-    selection: isRouteOpen ? `route|${routeFrom}|${routeTo}|${selected}` : selected,
+    selection: isRouteOpen ? `route|${routeFrom}|${routeTo}|${selected}` : place ? `ort|${place.key}` : selected,
   })
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
@@ -211,6 +238,7 @@ export function SchoolMap() {
   const handleSelect = useCallback(
     (id: BuildingId) => {
       if (!buildingsById[id].floors[floor].clickable) return
+      setPlace(null)
       setSelected((prev) => (prev === id ? null : id))
     },
     [floor]
@@ -221,6 +249,7 @@ export function SchoolMap() {
     (id: BuildingId) => {
       if (!buildingsById[id].floors[floor].clickable) return
       pendingRevealRef.current = id
+      setPlace(null)
       setSelected(id)
       if (!isFullscreen) containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
     },
@@ -233,6 +262,18 @@ export function SchoolMap() {
   }, [selected, floor])
 
   const searchResults = useMemo(() => searchBuildings(query, floor), [query, floor])
+  // die Schule zuerst, dann bis zu 8 Orte (5, wenn die Schule schon viel liefert)
+  const placeResults = useMemo(
+    () => (placeIndex ? searchPlaces(placeIndex, query, searchResults.length > 4 ? 5 : 8) : []),
+    [placeIndex, query, searchResults.length]
+  )
+  const searchOptions = useMemo<SearchOption[]>(
+    () => [
+      ...searchResults.map((r) => ({ key: r.key, school: r })),
+      ...placeResults.map((p) => ({ key: `ort-${p.key}`, place: p })),
+    ],
+    [searchResults, placeResults]
+  )
 
   const closeSearchResults = useCallback(() => {
     setIsSearchOpen(false)
@@ -241,6 +282,7 @@ export function SchoolMap() {
 
   const handleResultSelect = useCallback((result: SearchResult) => {
     setFloor(result.floor)
+    setPlace(null)
     setSelected(result.id)
     pendingRevealRef.current = result.id
     setQuery("")
@@ -249,29 +291,50 @@ export function SchoolMap() {
     searchInputRef.current?.blur()
   }, [])
 
+  // die mit den Pfeiltasten gewählte Zeile bleibt in der (scrollbaren) Liste sichtbar
+  useEffect(() => {
+    const option = activeIndex >= 0 ? searchOptions[activeIndex] : undefined
+    if (option) document.getElementById(`suchergebnis-${option.key}`)?.scrollIntoView({ block: "nearest" })
+  }, [activeIndex, searchOptions])
+
+  // ein Ort aus der Suche: Auswahl im Plan aufheben, Route schließen, hinfliegen (Effekt weiter unten)
+  const handlePlaceSelect = useCallback((next: Place) => {
+    pendingPlaceRef.current = next
+    setPlace(next)
+    setSelected(null)
+    setIsRouteOpen(false)
+    setQuery("")
+    setIsSearchOpen(false)
+    setActiveIndex(-1)
+    searchInputRef.current?.blur()
+  }, [])
+
+  const handleOptionSelect = (option: SearchOption) =>
+    option.school ? handleResultSelect(option.school) : handlePlaceSelect(option.place)
+
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === "Escape") return closeSearchResults()
-    if (searchResults.length === 0) return
+    if (searchOptions.length === 0) return
 
     if (e.key === "ArrowDown") {
       e.preventDefault()
       setIsSearchOpen(true)
-      setActiveIndex((prev) => (prev + 1) % searchResults.length)
+      setActiveIndex((prev) => (prev + 1) % searchOptions.length)
       return
     }
 
     if (e.key === "ArrowUp") {
       e.preventDefault()
       setIsSearchOpen(true)
-      setActiveIndex((prev) => (prev <= 0 ? searchResults.length - 1 : prev - 1))
+      setActiveIndex((prev) => (prev <= 0 ? searchOptions.length - 1 : prev - 1))
       return
     }
 
     if (e.key === "Enter") {
       e.preventDefault()
-      const result = searchResults[activeIndex >= 0 ? activeIndex : 0]
-      if (result) handleResultSelect(result)
+      const option = searchOptions[activeIndex >= 0 ? activeIndex : 0]
+      if (option) handleOptionSelect(option)
     }
   }
 
@@ -336,7 +399,7 @@ export function SchoolMap() {
   const overlayRef = useRef<SVGGElement>(null)
   const labelsRef = useRef<SVGGElement>(null)
   const routeRef = useRef<SVGGElement>(null)
-  const pinRef = useRef<SVGGElement>(null)
+  const markersRef = useRef<SVGGElement>(null)
 
   // Hintergrundkarte (basemap.de) unter dem Plan: eigene Ebene, folgt jeder Ansicht (lib/school-map/tiles.ts)
   const tilesRef = useRef<HTMLDivElement>(null)
@@ -365,7 +428,7 @@ export function SchoolMap() {
       const unit = getUnit()
       labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
-      pinRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+      markersRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
     [getUnit, getTileGeometry]
   )
@@ -493,11 +556,32 @@ export function SchoolMap() {
     })
   }, [animate])
 
+  // Flug zu einer Ansicht (von weit draußen zoomt er unterwegs heraus und wieder hinein)
+  const flyTo = useCallback(
+    (to: MapView) => {
+      const unit = getUnit()
+      const size = containerRef.current?.clientWidth ?? 0
+      if (!(unit > 0) || !(size > 0)) return commitView(to)
+      const { frame, duration } = flight(viewRef.current, to, unit, size)
+      animate(frame, duration)
+    },
+    [animate, commitView, getUnit]
+  )
+
   // zurück zur Standardansicht (wie vor dem Drehen/Verschieben); von weit draußen als Flug zur Schule
-  const resetView = useCallback(() => {
-    const from = viewRef.current
-    animate((t) => resetFrame(from, t), resetDuration(from))
-  }, [animate])
+  const resetView = useCallback(() => flyTo(DEFAULT_VIEW), [flyTo])
+
+  // ein in der Suche gewählter Ort: hinfliegen, so nah wie seine Art es braucht (Ortsteil weit, Adresse nah)
+  useEffect(() => {
+    const target = pendingPlaceRef.current
+    if (!target || target !== place) return
+    pendingPlaceRef.current = null
+    const unit = getUnit()
+    if (!(unit > 0)) return
+    const zoom = clampZoom(PLACE_SCALE[target.kind] / unit)
+    flyTo(viewAt({ x: target.at[0], y: target.at[1] }, zoom, viewRef.current.rotation, unit))
+    if (!isFullscreen) containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [place, flyTo, getUnit, isFullscreen])
 
   // Beim Wechsel zwischen Vollbild und eingebetteter Ansicht ändert sich das
   // Seitenverhältnis – ein verschobener Ausschnitt würde danach verrutscht wirken.
@@ -1063,18 +1147,22 @@ export function SchoolMap() {
               setQuery(e.target.value)
               setActiveIndex(-1)
               setIsSearchOpen(true)
+              ensurePlaces()
             }}
-            onFocus={() => setIsSearchOpen(true)}
+            onFocus={() => {
+              setIsSearchOpen(true)
+              ensurePlaces()
+            }}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Gebäude, Raum oder Bereich suchen …"
-            aria-label="Gebäudeteile und Räume durchsuchen"
+            placeholder="Raum, Gebäude oder Ort in Wandlitz suchen …"
+            aria-label="Schulplan und Orte in Wandlitz durchsuchen"
             role="combobox"
-            aria-expanded={isSearchOpen && searchResults.length > 0}
+            aria-expanded={isSearchOpen && searchOptions.length > 0}
             aria-controls="schulplan-suchergebnisse"
             aria-autocomplete="list"
             aria-activedescendant={
-              activeIndex >= 0 && searchResults[activeIndex]
-                ? `suchergebnis-${searchResults[activeIndex].key}`
+              activeIndex >= 0 && searchOptions[activeIndex]
+                ? `suchergebnis-${searchOptions[activeIndex].key}`
                 : undefined
             }
             className={cn(
@@ -1111,11 +1199,15 @@ export function SchoolMap() {
               "animate-in fade-in slide-in-from-top-1 duration-150"
             )}
           >
-            {searchResults.length === 0 ? (
+            {searchOptions.length === 0 ? (
               <p className="px-4 py-3 text-sm text-muted-foreground">
-                Keine Treffer für &bdquo;{query}&ldquo;.
+                {!placeIndex && !placesFailed && query.trim().length >= 2
+                  ? "Suche auch in Wandlitz …"
+                  : <>Keine Treffer für &bdquo;{query}&ldquo;.</>}
               </p>
             ) : (
+              <>
+              {searchResults.length > 0 && (
               <ul className="flex flex-col p-1">
                 {searchResults.map((result, index) => (
                   <li key={result.key}>
@@ -1152,6 +1244,55 @@ export function SchoolMap() {
                   </li>
                 ))}
               </ul>
+              )}
+              {placeResults.length > 0 && (
+                <div className="border-t border-border p-1">
+                  <p className="flex items-baseline justify-between gap-3 px-3 pb-1 pt-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80" aria-hidden="true">
+                      In Wandlitz
+                    </span>
+                    <a
+                      href={PLACES_ATTRIBUTION.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[10px] text-muted-foreground/80 underline-offset-2 hover:text-foreground hover:underline"
+                    >
+                      {PLACES_ATTRIBUTION.label}
+                    </a>
+                  </p>
+                  <ul className="flex flex-col">
+                    {placeResults.map((p, i) => {
+                      const index = searchResults.length + i
+                      return (
+                        <li key={p.key}>
+                          <button
+                            type="button"
+                            id={`suchergebnis-ort-${p.key}`}
+                            role="option"
+                            aria-selected={index === activeIndex}
+                            onMouseEnter={() => setActiveIndex(index)}
+                            onClick={() => handlePlaceSelect(p)}
+                            className={cn(
+                              "flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors",
+                              index === activeIndex ? "bg-secondary" : "hover:bg-secondary/60",
+                              place?.key === p.key ? "ring-1 ring-primary" : null
+                            )}
+                          >
+                            <span className="flex items-center justify-between gap-3">
+                              <span className="truncate text-sm font-medium text-foreground">{p.name}</span>
+                              <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                {p.label.split(",")[0]}
+                              </span>
+                            </span>
+                            <span className="truncate text-xs text-muted-foreground">{placeSubtitle(p).split(" · ").slice(1).join(" · ")}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
+              </>
             )}
           </div>
         )}
@@ -1241,11 +1382,10 @@ export function SchoolMap() {
                     <RouteLayer route={route} floor={floor} rotation={rotation} />
                   </g>
                 )}
-                {scale === 0 && (
-                  <g ref={pinRef}>
-                    <SchoolPin rotation={rotation} onActivate={resetView} />
-                  </g>
-                )}
+                <g ref={markersRef}>
+                  {scale === 0 && <SchoolPin rotation={rotation} onActivate={resetView} />}
+                  {place && <PlacePin at={place.at} name={place.name} rotation={rotation} />}
+                </g>
               </svg>
             </div>
             </div>
@@ -1491,7 +1631,13 @@ export function SchoolMap() {
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-bold text-foreground md:text-xl">
-                  {isRouteOpen ? "Route" : selected ? selectionTitle(buildingsById[selected]) : "Schulplan Gymnasium Wandlitz"}
+                  {isRouteOpen
+                    ? "Route"
+                    : place
+                      ? place.name
+                      : selected
+                        ? selectionTitle(buildingsById[selected])
+                        : "Schulplan Gymnasium Wandlitz"}
                 </h2>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
                   {isRouteOpen
@@ -1502,7 +1648,9 @@ export function SchoolMap() {
                           ? "Kein Weg gefunden"
                           : "Wird berechnet …"
                         : "Start und Ziel wählen"
-                    : selected && selectedDetails
+                    : place
+                      ? placeSubtitle(place)
+                      : selected && selectedDetails
                       ? selectionSubtitle(buildingsById[selected], floor, selectedDetails)
                       : "Tippe auf ein Gebäude, um Details zu sehen"}
                 </p>
@@ -1523,12 +1671,13 @@ export function SchoolMap() {
                   <ChevronUp className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
-              {(selected || isRouteOpen) && (
+              {(selected || place || isRouteOpen) && (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     if (isRouteOpen) closeRoute()
+                    else if (place) setPlace(null)
                     else setSelected(null)
                   }}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
@@ -1557,6 +1706,8 @@ export function SchoolMap() {
                 onAccessibleChange={setStepFree}
                 onStep={handleStep}
               />
+            ) : place ? (
+              <PlaceDetails place={place} stand={placeIndex?.stand ?? null} />
             ) : selected && selectedDetails ? (
               <SelectionDetails
                 building={buildingsById[selected]}
@@ -1606,7 +1757,25 @@ export function SchoolMap() {
               />
           </div>
         )}
-        {selected && selectedDetails ? (
+        {place && !isRouteOpen ? (
+          <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold text-primary md:text-2xl">{place.name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{placeSubtitle(place)}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlace(null)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
+                aria-label="Ort schließen"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <PlaceDetails place={place} stand={placeIndex?.stand ?? null} />
+          </div>
+        ) : selected && selectedDetails ? (
           <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-bold text-primary md:text-2xl">

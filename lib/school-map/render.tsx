@@ -476,3 +476,24 @@ export function SchoolPin({ rotation, onActivate }: { rotation: number; onActiva
     </g>
   )
 }
+
+// Pin for a place found in the search (shop, stop, address …): constant size on screen, upright, with its name.
+export function PlacePin({ at: [x, y], name, rotation }: { at: readonly [number, number]; name: string; rotation: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${-rotation})`} className="pointer-events-none" aria-hidden="true">
+      <g style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}>
+        <path d="M0 0C-3 -6 -12 -11 -12 -21A12 12 0 1 1 12 -21C12 -11 3 -6 0 0Z" className="fill-red-600" style={{ stroke: MAP_BACKGROUND, strokeWidth: 2 }} />
+        <circle cy={-21} r={4.5} className="fill-white" />
+        <text
+          x={16}
+          y={-21}
+          dominantBaseline="central"
+          className="fill-foreground font-semibold"
+          style={{ fontSize: 13, stroke: MAP_BACKGROUND, strokeWidth: 3, paintOrder: "stroke", strokeLinejoin: "round" }}
+        >
+          {name}
+        </text>
+      </g>
+    </g>
+  )
+}

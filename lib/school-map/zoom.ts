@@ -44,17 +44,58 @@ export const zoomAt = (view: MapView, zoom: number, q: { x: number; y: number })
   return { ...view, zoom, pan: { x: q.x - f * (q.x - view.pan.x), y: q.y - f * (q.y - view.pan.y) } }
 }
 
-// The view on the way back to the default view (t from 0 to 1): the zoom changes evenly on a log scale and the
-// centre of the plan moves evenly on screen, so a reset from far out flies in instead of shooting past.
-export const resetFrame = (from: MapView, t: number): MapView => {
-  const delta = normalizeAngle(-from.rotation)
-  const rotation = t >= 1 ? 0 : from.rotation + delta * t
-  const pan = rotateVec(from.pan.x * (1 - t), from.pan.y * (1 - t), rotation - from.rotation)
-  return { zoom: t >= 1 ? 1 : from.zoom * Math.pow(1 / from.zoom, t), pan, rotation }
+// the map point in the middle of the view (at the view origin)
+export const viewCentre = (v: MapView, unit: number) => {
+  const k = v.zoom * unit
+  const e = rotateVec(-v.pan.x / k, -v.pan.y / k, -v.rotation)
+  return { x: M.x + e.x, y: M.y + e.y }
 }
 
-// duration of that flight (ms): longer the further the zoom has to go
-export const resetDuration = (from: MapView) => Math.min(900, 320 + 90 * Math.abs(Math.log2(from.zoom)))
+// the view with the map point `centre` in the middle
+export const viewAt = (centre: { x: number; y: number }, zoom: number, rotation: number, unit: number): MapView => {
+  const k = zoom * unit
+  const r = rotateVec(centre.x - M.x, centre.y - M.y, rotation)
+  return { zoom, rotation, pan: { x: -k * r.x, y: -k * r.y } }
+}
+
+// Flight from one view to another after van Wijk & Nuij, "Smooth and efficient zooming and panning" (InfoVis 2003):
+// over long distances the map zooms out on the way and back in, so start and goal stay in sight, instead of rushing
+// past at close zoom. `size` is the width of the view in px; the rotation turns evenly. Duration in ms.
+export function flight(from: MapView, to: MapView, unit: number, size: number) {
+  const RHO = Math.SQRT2
+  const c0 = viewCentre(from, unit)
+  const c1 = viewCentre(to, unit)
+  // visible width in map units
+  const w0 = size / (from.zoom * unit)
+  const w1 = size / (to.zoom * unit)
+  const dx = c1.x - c0.x
+  const dy = c1.y - c0.y
+  const d = Math.hypot(dx, dy)
+  let path: (t: number) => [number, number, number]
+  let length: number
+  if (d < 1e-6) {
+    length = Math.log(w1 / w0) / RHO
+    path = (t) => [c0.x + t * dx, c0.y + t * dy, w0 * Math.exp(RHO * t * length)]
+  } else {
+    const b0 = (w1 * w1 - w0 * w0 + RHO ** 4 * d * d) / (2 * w0 * RHO ** 2 * d)
+    const b1 = (w1 * w1 - w0 * w0 - RHO ** 4 * d * d) / (2 * w1 * RHO ** 2 * d)
+    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0)
+    const r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1)
+    length = (r1 - r0) / RHO
+    path = (t) => {
+      const s = t * length
+      const u = (w0 / (RHO ** 2 * d)) * (Math.cosh(r0) * Math.tanh(RHO * s + r0) - Math.sinh(r0))
+      return [c0.x + u * dx, c0.y + u * dy, (w0 * Math.cosh(r0)) / Math.cosh(RHO * s + r0)]
+    }
+  }
+  const turn = normalizeAngle(to.rotation - from.rotation)
+  const frame = (t: number): MapView => {
+    if (t >= 1) return to
+    const [x, y, w] = path(t)
+    return viewAt({ x, y }, size / (w * unit), from.rotation + turn * t, unit)
+  }
+  return { frame, duration: Math.max(320, Math.min(1600, Math.abs(length) * 650)) }
+}
 
 // rotate by delta degrees around the screen point q (relative to the view origin)
 export const rotateAt = (view: MapView, delta: number, q: { x: number; y: number }): MapView => {

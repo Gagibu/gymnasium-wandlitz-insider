@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "check:schulplan": "jiti tools/schulplan/check-geometry.ts && jiti tools/schulplan/check-navigation.ts && jiti tools/schulplan/check-geo.ts"
+    "check:schulplan": "jiti tools/schulplan/check-geometry.ts && jiti tools/schulplan/check-navigation.ts && jiti tools/schulplan/check-geo.ts && jiti tools/schulplan/check-places.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

@@ -219,7 +219,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - [x] M21b Navigation: Raumgraph, Ebenenwechsel, Außenraster, A*, ohne Treppen, Fluchttreppen gesperrt (13.3 N2)
 - [x] M21c Routenplanung in der Karte: Start/Ziel, Route auf der Karte, Schritte, Link (13.3 N3)
 - [x] M21d Recherche Verbesserungen/Stabilität (13.5) und erste Stabilitäts-Korrekturen
-- [ ] M22 Umgebungskarte und Ortssuche (Lauf 2, 13.4)
+- [x] M22 Umgebungskarte und Ortssuche (13.4 U1–U3, in Lauf 1 vorgezogen)
 
 ## 9. Fortsetzung über mehrere Sitzungen
 
@@ -814,6 +814,26 @@ Ablauf jeder Sitzung:
     Bildschirm). Kompass-Norden = Georeferenz (0,53°). Quellenvermerk im Vollbild über dem Sheet (eine Zeile, Knöpfe
     6 px höher), eingebettet unter der Karte. Geprüft: Desktop und 375×812 (eingebettet, Vollbild), keine
     Konsolenfehler; die Bildrate ließ sich nicht messen (Browser-Bereich ohne Zuschauer liefert keine Animationsbilder).
+  - U3 vorgezogen: **Ortssuche für ganz Wandlitz.** `tools/schulplan/places.ts` macht aus einem Overpass-Auszug der
+    Gemeinde (Abfrage im Dateikopf: Läden, Einrichtungen, Bahnhöfe, Haltestellen, Ortsteile, benannte Straßen,
+    Hausnummern, Gewässer) die Datei `public/data/wandlitz-orte.json` (Stand 09.12.2026: 630 Orte, 577 Straßen,
+    11 071 Hausnummern, 12 Ortsteile; 244 KB, gzip 90 KB; Koordinaten als 1e-5°-Abstand zu einem Ursprung). Deutsche
+    Bezeichnungen je OSM-Merkmal, Ortsteil aus `addr:suburb` oder dem nächsten Ort, Dubletten zusammengefasst, Straßen
+    je Name zu Abschnitten gebündelt (eine Straße mit gleichem Namen in zwei Ortsteilen bleibt zweimal), Flächen mit
+    Mittelpunkt außerhalb der Gemeinde fallen weg. `lib/school-map/places.ts` lädt die Datei erst beim ersten Tippen in
+    die Suche und bewertet wie die Schulsuche (Namensanfang, Wortanfang, Teilwort, Art „Supermarkt“/„Apotheke“,
+    Tippfehler nur ohne bessere Treffer); Abkürzungen „Str.“, „Ch.“, „Pl.“; „Straße Nr“ findet die Hausnummer; bei
+    gleicher Bewertung zuerst Bahnhof → Ortsteil → Laden/Einrichtung → Natur → Haltestelle → Straße → Adresse, dann
+    die Nähe zur Schule. In der Liste stehen die Treffer der Schule immer zuerst, darunter „In Wandlitz“ mit höchstens
+    8 Orten (5, wenn die Schule schon mehr als 4 Treffer hat) und dem Vermerk „© OpenStreetMap-Mitwirkende“ (ODbL).
+    Pfeiltasten laufen durch beide Teile, die gewählte Zeile bleibt sichtbar. Auswahl: Plan-Auswahl und Route
+    schließen, Flug zum Ort (Zoom je Art: Ortsteil weit, Adresse nah), rote Marke mit Namen (gleich groß auf dem
+    Bildschirm, steht aufrecht), Infokarte im Sheet bzw. unter der Karte mit Art, Ortsteil, Luftlinie zur Schule und
+    den Links „Fußweg zur Schule“ (openstreetmap.org, OSRM zu Fuß) und „Auf OpenStreetMap ansehen“. Prüfung
+    `tools/schulplan/check-places.ts` in `check:schulplan` (Mindestzahlen, alles in der Gemeinde, 10 Beispielsuchen
+    mit erwartetem ersten Treffer, langsamste Suche gemessen 10–18 ms). Geprüft im Browser: Desktop eingebettet
+    („bahnhof“ → Bahnhof Wandlitz), Vollbild („sport“: 61 Schultreffer, dann 5 Orte, Auswahl per Tastatur), 375×812
+    („Lanker Weg 1“ → Hausnummern, Anflug, Infokarte); Kacheln am Ziel nach 2–3 s geladen, keine Konsolenfehler.
 
 ## 11. Offene Fragen
 
@@ -841,6 +861,10 @@ Ablauf jeder Sitzung:
   an der Prenzlauer Chaussee zum Parkplatz); der Rest des Streifens bleibt offen.
 - **Tor am Langen Grund (Nordost):** Es folgt seit N1 genau der Einfahrt des Wirtschaftshofs (7,9 Einheiten breit) –
   stimmt die Breite vor Ort?
+- **Fußweg zur Schule (seit U3):** Der Link „Fußweg zur Schule“ führt zum Mittelpunkt des Geländes in OSM
+  (52.75091° N, 13.46674° O); der Routendienst nimmt die nächste Straße. Welcher Eingang ist der Haupteingang für
+  Besucher (Tor an der Prenzlauer Chaussee oder am Langen Grund)? Dann diesen Punkt als Ziel eintragen
+  (`SCHOOL_LAT_LON` in `lib/school-map/places.ts`).
 - **Navigation (seit N2/N3), bitte vor Ort prüfen:**
   - Nur die zwei Fluchttreppen (Außentreppe West an Haus 1, Außentreppe an der Aula) sind gesperrt. Dürfen andere
     Notausgänge im Alltag benutzt werden (z. B. der Westausgang von Haus 3 mit der Außentreppe am Notausgang, den
@@ -1037,9 +1061,10 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
   Namensnennung, Zoombereich erweitern (bis ganz Wandlitz sichtbar), Verschieben über ganz Wandlitz erlauben,
   Schuldetails erst ab passender Zoomstufe; Leistung prüfen (Gesten, Kachelzahl).
   (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026; Bildrate nur ohne Zuschauer nicht messbar → U6.)
-- [ ] U3 Ortssuche: Overpass-Auszug Gemeinde Wandlitz → `public/data/wandlitz-orte.json` (+ Skript in
+- [x] U3 Ortssuche: Overpass-Auszug Gemeinde Wandlitz → `public/data/wandlitz-orte.json` (+ Skript in
   `tools/schulplan/`), Suche erweitert (Schule zuerst), Auswahl fliegt hin, Infokarte mit Adresse und Link „Route in
   OpenStreetMap“; Navigation zur Schule von außen nur als externer Link.
+  (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026.)
 - [ ] U4 Ausgewählte Verbesserungen aus der Recherche (13.5).
 - [ ] U5 Stabilität aus der Recherche (13.5): z. B. Fehlergrenze um die Karte, Gesten-Grenzfälle, Messung.
 - [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.

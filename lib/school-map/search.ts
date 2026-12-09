@@ -66,7 +66,7 @@ function distance(a: string, b: string, max: number) {
 }
 
 // a word of `text` close to the query (typing errors): 1 error from 4 letters, 2 from 8
-const nearWord = (text: string, query: string) => {
+export const nearWord = (text: string, query: string) => {
   const max = query.length >= 8 ? 2 : query.length >= 4 ? 1 : 0
   if (max === 0) return false
   return text.split(/[^a-z0-9]+/).some((w) => w.length >= 3 && distance(w.slice(0, query.length + max), query, max) <= max)
