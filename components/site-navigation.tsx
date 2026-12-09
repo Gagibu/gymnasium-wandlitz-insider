@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, FileText, LogIn, Map, Menu, X, Settings, Smartphone, Globe } from "lucide-react"
-import { useState, useEffect } from "react"
-import { applyDesign, readDesign, type Design } from "@/lib/design"
+import { useState, useSyncExternalStore } from "react"
+import { applyDesign, DESIGN_EVENT, readDesign, type Design } from "@/lib/design"
 import { cn } from "@/lib/utils"
 
 const navigationItems = [
@@ -49,27 +49,18 @@ const designOptions: { value: Design; name: string; icon: typeof Home; descripti
   },
 ]
 
+const subscribeDesign = (onChange: () => void) => {
+  window.addEventListener(DESIGN_EVENT, onChange)
+  return () => window.removeEventListener(DESIGN_EVENT, onChange)
+}
+
 export function SiteNavigation() {
   const [isOpen, setIsOpen] = useState(false)
-  const [currentPath, setCurrentPath] = useState("")
-  const [design, setDesign] = useState<Design>("web")
-  const pathname = usePathname()
+  const currentPath = usePathname() ?? ""
+  // the design was already applied by the script in <head>; only mirror it here ("web" while rendering on the server)
+  const design = useSyncExternalStore(subscribeDesign, readDesign, () => "web" as Design)
 
-  useEffect(() => {
-    if (pathname) {
-      setCurrentPath(pathname)
-    }
-  }, [pathname])
-
-  // the design was already applied by the script in <head>; only mirror it here
-  useEffect(() => {
-    setDesign(readDesign())
-  }, [])
-
-  const changeDesign = (next: Design) => {
-    setDesign(next)
-    applyDesign(next)
-  }
+  const changeDesign = (next: Design) => applyDesign(next)
 
   return (
     <>
