@@ -80,6 +80,15 @@ for (const link of LEVEL_LINKS) {
   if (!overlaps) errors.push(`Ebenenwechsel ${link.lower} ↔ ${link.upper}: die Räume liegen nicht übereinander`)
 }
 
+// a corridor or stairwell must open onto some other room of its level (else it is only reachable by the stairs,
+// and routes run around the outside – as the stairwell of Haus 2 UG and the connecting corridors of Haus 5 did)
+for (const r of g.rooms) {
+  if (r.kind !== "flur" && r.kind !== "treppe" && r.kind !== "foyer") continue
+  const sameLevel = r.nodes.some((v) => g.adj[v].some((e) => g.rooms[g.nodes[e.to].room].floor === r.floor && g.nodes[e.to].room !== g.roomIndex.get(r.id)))
+  const exit = r.nodes.some((v) => g.nodes[v].kind === "ausgang")
+  if (!sameLevel && !exit) errors.push(`${r.id} hat auf seiner Ebene keinen Durchgang zu einem anderen Raum`)
+}
+
 const emergency = FLOOR_PLANS.flatMap((p) => p.rooms.filter((r) => r.emergency).map((r) => `${p.id}-${r.key}`))
 for (const id of emergency) if (g.roomIndex.has(id)) errors.push(`Fluchttreppe ${id} ist Teil der Navigation`)
 if (emergency.length !== 2) errors.push(`erwartet 2 gesperrte Fluchttreppen-Räume (Haus 1 EG/OG), gefunden ${emergency.length}`)
@@ -95,6 +104,10 @@ const SAMPLES: [string, string, boolean, number, number][] = [
   ["aussen-parkplatz-nw", "h2-eg-foyer", false, 100, 300],
   ["aussen-bushaltestelle", "h2-eg-foyer", false, 100, 170],
   ["h1-og-informatik", "aussen-bushaltestelle", true, 120, 260],
+  // through the passages added in 12/2026 (before: around the outside)
+  ["h2-ug-windfang", "h2-eg-unterricht-3", false, 10, 40],
+  ["h5-eg-verbindungsgang", "h5-og-wc-2", false, 15, 60],
+  ["h2-og-unterricht-4", "h5-og-flur", false, 20, 70],
 ]
 // routes between outside and inside the fence name the gate they pass
 const GATE_SAMPLES: [string, string, string][] = [

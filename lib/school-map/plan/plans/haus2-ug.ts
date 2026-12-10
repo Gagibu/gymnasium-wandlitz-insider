@@ -43,6 +43,9 @@ export const haus2Ug: FloorPlan = {
     { hinge: [53.45, -17.1], close: [54.85, -17.1], into: [0, 1] }, // Flur → Windfang
     { hinge: [53.6, -15.2], close: [54.85, -15.2], into: [0, 1] }, // Ausgang (nach außen)
   ],
+  // Windfang ↔ Treppenhaus: der erste Lauf beginnt direkt an der Wand zum Windfang, also offen angenommen
+  // (Navigation 12/2026; ohne den Durchgang war die Treppe im UG von nirgends erreichbar – bitte vor Ort prüfen)
+  openings: [[[55.25, -16.3], [55.25, -15.28]]],
   // zweiläufige Treppe am Ostende (Lage aus dem Foto, grob)
   stairs: [
     { rect: [55.5, -16.3, 61.1, -15.4], up: "x" },

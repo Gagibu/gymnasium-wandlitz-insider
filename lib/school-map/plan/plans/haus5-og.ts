@@ -126,6 +126,8 @@ export const haus5Og: FloorPlan = {
     [[58.6, -32.16], [58.6, -33.9]],
     [[58.88, -39.33], [58.88, -40.13]], // WC barrierefrei (Schiebetür, ohne Türblatt gezeichnet)
     [[61.39, -20.14], [61.39, -18.94]], // Durchgang zu Haus 2 (Treppenraum Ost)
+    // Flur am Verbindungsgang ↔ Verbindungsgang: offen angenommen wie im EG (Navigation 12/2026, bitte prüfen)
+    [[61.47, -32], [64.62, -32]],
   ],
   walls: [
     // Trennwand zur Teeküche im Lehrerzimmer

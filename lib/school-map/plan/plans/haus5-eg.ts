@@ -91,7 +91,12 @@ export const haus5Eg: FloorPlan = {
     { hinge: [61.39, -20.07], close: [61.39, -19.05], into: [1, 0] }, // Tür zum Treppenhaus Ost von Haus 2 (wie in haus2-eg.ts)
   ],
   // Bühnenkante im Theaterraum: nur eine dünne Linie statt einer Wand
-  openings: [[[61.81, -44.25], [66.52, -44.25]]],
+  openings: [
+    [[61.81, -44.25], [66.52, -44.25]],
+    // Flurstich ↔ Verbindungsgang: der Gang setzt den Flur nach Süden fort, offen angenommen (Navigation 12/2026;
+    // ohne den Durchgang führten Wege aus dem Gang außen herum – bitte vor Ort prüfen)
+    [[61.47, -32], [64.58, -32]],
+  ],
   lines: [[[61.75, -44.25], [66.67, -44.25]]],
   stairs: [
     { rect: [52.2, -46.5, 59.5, -45.3], up: "x" },
