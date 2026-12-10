@@ -97,7 +97,7 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 ## 5. Architektur
 
 - `lib/school-map/plan/types.ts` – Datenmodell eines Geschoss-Grundrisses (`FloorPlan`).
-- `lib/school-map/plan/style.ts` – Design-Werte und Zoom-Schwellen.
+- `lib/school-map/plan/style.ts` – Design-Werte und Schwellen der Detailstufen (Pixel je Karteneinheit, seit 14).
 - `lib/school-map/plan/engine.ts` – erzeugt aus einem `FloorPlan` die klickbaren Räume (`BuildingData`)
   und die Detail-Geometrie (Wände, Fenster, Türen, Treppen, Beschriftung). Reine Funktionen.
 - `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`).
@@ -110,6 +110,10 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `components/school-map.tsx` – Gesten setzen nur das `transform` der Kartenebene und die CSS-Variablen
   `--map-zoom`/`--map-u` direkt am DOM (`applyView`); React rendert die Ansicht nur bei Drehung, neuer Detailstufe,
   Wechsel der Standardansicht oder wenn die Geste ruht (`commitView`/`flushView`).
+- `lib/school-map/nav/` – Navigation: `graph.ts` (Räume, Ebenenwechsel, Außenraster), `route.ts` (A* über Räume und
+  Raster), `streets.ts` (Wegenetz von Wandlitz, Dijkstra), `outside.ts` (`planRoute`: Schule und Wegenetz verbunden,
+  Enden auch `ort:…`/`standort:…` aus `route-points.ts`), `worker.ts`/`client.ts` (Rechnen im Web Worker).
+- `lib/school-map/kiosk.ts` – Infobildschirm (`?kiosk=1`, `&hier=`, `&gross=1`).
 - `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) in
   Kartenkoordinaten, aus dem Luftbild abgelesen; `WORLD_BOUNDS` = Ausdehnung des Luftbilds. Die Flächen sind als
   `BuildingData` mit `style: "outdoor"` auf allen Etagen klickbar (`visual: "none"`, eigene Ebene) und erscheinen in
@@ -144,6 +148,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Straßen über Flächen (S) und Doppelwände – Umrisskanten einer Ebene, die bis 0,9 nebeneinander laufen (N). Listet
   die gemeinsamen Wände (werden dünn gezeichnet). Gewollte Fälle stehen mit Begründung in `EXCEPTIONS`; Exit-Code 1
   bei allem anderen und Hinweis auf veraltete Ausnahmen.
+- `wege.ts <overpass.json>` – baut das Wegenetz `public/data/wandlitz-wege.json` aus einem OSM-Auszug (Abfrage im
+  Kopf der Datei); `check-navigation.ts` plant damit auch Routen nach Wandlitz.
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -882,6 +888,40 @@ Ablauf jeder Sitzung:
     nur mit Start (QR-Code) scrollt jetzt zur Routenkarte, damit auf dem Handy auch das Ziel-Feld sichtbar ist
     (vorher lag es unter dem Bildschirmrand). Neu offen in 11: Gebäudenamen mit „???“.
 
+- 10.12.2026 (Auftrag 18:52, siehe 14): **Flackern, Navigation, große Displays.**
+  - Flackern: Beim Herauszoomen und schnellen Verschieben blieben bis zu 1,5 s schwarze Flächen, bis die neue
+    Kachelstufe geladen war (Bildfolgen aus Firefox kopflos, 420×860). Neu: grober Hintergrund drei Stufen gröber unter
+    den Kacheln (`LevelStack` in `tiles.ts`, startet 600 ms nachdem die Hauptstufe geladen ist, 1–3 Kacheln), Kacheln
+    von der Mitte nach außen mit `fetchPriority`, `preconnect` zum Kachelserver, und bei jedem Flug oder Einpassen
+    werden die Kacheln am Ziel schon beim Start geladen (`TileLayer.prefetch`). Danach keine schwarzen Flächen mehr
+    beim Herauszoomen; nur extremes Wegschleudern zeigt kurz einen dunklen Rand.
+  - Navigation, Test über alle 374 Ziele (2614 Routen): keine Ausnahme, Median 14 ms, 90 % 72 ms, höchstens 374 ms.
+    Umwege kamen von fehlenden Durchgängen: Haus 2 UG Windfang ↔ Treppenhaus, Haus 5 EG/OG Flur ↔ Verbindungsgang
+    (Öffnungen eingetragen, als Annahme in 11). `check-navigation` prüft dazu, dass jeder Flur/jede Treppe einen
+    Nachbarn auf der eigenen Ebene oder einen Ausgang hat.
+  - Routen zu Orten in Wandlitz: Wegenetz aus OSM (`tools/schulplan/wege.ts` → `public/data/wandlitz-wege.json`,
+    5384 Wege, 19 560 Punkte, 116 KB gzip; Gehwege ohne Namen übernehmen den Namen der Straße daneben). Start/Ziel
+    kann jetzt ein Raum, ein Gebäude, ein Ort aus der Suche (`ort:<lat>,<lon>:<Name>`) oder der GPS-Standort
+    (`standort:<lat>,<lon>`) sein; der Schulteil läuft wie bisher, außerhalb des Zauns geht es über das Wegenetz
+    (Dijkstra in `nav/streets.ts`, Übergang am Zaun in `nav/outside.ts`). Beispiele: Informatik → Bahnhof Wandlitz
+    942 m/13 min über Prenzlauer Chaussee, Bernauer Chaussee, Bahnhofsgasse; Bahnhof Wandlitzsee → Aula 834 m;
+    Basdorf → Wandlitz 4,4 km. Die Infokarte eines Orts hat „Route hierher“/„Von hier“ (der externe OSRM-Link ist
+    weg), die Routenfelder suchen Räume und Orte, das Fadenkreuz setzt den eigenen Standort als Start.
+  - Ohne Treppen unerreichbar → Route mit Treppen und Hinweis statt nur Fehlermeldung; fehlt nach einer
+    Veröffentlichung ein Programmteil, bittet die Meldung ums Neuladen.
+  - Route folgen: Leiste über der Karte (Schritt, „dann …“, zurück/weiter), die Karte fliegt zu jedem Schritt,
+    wechselt die Ebene und markiert den Punkt; die Route ist jetzt in jeder Zoomstufe sichtbar.
+  - Rechnen im Web Worker (`nav/worker.ts`, `nav/client.ts` mit Rückfall auf den Hauptthread); das Öffnen der
+    Routenplanung bereitet Graph und Wegenetz vor. Gemessen (Dev): Route umdrehen 184 ms, keine lange Aufgabe im
+    Hauptthread. `check-navigation` plant fünf Routen nach Wandlitz mit (erste 260 ms mit Laden, dann ≤ 170 ms).
+  - Große Displays: Detailstufe der Pläne nach Pixeln je Karteneinheit statt nach Zoom (`PLAN_LOD` 4,4/4,9 px,
+    Raumnamen blenden zwischen 4,5 und 6 px Schrifthöhe ein) – Tablet, Monitor und Smartboard zeigen schon bei Zoom 1
+    Türen, Treppen und Raumnamen, das Handy etwa wie bisher. Ab 1280 px: Karte und Details/Route nebeneinander,
+    im Vollbild feste Seitenleiste statt Bottom-Sheet. Einpassen höchstens bis 20 px je Einheit.
+    `?kiosk=1` (Infobildschirm): Vollbild über der App-Leiste, „Sie sind hier“ (Foyer Haus 2 oder `&hier=<Raum>`),
+    jede Route startet dort, nach 2 min ohne Berührung zurück auf Anfang. `&gross=1`: Schrift und Knöpfe 125 %.
+    Geprüft bei 375×812, 1024×768, 1600×900 und 1920×1080.
+
 ## 11. Offene Fragen
 
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
@@ -912,10 +952,13 @@ Ablauf jeder Sitzung:
   „Haus 2 – ???“, „Feldschule – ???“, „Foyer - ???“, „Archiv - ???“ – so stehen sie auch in der Suche (z. B. bei
   „aula“, „sekretariat“) und als Titel, wenn man ein ganzes Gebäude antippt. Sind das Platzhalter für Beinamen
   (welche?) oder soll „– ???“ weg? Unverändert gelassen.
-- **Fußweg zur Schule (seit U3):** Der Link „Fußweg zur Schule“ führt zum Mittelpunkt des Geländes in OSM
-  (52.75091° N, 13.46674° O); der Routendienst nimmt die nächste Straße. Welcher Eingang ist der Haupteingang für
-  Besucher (Tor an der Prenzlauer Chaussee oder am Langen Grund)? Dann diesen Punkt als Ziel eintragen
-  (`SCHOOL_LAT_LON` in `lib/school-map/places.ts`).
+- **Wege außerhalb der Schule (seit 14):** Die Karte plant Fußwege nach Wandlitz selbst über das OSM-Wegenetz
+  (Stand 10.12.2026); Wege mit `access=private/no` ohne Fußgängerfreigabe sind ausgelassen, Feldwege kosten etwas mehr
+  als Straßen. Welches Tor Besucher nehmen sollen, ergibt sich aus dem kürzesten Weg – gibt es Tore, die außerhalb der
+  Schulzeit geschlossen sind (dann bräuchte die Route eine Uhrzeit)? Gehwege ohne Namen tragen den Namen der Straße
+  daneben; Fehlzuordnungen bitte melden.
+- **Infobildschirm (`?kiosk=1`, seit 14):** Wo genau steht der Bildschirm (angenommen: Foyer Haus 2, Eingangshalle)?
+  Soll er nach 2 min ohne Berührung zurückspringen (Wert `KIOSK_IDLE_MS` in `lib/school-map/kiosk.ts`)?
 - **Navigation (seit N2/N3), bitte vor Ort prüfen:**
   - Nur die zwei Fluchttreppen (Außentreppe West an Haus 1, Außentreppe an der Aula) sind gesperrt. Dürfen andere
     Notausgänge im Alltag benutzt werden (z. B. der Westausgang von Haus 3 mit der Außentreppe am Notausgang, den
@@ -924,6 +967,8 @@ Ablauf jeder Sitzung:
   - Auf welcher Seite haben die Aufzüge ihre Türen (angenommen: zur längsten Wand am Flur/Foyer/Treppenraum)?
   - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG) oder im Verbindungsgang Haus 5 EG? Ohne
     Rampe sind WC Damen und Putzmittelraum im UG sowie der Weg Haus 2 ↔ Haus 5 innen nicht stufenlos.
+  - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus, Haus 5 EG
+    Flurstich ↔ Verbindungsgang, Haus 5 OG Flur ↔ Verbindungsgang. Sind dort Türen, die verschlossen sind?
 
 ### Geklärt (Antworten des Nutzers vom 09.12.2026)
 - Sporttrakt: Der überdachte Gang auf Ebene 1 als Dachfläche und der Sporttrakt im OG in der Größe von `haus25` passen.
@@ -1175,7 +1220,7 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
 7. **Kachel-Ebene (Lauf 2)**: Kacheln erst nach der Geste nachladen, Zahl der `<image>`-Knoten begrenzen; bei vielen
    Elementen wäre Canvas der nächste Schritt [7].
 8. Navigationsgraph (≈ 0,1–0,15 s beim ersten Mal) bleibt im Hauptthread; erst bei deutlich mehr Daten in einen Web
-   Worker.
+   Worker. (Seit 14 im Web Worker – mit dem Wegenetz von Wandlitz kam genug dazu.)
 
 Quellen: [1] https://mazemap.com/post/indoor-navigation-campuses ·
 [2] https://digitalsignage.com/digital_signage/docs/kiosk/wayfinding-interactive-directories ·
@@ -1193,3 +1238,25 @@ Quellen: [1] https://mazemap.com/post/indoor-navigation-campuses ·
 [14] https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events/Pinch_zoom_gestures ·
 [15] https://dev.to/danburzo/pinch-me-i-m-zooming-gestures-in-the-dom-a0e ·
 [16] https://nextjs.org/docs/app/getting-started/error-handling
+
+## 14. Große Displays, bessere Navigation, kein Flackern (Auftrag vom 10.12.2026, 18:52 Uhr)
+
+### 14.1 Auftrag
+„eine optimierte version für große displays, ab einer bestimmten pixelgröße/ diagonale in cm/pixel? und mach bitte,
+das die navigation deutlich besser funktioniert und der plan ist wieder sehr groß, schau was du machen kannst, das er
+beim anzeigen stabiel bleibt und nicht flackert, oder ewig lädt“. Nachfragen: Navigation zeigt teils nur eine
+Fehlermeldung, keine Route zu einem Haus oder Bahnhof, Bedienung umständlich, Route schwer zu folgen, komische Wege,
+langsam. Große Displays: Infobildschirm im Foyer, PC-Monitore, Smartboard/Beamer, schon am Tablet mehr Details bei
+weniger Zoom. Flackern: Handy (Vercel), PC-Browser, beim Zoomen/Verschieben.
+
+### 14.2 Entscheidungen
+- Ein Browser kennt die Bildschirmdiagonale nicht, nur CSS-Pixel (die Pixeldichte ist darin schon herausgerechnet).
+  Darum: Detailstufe nach Pixeln je Karteneinheit, Breiten-Layout ab 1280 CSS-px, für Smartboard/Beamer `&gross=1`
+  (oder Browser-Zoom), für den Infobildschirm `?kiosk=1`.
+- Fußwege außerhalb der Schule rechnet die Karte selbst (eigenes kleines Wegenetz statt externem Routendienst): keine
+  Daten an Dritte, funktioniert offline aus dem Cache, gleiche Bedienung wie in der Schule.
+- Routen im Web Worker statt im Hauptthread (Gesten bleiben flüssig, auch wenn Graph und Wegenetz entstehen).
+
+### 14.3 Ergebnis
+Siehe Protokoll 10.12.2026 (Auftrag 18:52). Commits: e576823 (Kachel-Hintergrund), a8fc9d3 (Durchgänge),
+25c78e8 (Routen nach Wandlitz, Route folgen), 6466a3d (Web Worker), f625efa (große Displays, Infobildschirm).
