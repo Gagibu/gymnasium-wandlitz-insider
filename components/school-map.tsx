@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { preconnect } from "react-dom"
 import {
   ChevronDown,
@@ -78,6 +78,10 @@ const MAP_BUTTON_FACE = cn(
 const NORTH_TOLERANCE = 0.6
 // a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
 const VIEW_SETTLE_MS = 150
+// keyboard zoom: factor per key press and length of its short animation (ms)
+const KEY_ZOOM_FACTOR = 1.5
+const KEY_ZOOM_MS = 180
+const MAP_KEYS_HINT = "Pfeiltasten verschieben · + / − zoomen · Bild ↑/↓ Ebene · Pos1 zur Schule · N Norden"
 // fitting a route or selection zooms in at most this far (px per map unit; a phone stops at maxZoom long before)
 const FIT_MAX_PPU = 20
 // wide screens (Tailwind xl): map and details side by side – embedded as two columns, in full screen with a side panel
@@ -191,6 +195,7 @@ export function SchoolMap() {
   })
   // wie viel der Karte unten vom Sheet bedeckt ist (die Seitenleiste bedeckt nichts: die Karte endet links von ihr)
   const sheetHeight = sidePanel ? 0 : sheet.visibleHeight
+  const keysHintId = useId()
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
   // Fensterhöhe seit dem letzten resize-Ereignis geändert hat. Im App-Design endet
@@ -1021,6 +1026,74 @@ export function SchoolMap() {
     setSelected((prev) => (prev && !buildingsById[prev].floors[level].clickable ? null : prev))
   }, [])
 
+  // Zoom per Taste um die Kartenmitte, kurz animiert; schnelle Tastendrücke zählen vom Ziel des laufenden Schritts
+  const keyZoomTargetRef = useRef<number | null>(null)
+  const zoomCentered = useCallback(
+    (factor: number) => {
+      const from = viewRef.current
+      const base = animationRef.current !== null && keyZoomTargetRef.current !== null ? keyZoomTargetRef.current : from.zoom
+      const to = clampZoom(base * factor)
+      if (to === from.zoom) return
+      keyZoomTargetRef.current = to
+      animate((t) => zoomAt(from, from.zoom * Math.pow(to / from.zoom, t), { x: 0, y: 0 }), KEY_ZOOM_MS)
+    },
+    [animate]
+  )
+
+  // Tastatur, wenn die Karte oder ein Raum darin den Fokus hat: Pfeile verschieben (mit Umschalt weiter), +/− zoomen,
+  // Bild auf/ab wechselt die Ebene, Pos1 zurück zur Schule, N richtet nach Norden aus.
+  const handleMapKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      const container = containerRef.current
+      if (!container) return
+      const step = Math.round(Math.min(container.clientWidth, container.clientHeight) * (e.shiftKey ? 0.5 : 0.15))
+      const pan = (dx: number, dy: number) => {
+        cancelAnimation()
+        panBy(dx, dy)
+      }
+      switch (e.key) {
+        case "ArrowLeft":
+          pan(step, 0)
+          break
+        case "ArrowRight":
+          pan(-step, 0)
+          break
+        case "ArrowUp":
+          pan(0, step)
+          break
+        case "ArrowDown":
+          pan(0, -step)
+          break
+        case "+":
+        case "=":
+          zoomCentered(KEY_ZOOM_FACTOR)
+          break
+        case "-":
+        case "_":
+          zoomCentered(1 / KEY_ZOOM_FACTOR)
+          break
+        case "PageUp":
+          if (floor < 3) showLevel((floor + 1) as Floor)
+          break
+        case "PageDown":
+          if (floor > 1) showLevel((floor - 1) as Floor)
+          break
+        case "Home":
+          resetView()
+          break
+        case "n":
+        case "N":
+          orientNorth()
+          break
+        default:
+          return
+      }
+      e.preventDefault()
+    },
+    [cancelAnimation, panBy, zoomCentered, floor, showLevel, resetView, orientNorth]
+  )
+
   // Routenplaner offen: Graph und Wegenetz schon im Hintergrund vorbereiten, während Start und Ziel gewählt werden
   useEffect(() => {
     if (!isRouteOpen) return
@@ -1431,10 +1504,17 @@ export function SchoolMap() {
           <div
             ref={containerRef}
             className={cn(
-              "cursor-grab select-none overflow-hidden touch-none active:cursor-grabbing",
+              "peer cursor-grab select-none overflow-hidden touch-none outline-none active:cursor-grabbing",
+              "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               isFullscreen ? "h-full w-full" : "rounded-lg"
             )}
             style={isFullscreen ? undefined : { height: baseViewportHeight }}
+            tabIndex={0}
+            role="region"
+            aria-roledescription="Karte"
+            aria-label="Schulplan"
+            aria-describedby={keysHintId}
+            onKeyDown={handleMapKeyDown}
             onMouseDown={handleMouseDown}
             onContextMenu={(e) => e.preventDefault()}
             onClickCapture={(e) => {
@@ -1514,6 +1594,19 @@ export function SchoolMap() {
             </div>
             </div>
           </div>
+
+          {/* Tastenhilfe: nur sichtbar, solange die Karte oder ein Raum darin per Tastatur den Fokus hat */}
+          <p
+            id={keysHintId}
+            className={cn(
+              "pointer-events-none absolute left-2 z-20 hidden w-max max-w-[calc(100%-4rem)] rounded-md md:left-3",
+              "border border-border bg-card/95 px-2 py-1 text-xs text-muted-foreground shadow-md",
+              "peer-focus-visible:block peer-has-[:focus-visible]:block"
+            )}
+            style={{ top: (isFullscreen ? searchBottom : 0) + 8 }}
+          >
+            {MAP_KEYS_HINT}
+          </p>
 
           {/* Runde Knöpfe wie in Karten-Apps: kleine Grafik, aber eine Trefferfläche von 44 px */}
           <div
