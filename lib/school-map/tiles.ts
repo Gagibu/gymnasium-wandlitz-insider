@@ -5,15 +5,19 @@
 // matrix that maps its tile pixels to the screen, so a gesture step costs one style write per level (setView). Which
 // tiles exist is decided less often (refresh): at most every REFRESH_THROTTLE_MS during a gesture – then the level
 // only changes when its tiles are drawn at less than half or more than twice their size – and once the view rests,
-// with the ideal level. A new level stays on top of the old one, which is removed once the new tiles have loaded.
+// with the ideal level. A new level stays on top of the old one, which is removed once the new tiles have loaded;
+// a coarse backdrop under both fills what neither covers yet (zooming out, fast panning).
 
 import { GEO_FIT } from "./geo"
 import { SVG_VIEWBOX } from "./constants"
 import type { MapView } from "./zoom"
 
+/** server of the tiles (the page opens the connection early) */
+export const TILE_ORIGIN = "https://sgx.geodatenzentrum.de"
+
 export const TILE_SOURCE = {
   url: (z: number, x: number, y: number) =>
-    `https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/${z}/${y}/${x}.png`,
+    `${TILE_ORIGIN}/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/${z}/${y}/${x}.png`,
   minZoom: 6,
   maxZoom: 19,
   size: 256,
@@ -32,6 +36,9 @@ const MAX_TILES = 180
 const REFRESH_THROTTLE_MS = 250
 const REFRESH_SETTLE_MS = 120
 const OLD_LEVEL_TIMEOUT_MS = 2500
+// the backdrop is this many levels coarser than the main tiles (one of its tiles covers 8 × 8 of them)
+const BACKDROP_STEPS = 3
+const BACKDROP_DELAY_MS = 600
 
 /** where the plan sits on screen: centre of the plan layer (px, in the coordinates of the tile host), pixels per map
  * unit at zoom 1, and the visible rectangle in the same coordinates */
@@ -123,64 +130,51 @@ interface Level {
   tiles: Map<string, HTMLImageElement>
 }
 
-/** Keeps the tile <img> elements in `host` in step with the view. */
-export class TileLayer {
-  private levels: Level[] = []
-  private view: MapView | null = null
-  private geometry: TileGeometry | null = null
-  private lastRefresh = 0
-  private settleTimer: number | null = null
+type Range = ReturnType<typeof visibleTiles>
+
+/** One stack of tile levels in its own <div>: the newest level on top, older ones below until it has loaded. */
+class LevelStack {
+  levels: Level[] = []
   private dropTimer: number | null = null
-  private failed = new Set<string>()
 
-  constructor(private host: HTMLElement) {}
+  constructor(
+    private host: HTMLElement,
+    private failed: Set<string>,
+    // extra tiles around the visible ones, and the loading priority of the images
+    private pad: number,
+    private priority: "high" | "low" | "auto",
+    // called when all tiles of the top level have arrived
+    private onLoaded?: () => void
+  ) {}
 
-  /** one gesture step: move the levels, refresh now and then */
-  setView(view: MapView, geometry: TileGeometry) {
-    this.view = view
-    this.geometry = geometry
-    if (!(geometry.unit > 0)) return
-    for (const level of this.levels) level.el.style.transform = matrixCss(levelMatrix(level.z, level.anchor, view, geometry))
-    const now = performance.now()
-    if (now - this.lastRefresh > REFRESH_THROTTLE_MS) this.refresh(false)
-    if (this.settleTimer !== null) window.clearTimeout(this.settleTimer)
-    this.settleTimer = window.setTimeout(() => this.refresh(true), REFRESH_SETTLE_MS)
+  get top() {
+    return this.levels.at(-1)
+  }
+
+  move(view: MapView, g: TileGeometry) {
+    for (const level of this.levels) level.el.style.transform = matrixCss(levelMatrix(level.z, level.anchor, view, g))
+  }
+
+  show(z: number, range: Range, view: MapView, g: TileGeometry) {
+    const n = 2 ** z - 1
+    const padded = {
+      x0: Math.max(0, range.x0 - this.pad),
+      x1: Math.min(n, range.x1 + this.pad),
+      y0: Math.max(0, range.y0 - this.pad),
+      y1: Math.min(n, range.y1 + this.pad),
+    }
+    const level = this.top?.z === z ? this.top : this.addLevel(z, padded, view, g)
+    this.fill(level, padded)
+    if (level !== this.levels[0]) this.scheduleDrop(level)
   }
 
   destroy() {
-    if (this.settleTimer !== null) window.clearTimeout(this.settleTimer)
     if (this.dropTimer !== null) window.clearTimeout(this.dropTimer)
     for (const level of this.levels) level.el.remove()
     this.levels = []
   }
 
-  private refresh(settled: boolean) {
-    const view = this.view
-    const g = this.geometry
-    if (!view || !g || !(g.unit > 0)) return
-    this.lastRefresh = performance.now()
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
-    let z = idealLevel(view, g, dpr)
-    const top = this.levels.at(-1)
-    if (!settled && top) {
-      // during a gesture keep the level while its tiles are still drawn at a sensible size
-      const scale = tileScale(top.z, view, g)
-      if (scale > 0.5 && scale < 2) z = top.z
-    }
-    let range = visibleTiles(z, view, g)
-    while ((range.x1 - range.x0 + 1) * (range.y1 - range.y0 + 1) > MAX_TILES && z > TILE_SOURCE.minZoom) {
-      z -= 1
-      range = visibleTiles(z, view, g)
-    }
-    let level = top?.z === z ? top : undefined
-    if (!level) {
-      level = this.addLevel(z, range, view, g)
-    }
-    this.fill(level, range)
-    if (level !== this.levels[0]) this.scheduleDrop(level)
-  }
-
-  private addLevel(z: number, range: ReturnType<typeof visibleTiles>, view: MapView, g: TileGeometry): Level {
+  private addLevel(z: number, range: Range, view: MapView, g: TileGeometry): Level {
     // the same level further down the stack is reused (zooming back and forth)
     const existing = this.levels.findIndex((l) => l.z === z)
     if (existing >= 0) {
@@ -201,7 +195,7 @@ export class TileLayer {
     return level
   }
 
-  private fill(level: Level, range: ReturnType<typeof visibleTiles>) {
+  private fill(level: Level, range: Range) {
     const size = TILE_SOURCE.size
     // keep a margin of tiles that just left the screen; drop the rest
     for (const [key, img] of level.tiles) {
@@ -211,37 +205,44 @@ export class TileLayer {
         level.tiles.delete(key)
       }
     }
-    for (let y = range.y0; y <= range.y1; y++) {
-      for (let x = range.x0; x <= range.x1; x++) {
-        const key = `${x}/${y}`
-        if (level.tiles.has(key) || this.failed.has(`${level.z}/${key}`)) continue
-        const img = document.createElement("img")
-        img.alt = ""
-        img.decoding = "async"
-        img.draggable = false
-        // half a pixel of overlap hides the hairline seams between tiles at fractional scales
-        img.style.cssText =
-          `position:absolute;left:${x * size - level.anchor.x}px;top:${y * size - level.anchor.y}px;` +
-          `width:${size + 0.5}px;height:${size + 0.5}px;max-width:none;opacity:0;transition:opacity 160ms;`
-        img.onload = () => {
-          img.style.opacity = "1"
-          if (level === this.levels.at(-1)) this.scheduleDrop(level)
-        }
-        img.onerror = () => {
-          this.failed.add(`${level.z}/${key}`)
-          img.remove()
-          level.tiles.delete(key)
-        }
-        img.src = TILE_SOURCE.url(level.z, x, y)
-        level.el.appendChild(img)
-        level.tiles.set(key, img)
+    // from the middle outwards: the browser fetches the tiles in the order they are added
+    const cx = (range.x0 + range.x1) / 2
+    const cy = (range.y0 + range.y1) / 2
+    const todo: [number, number][] = []
+    for (let y = range.y0; y <= range.y1; y++)
+      for (let x = range.x0; x <= range.x1; x++)
+        if (!level.tiles.has(`${x}/${y}`) && !this.failed.has(`${level.z}/${x}/${y}`)) todo.push([x, y])
+    todo.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy))
+    for (const [x, y] of todo) {
+      const key = `${x}/${y}`
+      const img = document.createElement("img")
+      img.alt = ""
+      img.decoding = "async"
+      img.draggable = false
+      img.fetchPriority = this.priority
+      // half a pixel of overlap hides the hairline seams between tiles at fractional scales
+      img.style.cssText =
+        `position:absolute;left:${x * size - level.anchor.x}px;top:${y * size - level.anchor.y}px;` +
+        `width:${size + 0.5}px;height:${size + 0.5}px;max-width:none;opacity:0;transition:opacity 160ms;`
+      img.onload = () => {
+        img.style.opacity = "1"
+        if (level === this.top) this.scheduleDrop(level)
       }
+      img.onerror = () => {
+        this.failed.add(`${level.z}/${key}`)
+        img.remove()
+        level.tiles.delete(key)
+      }
+      img.src = TILE_SOURCE.url(level.z, x, y)
+      level.el.appendChild(img)
+      level.tiles.set(key, img)
     }
   }
 
   /** drops the levels below `level` once its tiles are loaded (or after a timeout) */
   private scheduleDrop(level: Level) {
     const loaded = [...level.tiles.values()].every((img) => img.complete)
+    if (loaded) this.onLoaded?.()
     const drop = () => {
       this.dropTimer = null
       const i = this.levels.indexOf(level)
@@ -250,5 +251,87 @@ export class TileLayer {
     }
     if (this.dropTimer !== null) window.clearTimeout(this.dropTimer)
     this.dropTimer = window.setTimeout(drop, loaded ? 200 : OLD_LEVEL_TIMEOUT_MS)
+  }
+}
+
+/** Keeps the tile <img> elements in `host` in step with the view: the level that fits the zoom, and under it a
+ * backdrop BACKDROP_STEPS levels coarser (a few large tiles around the view). When zooming out or panning faster than
+ * the new tiles arrive, the backdrop shows a blurry map there instead of empty space. */
+export class TileLayer {
+  private main: LevelStack
+  private back: LevelStack
+  private view: MapView | null = null
+  private geometry: TileGeometry | null = null
+  private lastRefresh = 0
+  private settleTimer: number | null = null
+  // the backdrop waits until the first view is complete, so it does not slow down the start
+  private backdropOn = false
+  private backdropTimer: number | null = null
+
+  constructor(host: HTMLElement) {
+    const failed = new Set<string>()
+    const layer = () => {
+      const el = document.createElement("div")
+      el.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;"
+      host.appendChild(el)
+      return el
+    }
+    // backdrop first: it lies under the main tiles
+    this.back = new LevelStack(layer(), failed, 0, "low")
+    this.main = new LevelStack(layer(), failed, 0, "high", () => {
+      if (this.backdropOn || this.backdropTimer !== null) return
+      this.backdropTimer = window.setTimeout(() => {
+        this.backdropOn = true
+        this.refresh(true)
+      }, BACKDROP_DELAY_MS)
+    })
+  }
+
+  /** one gesture step: move the levels, refresh now and then */
+  setView(view: MapView, geometry: TileGeometry) {
+    this.view = view
+    this.geometry = geometry
+    if (!(geometry.unit > 0)) return
+    this.back.move(view, geometry)
+    this.main.move(view, geometry)
+    const now = performance.now()
+    if (now - this.lastRefresh > REFRESH_THROTTLE_MS) this.refresh(false)
+    if (this.settleTimer !== null) window.clearTimeout(this.settleTimer)
+    this.settleTimer = window.setTimeout(() => this.refresh(true), REFRESH_SETTLE_MS)
+  }
+
+  destroy() {
+    if (this.settleTimer !== null) window.clearTimeout(this.settleTimer)
+    if (this.backdropTimer !== null) window.clearTimeout(this.backdropTimer)
+    this.back.destroy()
+    this.main.destroy()
+  }
+
+  private refresh(settled: boolean) {
+    const view = this.view
+    const g = this.geometry
+    if (!view || !g || !(g.unit > 0)) return
+    this.lastRefresh = performance.now()
+    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
+    let z = idealLevel(view, g, dpr)
+    const top = this.main.top
+    if (!settled && top) {
+      // during a gesture keep the level while its tiles are still drawn at a sensible size
+      const scale = tileScale(top.z, view, g)
+      if (scale > 0.5 && scale < 2) z = top.z
+    }
+    let range = visibleTiles(z, view, g)
+    while ((range.x1 - range.x0 + 1) * (range.y1 - range.y0 + 1) > MAX_TILES && z > TILE_SOURCE.minZoom) {
+      z -= 1
+      range = visibleTiles(z, view, g)
+    }
+    this.main.show(z, range, view, g)
+    if (!this.backdropOn) return
+
+    let zb = Math.max(TILE_SOURCE.minZoom, z - BACKDROP_STEPS)
+    // during a gesture the backdrop keeps its level within one step (it only has to cover, not to be sharp)
+    const backTop = this.back.top
+    if (!settled && backTop && Math.abs(backTop.z - zb) <= 1) zb = backTop.z
+    this.back.show(zb, visibleTiles(zb, view, g), view, g)
   }
 }

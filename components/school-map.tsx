@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { preconnect } from "react-dom"
 import {
   ChevronDown,
   ChevronUp,
@@ -55,7 +56,7 @@ import { RouteLayer, RoutePlanner, formatDuration, routeKey, type RouteState } f
 import type { Vec } from "@/lib/school-map/plan/types"
 import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
-import { TileLayer, type TileGeometry } from "@/lib/school-map/tiles"
+import { TILE_ORIGIN, TileLayer, type TileGeometry } from "@/lib/school-map/tiles"
 import { MapAttribution } from "@/components/school-map-attribution"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
@@ -92,6 +93,8 @@ const PLACE_SCALE: Record<PlaceKind, number> = {
 }
 
 export function SchoolMap() {
+  // Verbindung zum Kachel-Server schon beim Laden der Seite aufbauen (spart beim ersten Bild eine Runde)
+  preconnect(TILE_ORIGIN)
   const [selected, setSelected] = useState<BuildingId | null>(null)
   const [floor, setFloor] = useState<Floor>(DEFAULT_FLOOR)
 
