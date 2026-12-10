@@ -853,6 +853,23 @@ Ablauf jeder Sitzung:
   Liste aktuell ist und jede Kennung gilt. Unter den „Eingängen“ sind auch Nebeneingänge (Lager, Bühne,
   Sporthallen-Nebenräume) – welche Türen Schilder bekommen, entscheidet die Schule. **Stand der Karte** (10.12.2026,
   Quellen) unter dem Platzhalter der Leiste bzw. der Karte.
+  - U5 **Service Worker:** lieferte alle Anfragen der eigenen Seite außer Seitenaufrufen „Cache zuerst“ unter festem
+    Cache-Namen – Seitendaten (RSC) und `/data/wandlitz-orte.json` wären nach einem Update nie neu geladen worden, der
+    Cache wuchs mit jeder Veröffentlichung. Jetzt „Netz zuerst“ mit Cache als Rückfall ohne Netz, „Cache zuerst“ nur
+    für `/_next/static/` und die Icons, neuer Name `gw-insider-v2` (räumt den alten Cache), höchstens 300 Einträge.
+    Geprüft am Produktions-Build (`npm run build` fehlerfrei; neuer Eintrag `prod` in `.claude/launch.json`, Port
+    3001): veraltete Datei im Cache → Seite bekommt die neue vom Server; Server gestoppt → Schulplan und Ortsdaten
+    kommen aus dem Cache. Die zwei 404 auf der Startseite sind die Vercel-Analytics-Skripte (gibt es nur auf Vercel).
+  - U5 **Firefox 162** (kopflos, eigenes Wegwerf-Profil, gesteuert über WebDriver BiDi ohne neue Abhängigkeit;
+    Skript `tools/schulplan/firefox-test.mjs`): Vollbild, Mausrad-Zoom, Ziehen, Herauszoomen bis ganz Wandlitz
+    (15 Kacheln Stufe 13), Rückflug, Ortssuche „edeka“ → Flug, Marke, Infokarte – alles wie in Chromium, keine
+    Warnungen oder Fehler in der Konsole, Schrift nach dem Zoomen scharf. Bildzeiten kopflos (Software-Rendering, ohne
+    GPU, Produktions-Build): Median 16–32 ms, einzelne Bilder 150–200 ms. Zeitleiste der Hauptthread-Pausen: beim
+    Hineinzoomen und Ziehen **keine** Pause über 40 ms (der Code blockiert nicht), beim Herauszoomen 69–95 ms, wenn
+    18–33 Kacheln einer neuen Stufe eintreffen (Zeichnen/Einblenden, `decoding="async"` ist gesetzt) – vertretbar.
+    Im eingebauten Chromium ließ sich wieder nicht messen: ohne Zuschauer zeichnet der Browser-Bereich keine Bilder.
+    Lebenszyklus der Kachel-Ebene geprüft (wird beim Verlassen abgebaut, nicht bei jedem Zoom neu erzeugt);
+    Beschriftungen und Marken bekommen nach dem Rückflug aus der Gemeindeansicht die richtige Größe.
 
 ## 11. Offene Fragen
 
@@ -1087,7 +1104,8 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
 - [x] U4 Ausgewählte Verbesserungen aus der Recherche (13.5): Tore/Straßen gegen DOP20 + OSM geprüft,
   Bushaltestelle als Fläche und Routenstart, Tor-Schritte in der Wegbeschreibung (Lauf 1); QR-Linkliste
   `docs/schulplan/QR-LINKS.md`, „Stand der Karte“ (Lauf 2). links/rechts-Hinweise bewusst verschoben (siehe 13.5).
-- [ ] U5 Stabilität aus der Recherche (13.5): z. B. Fehlergrenze um die Karte, Gesten-Grenzfälle, Messung.
+- [x] U5 Stabilität aus der Recherche (13.5): Service Worker „Netz zuerst“, Firefox-Test (WebDriver BiDi,
+  `tools/schulplan/firefox-test.mjs`), Messung der Hauptthread-Pausen (Protokoll 10.12.2026, Lauf 2).
 - [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
 - Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der
   Umgebungskarte, Raum-Belegung/Stundenplan-Anbindung nur als Idee.
@@ -1128,7 +1146,8 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
 2. **Unschärfe durch `will-change: transform`** (geprüft, kein Handlungsbedarf): Chrome rastert Ebenen mit
    `will-change` beim Skalieren nicht neu, Inhalt kann unscharf werden; Abhilfe wäre `will-change` nur während der
    Geste [8]. Bei Zoom 5 war die Schrift in Chrome scharf (nach der Ruhepause rendert React neu). Firefox kann nach
-   Transformationen in „niedriger Qualität“ hängen bleiben [9] – in Firefox ansehen (→ U5, falls ein Firefox da ist).
+   Transformationen in „niedriger Qualität“ hängen bleiben [9] – ✓ in Firefox 162 geprüft (U5): nach dem Zoomen
+   scharf.
 3. **Mausrad-Einheiten** (✓ d48b2f6): Firefox liefert beim Mausrad teils Zeilen statt Pixel, Trackpad-Pinch kommt als
    Mausrad mit Strg [10][11]; jetzt umgerechnet und begrenzt.
 4. **Safari-Pinch** (✓ d48b2f6): Safari meldet Trackpad-Pinch als eigene Gesten und zoomt sonst die Seite [12]; jetzt
