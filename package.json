@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test:e2e": "playwright test",
     "check:schulplan": "jiti tools/schulplan/check-geometry.ts && jiti tools/schulplan/check-navigation.ts && jiti tools/schulplan/check-geo.ts && jiti tools/schulplan/check-places.ts && jiti tools/schulplan/qr-links.ts --check"
   },
   "dependencies": {
@@ -62,6 +63,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.2.0",
     "@types/node": "^22",
     "@types/react": "19.2.14",
