@@ -34,7 +34,7 @@ export type OutdoorKind =
   | "muell"
 
 // square signs drawn on the map (parking areas show "P" instead of their name)
-export type OutdoorSign = "parkplatz" | "feuerwehr"
+export type OutdoorSign = "parkplatz" | "feuerwehr" | "bus"
 
 export interface OutdoorArea {
   id: string
@@ -509,6 +509,19 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
       "Schulparkplatz westlich der Sporthalle mit Zufahrt vom Langen Grund; er liegt außerhalb des Schulzauns, ein Tor führt zum Weg zwischen Sporthalle und Haus 3.",
     poly: [[-22.5, 13.4], [10.8, 11.1], [11.7, 20.5], [6.5, 25.59], [-0.9, 30], [-22.5, 30]],
     labelAt: [-6, 21],
+  },
+  {
+    id: "bushaltestelle",
+    name: "Bushaltestelle „Wandlitz, Gymnasium“",
+    label: "",
+    shortName: "Bushaltestelle",
+    kind: "weg",
+    description:
+      "Bushaltestelle „Wandlitz, Gymnasium“ an der Prenzlauer Chaussee auf der Seite der Schule, zwischen den beiden Toren an der Straße; die Haltestelle der Gegenrichtung liegt gegenüber. Als Start einer Route zeigt die Karte den Weg von hier zu jedem Raum.",
+    // Lage 12/2026 nach OpenStreetMap (Bussteig, Knoten 52,75047° N 13,46779° O) und dem DOP20: ein 10 m langer
+    // Streifen am Westrand der Fahrbahn (4,5–6,3 Einheiten neben ihrer Mittellinie) bis zum Bussteig
+    poly: [[142.29, 85.82], [140.84, 84.75], [136.1, 91.19], [137.55, 92.26]],
+    sign: { kind: "bus", at: [139.19, 88.51] },
   },
 ]
 

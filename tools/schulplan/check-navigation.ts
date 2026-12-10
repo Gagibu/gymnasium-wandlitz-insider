@@ -93,7 +93,21 @@ const SAMPLES: [string, string, boolean, number, number][] = [
   ["sh-halle", "h5-og-treppenhaus", false, 120, 300],
   ["haus1", "aussen-basketball", false, 40, 160],
   ["aussen-parkplatz-nw", "h2-eg-foyer", false, 100, 300],
+  ["aussen-bushaltestelle", "h2-eg-foyer", false, 100, 170],
+  ["h1-og-informatik", "aussen-bushaltestelle", true, 120, 260],
 ]
+// routes between outside and inside the fence name the gate they pass
+const GATE_SAMPLES: [string, string, string][] = [
+  ["aussen-bushaltestelle", "h5-eg-flur", "Tor an der Prenzlauer Chaussee (Nord) aufs Schulgelände"],
+  ["aussen-parkplatz-nw", "h3-flur", "Tor zum Parkplatz an der Sporthalle aufs Schulgelände"],
+  ["h2-eg-foyer", "aussen-bushaltestelle", "hinaus"],
+]
+for (const [from, to, text] of GATE_SAMPLES) {
+  const r = findRoute(from, to)
+  if (!r.ok) errors.push(`Route ${from} → ${to}: ${r.error}`)
+  else if (!r.route.steps.some((s) => s.kind === "tor" && s.title.includes(text)))
+    errors.push(`Route ${from} → ${to} nennt kein „${text}“ (${r.route.steps.map((s) => s.title).join(" / ")})`)
+}
 const times: number[] = []
 for (const [from, to, accessible, lo, hi] of SAMPLES) {
   const t = performance.now()

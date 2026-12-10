@@ -352,7 +352,7 @@ const keptStreetLabels = (labels: [number, number][], room: number): boolean[] =
   })
 }
 
-// square sign ("P", "F") at a map point, upright and constant in size on screen: drawn in screen pixels and scaled
+// square sign ("P", "F", "H") at a map point, upright and constant in size on screen: drawn in screen pixels and scaled
 // by the map units per pixel
 function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], rotation: number) {
   const sign = OUTDOOR_STYLE.signs[kind]
@@ -361,7 +361,7 @@ function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], ro
     <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
       <g style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}>
         <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
-        <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className="fill-white font-bold" style={{ fontSize: size * 0.78 }}>
+        <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className={`font-bold ${sign.textClassName}`} style={{ fontSize: size * 0.78 }}>
           {sign.text}
         </text>
       </g>

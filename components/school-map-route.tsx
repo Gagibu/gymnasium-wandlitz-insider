@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   Check,
   CircleDot,
+  Fence,
   LogIn,
   LogOut,
   MapPin,
@@ -57,6 +58,7 @@ const STEP_ICON = {
   start: CircleDot,
   ausgang: LogOut,
   eingang: LogIn,
+  tor: Fence,
   ziel: MapPin,
 } as const
 

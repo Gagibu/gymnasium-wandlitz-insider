@@ -33,6 +33,7 @@ const SYNONYMS: [string[], string[]][] = [
   [["schulhof", "pausenhof", "hof"], ["hof"]],
   [["fahrrad", "fahrraeder", "rad"], ["fahrrad"]],
   [["parken", "auto", "parkplatz"], ["parkplatz"]],
+  [["bus", "haltestelle", "bushaltestelle"], ["bushaltestelle"]],
   [["sportplatz", "laufbahn", "sprint"], ["sprintbahn", "weitsprung", "basketball", "volleyball"]],
   [["feuerwehr", "sammelplatz"], ["feuerwehr", "sammelplatz"]],
 ]

@@ -75,10 +75,12 @@ export const OUTDOOR_STYLE = {
   gateWidth: 0.6,
   streetLabelPx: 11,
   areaLabelPx: 10,
-  // square signs: "P" instead of a parking area's name, "F" for the fire-brigade area in Hof 3
+  // square signs: "P" instead of a parking area's name, "F" for the fire-brigade area in Hof 3, "H" at the bus stop
+  // (green on yellow like the German bus-stop sign)
   signPx: 14,
   signs: {
-    parkplatz: { text: "P", className: "fill-blue-600" },
-    feuerwehr: { text: "F", className: "fill-red-600" },
+    parkplatz: { text: "P", className: "fill-blue-600", textClassName: "fill-white" },
+    feuerwehr: { text: "F", className: "fill-red-600", textClassName: "fill-white" },
+    bus: { text: "H", className: "fill-yellow-400", textClassName: "fill-green-700" },
   },
 } as const

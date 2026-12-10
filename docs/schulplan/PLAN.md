@@ -834,6 +834,14 @@ Ablauf jeder Sitzung:
     mit erwartetem ersten Treffer, langsamste Suche gemessen 10–18 ms). Geprüft im Browser: Desktop eingebettet
     („bahnhof“ → Bahnhof Wandlitz), Vollbild („sport“: 61 Schultreffer, dann 5 Orte, Auswahl per Tastatur), 375×812
     („Lanker Weg 1“ → Hausnummern, Anflug, Infokarte); Kacheln am Ziel nach 2–3 s geladen, keine Konsolenfehler.
+  - U4 (Teil) **Tore und Straßen geprüft:** Die 5 in OSM eingetragenen Tore liegen 0,6–2,6 m neben den Toren im Plan
+    (neue Regel in `check-geo.ts`, Grenze 3,5 m). Straßen: Im Orthofoto DOP20 (WMS LGB, nur über die Georeferenz
+    gelegt) liegen Fahrbahn und Tore genau auf dem Plan; die Straßenachsen von basemap.de (ATKIS-Basis-DLM, ±3 m)
+    und OSM liegen an der Prenzlauer Chaussee nach Süden bis 2 m östlich, am Langen Grund bis 2,5 m nördlich – darum
+    bleibt der Plan unverändert. **Bushaltestelle „Wandlitz, Gymnasium“** (Schulseite, nach OSM-Bussteig und DOP20)
+    als Außenfläche mit H-Schild, Suchwörter bus/haltestelle, als Start/Ziel einer Route. **Wegbeschreibung:** neuer
+    Schritt „Durch das Tor … aufs Schulgelände/hinaus“, wo die Route den Zaun quert (Symbol Zaun); Prüfungen dazu in
+    `check-navigation.ts`.
 
 ## 11. Offene Fragen
 
@@ -1065,7 +1073,10 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
   `tools/schulplan/`), Suche erweitert (Schule zuerst), Auswahl fliegt hin, Infokarte mit Adresse und Link „Route in
   OpenStreetMap“; Navigation zur Schule von außen nur als externer Link.
   (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026.)
-- [ ] U4 Ausgewählte Verbesserungen aus der Recherche (13.5).
+- [ ] U4 Ausgewählte Verbesserungen aus der Recherche (13.5). Teilweise erledigt in Lauf 1 (Protokoll 10.12.2026):
+  Tore/Straßen gegen DOP20 + OSM geprüft, Bushaltestelle als Fläche und Routenstart, Tor-Schritte in der
+  Wegbeschreibung. Offen: QR-Linkliste, links/rechts-Hinweise, „Stand der Karte“; Haltestelle im Browser noch nicht
+  angesehen (nur Prüfskripte).
 - [ ] U5 Stabilität aus der Recherche (13.5): z. B. Fehlergrenze um die Karte, Gesten-Grenzfälle, Messung.
 - [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
 - Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der

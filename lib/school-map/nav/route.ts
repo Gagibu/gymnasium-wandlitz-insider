@@ -4,7 +4,7 @@
 import { floorLabels } from "../constants"
 import { buildingsById } from "../data"
 import { GROUND_METRES_PER_UNIT } from "../geo"
-import { OUTDOOR_ID_PREFIX } from "../outdoor"
+import { FENCE, GATES, OUTDOOR_ID_PREFIX } from "../outdoor"
 import type { Vec } from "../plan/types"
 import { parsePath } from "../svg-path"
 import type { Floor } from "../types"
@@ -25,7 +25,7 @@ export interface RouteLeg {
 }
 
 export interface RouteStep {
-  kind: "start" | "treppe" | "aufzug" | "ausgang" | "eingang" | "ziel"
+  kind: "start" | "treppe" | "aufzug" | "ausgang" | "eingang" | "tor" | "ziel"
   title: string
   detail?: string
   // level on which the step happens (outdoor steps: the level the route came from) and where
@@ -450,11 +450,27 @@ function describe(
     seen = new Set()
   }
   const via = () => (through.length ? `über ${through.join(", ")}` : undefined)
+  // previous raster cell of an outdoor stretch, to see where the route passes a gate in the school fence
+  let prevCell: Vec | null = null
   for (let k = 0; k < chain.length; k++) {
     const v = chain[k]
     const next = chain[k + 1]
     if (isCell(v)) {
-      track(cellCenter(g.grid, v - nIn))
+      const here = cellCenter(g.grid, v - nIn)
+      const gate = prevCell ? GATES.find((gt) => crossesGate(prevCell!, here, gt.line)) : undefined
+      track(here)
+      prevCell = here
+      if (gate) {
+        const [[ax, ay], [bx, by]] = gate.line
+        push({
+          kind: "tor",
+          title: `Durch das ${gate.name} ${pointInPolygon(here, FENCE) ? "aufs Schulgelände" : "hinaus"}`,
+          detail: via(),
+          level: lastLevel,
+          at: [(ax + bx) / 2, (ay + by) / 2],
+        })
+        resetThrough()
+      }
       const a = g.grid.area[v - nIn]
       if (a >= 0) {
         note(g.outdoorNames[a].id, g.outdoorNames[a].name)
@@ -470,6 +486,7 @@ function describe(
       }
       continue
     }
+    prevCell = null
     const node = g.nodes[v]
     const room = g.rooms[node.room]
     track(node.pos)
@@ -534,6 +551,18 @@ function describe(
   const metres = Math.round(units * METRES_PER_UNIT)
   const seconds = Math.round(metres / WALK_SPEED + ridden.stairs * STAIR_SECONDS + ridden.lifts * LIFT_SECONDS)
   return { from: fromId, to: toId, accessible, legs, steps, metres, seconds, startLevel }
+}
+
+// whether the step from p to q crosses the gate a–b (the fence elsewhere is blocked in the raster)
+function crossesGate(p: Vec, q: Vec, [a, b]: [Vec, Vec]) {
+  const side = (r: Vec) => (b[0] - a[0]) * (r[1] - a[1]) - (b[1] - a[1]) * (r[0] - a[0])
+  const s1 = side(p)
+  const s2 = side(q)
+  if (s1 >= 0 === s2 >= 0) return false
+  const t = s1 / (s1 - s2)
+  const x: Vec = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]
+  const u = ((x[0] - a[0]) * (b[0] - a[0]) + (x[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)
+  return u >= -0.05 && u <= 1.05
 }
 
 function targetRoomOf(to: End, r: number) {
