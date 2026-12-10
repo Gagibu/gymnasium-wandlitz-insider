@@ -6,7 +6,7 @@ import { FENCE, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
 import { GraduationCap } from "lucide-react"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
-import { OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
+import { LABEL_FADE_PX, MAP_PPU_VAR, OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
 
 // colour behind the map (set as --map-bg on the map's svg: card inline, page background in fullscreen)
@@ -55,7 +55,7 @@ export const getVisualClass = (mode: RenderMode, clickable: boolean) => {
   }
 }
 
-// Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the zoom (see planLod).
+// Walls, doors, windows, stairs and labels of a detailed floor plan; details appear with the size on the screen (see planLod).
 export function renderPlanGeometry(geo: PlanGeometry, lod: PlanLod, rotation = 0) {
   const showDetails = lod >= 1
   return (
@@ -94,7 +94,11 @@ export function renderPlanGeometry(geo: PlanGeometry, lod: PlanLod, rotation = 0
             transform={`rotate(${uprightAngle(l.angle, rotation)} ${l.x} ${l.y})`}
             textAnchor="middle"
             className="fill-muted-foreground font-medium"
-            style={{ fontSize: l.size }}
+            style={{
+              fontSize: l.size,
+              // fades in with the size of the text on the screen (without the variable: fully visible)
+              opacity: `clamp(0, calc((var(${MAP_PPU_VAR}, 100) * ${l.size} - ${LABEL_FADE_PX[0]}) / ${LABEL_FADE_PX[1] - LABEL_FADE_PX[0]}), 1)`,
+            }}
           >
             {l.lines.map((line, j) => (
               <tspan
@@ -478,6 +482,27 @@ export function SchoolPin({ rotation, onActivate }: { rotation: number; onActiva
 }
 
 // Pin for a place found in the search (shop, stop, address …): constant size on screen, upright, with its name.
+/** "Sie sind hier" of the info screen (kiosk.ts); faint on other levels. */
+export function HerePin({ at: [x, y], rotation, faint }: { at: readonly [number, number]; rotation: number; faint: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${-rotation})`} className="pointer-events-none" aria-hidden="true" opacity={faint ? 0.45 : 1}>
+      <g style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}>
+        <circle r={20} className="fill-primary/25" />
+        <circle r={9} className="fill-primary" style={{ stroke: "white", strokeWidth: 3 }} />
+        <text
+          x={16}
+          y={0}
+          dominantBaseline="central"
+          className="fill-foreground font-bold"
+          style={{ fontSize: 15, stroke: MAP_BACKGROUND, strokeWidth: 3.5, paintOrder: "stroke", strokeLinejoin: "round" }}
+        >
+          Sie sind hier
+        </text>
+      </g>
+    </g>
+  )
+}
+
 export function PlacePin({ at: [x, y], name, rotation }: { at: readonly [number, number]; name: string; rotation: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${-rotation})`} className="pointer-events-none" aria-hidden="true">

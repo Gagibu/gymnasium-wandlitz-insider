@@ -21,15 +21,22 @@ export const PLAN_STYLE = {
   label: { maxSize: 0.9, minSize: 0.35, charWidth: 0.58 },
 } as const
 
-// zoom thresholds (1 = whole campus visible)
+// thresholds in screen pixels per map unit (zoom × px per unit at zoom 1): the plans show what can be read on this
+// screen, not what a fixed zoom allows. At zoom 1 (whole campus) a phone shows about 2.5 px per unit, the embedded map
+// on a PC 4.5, a tablet in full screen 5–6.5, a full HD monitor or smartboard 12 – there the plans start with all details.
 export const PLAN_LOD = {
-  details: 1.8,
-  labels: 2.6,
+  details: 4.4,
+  labels: 4.9,
 } as const
+// a room name fades in while its text grows from 4.5 to 6 px on the screen: big rooms are named first, small ones later
+export const LABEL_FADE_PX = [4.5, 6] as const
+// CSS variable with the current px per map unit (set by the map without a React render, see applyView)
+export const MAP_PPU_VAR = "--map-ppu"
 
 // level of detail of the floor plans: 0 walls only, 1 with doors, windows and stairs, 2 also with room names
 export type PlanLod = 0 | 1 | 2
-export const planLod = (zoom: number): PlanLod => (zoom >= PLAN_LOD.labels ? 2 : zoom >= PLAN_LOD.details ? 1 : 0)
+export const planLod = (pxPerUnit: number): PlanLod =>
+  pxPerUnit >= PLAN_LOD.labels ? 2 : pxPerUnit >= PLAN_LOD.details ? 1 : 0
 
 // Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) unter den Gebäuden.
 // Flächen als Tailwind-Klassen (zurückhaltend auf dem dunklen Kartengrund), Kanten in Karteneinheiten,

@@ -8,7 +8,8 @@ export default function SchulplanPage() {
   return (
     <main className="min-h-page bg-background py-12 px-4">
       <SiteNavigation />
-      <div className="max-w-3xl mx-auto">
+      {/* breite Bildschirme: Karte und Details nebeneinander (siehe SchoolMap) */}
+      <div className="max-w-3xl xl:max-w-[100rem] mx-auto">
         {/* Back link */}
         <Link
           href="/"

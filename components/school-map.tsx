@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { preconnect } from "react-dom"
 import {
   ChevronDown,
@@ -45,8 +45,9 @@ import {
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
-import { planLod } from "@/lib/school-map/plan/style"
-import { MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin } from "@/lib/school-map/render"
+import { MAP_PPU_VAR, planLod } from "@/lib/school-map/plan/style"
+import { HerePin, MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin } from "@/lib/school-map/render"
+import { KIOSK_IDLE_MS, LARGE_UI_FONT_SIZE, readKiosk, wantsLargeUi, type Kiosk } from "@/lib/school-map/kiosk"
 import { PLACES_ATTRIBUTION, loadPlaces, searchPlaces, type Place, type PlaceIndex, type PlaceKind } from "@/lib/school-map/places"
 import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
@@ -77,6 +78,15 @@ const MAP_BUTTON_FACE = cn(
 const NORTH_TOLERANCE = 0.6
 // a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
 const VIEW_SETTLE_MS = 150
+// fitting a route or selection zooms in at most this far (px per map unit; a phone stops at maxZoom long before)
+const FIT_MAX_PPU = 20
+// wide screens (Tailwind xl): map and details side by side – embedded as two columns, in full screen with a side panel
+const WIDE_QUERY = "(min-width: 1280px)"
+const subscribeWide = (onChange: () => void) => {
+  const query = window.matchMedia(WIDE_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
 
 // one entry of the search list: a result of the school map or a place in Wandlitz
 type SearchOption = { key: string; school: SearchResult; place?: undefined } | { key: string; place: Place; school?: undefined }
@@ -118,6 +128,8 @@ export function SchoolMap() {
 
   // Route: Start, Ziel, ohne Treppen; das Ergebnis gehört zu einem Schlüssel aus diesen drei (veraltet = „wird berechnet“)
   const [isRouteOpen, setIsRouteOpen] = useState(false)
+  // Infobildschirm (?kiosk=1): Vollbild, „Sie sind hier“, Routen von dort, Rückkehr zum Start ohne Bedienung
+  const [kiosk, setKiosk] = useState<Kiosk | null>(null)
   const [routeFrom, setRouteFrom] = useState<string | null>(null)
   const [routeTo, setRouteTo] = useState<string | null>(null)
   const [stepFree, setStepFree] = useState(false)
@@ -138,8 +150,9 @@ export function SchoolMap() {
   const [view, setView] = useState<MapView>(DEFAULT_VIEW)
   const viewRef = useRef<MapView>(DEFAULT_VIEW)
   const { zoom, rotation } = view
-  const lod = planLod(zoom)
   const [unitPx, setUnitPx] = useState(0)
+  // Detailstufe der Pläne nach der Größe auf dem Bildschirm: ein Tablet oder ein großer Monitor zeigt mehr schon bei Zoom 1
+  const lod = unitPx > 0 ? planLod(zoom * unitPx) : 0
   // 2 = alles, 1 = ohne Beschriftungen und Schilder, 0 = nur Umrisse und eine Marke für die Schule
   const scale = unitPx > 0 ? mapScale(zoom * unitPx) : 2
 
@@ -164,15 +177,20 @@ export function SchoolMap() {
   const [windowHeight, setWindowHeight] = useState(0)
   const [searchBottom, setSearchBottom] = useState(0)
 
-  // Vollbild: Karte über den ganzen Bildschirm, Details als ziehbares Bottom-Sheet.
+  // Vollbild: Karte über den ganzen Bildschirm, Details als ziehbares Bottom-Sheet – auf breiten Bildschirmen
+  // (PC-Monitor, Smartboard, Infobildschirm) als feste Seitenleiste rechts neben der Karte.
   const isFullscreen = isExpandToggled
+  const isWide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false)
+  const sidePanel = isFullscreen && isWide
 
   // eine neue Route oder Auswahl holt das Sheet hoch
   const sheet = useBottomSheet({
-    enabled: isFullscreen,
+    enabled: isFullscreen && !sidePanel,
     viewportHeight: windowHeight,
     selection: isRouteOpen ? `route|${routeFrom}|${routeTo}|${selected}` : place ? `ort|${place.key}` : selected,
   })
+  // wie viel der Karte unten vom Sheet bedeckt ist (die Seitenleiste bedeckt nichts: die Karte endet links von ihr)
+  const sheetHeight = sidePanel ? 0 : sheet.visibleHeight
 
   // Auch beim Wechsel in den Vollbildmodus neu messen – z. B. wenn sich die
   // Fensterhöhe seit dem letzten resize-Ereignis geändert hat. Im App-Design endet
@@ -403,6 +421,7 @@ export function SchoolMap() {
   const shapesRef = useRef<SVGGElement>(null)
   const overlayRef = useRef<SVGGElement>(null)
   const labelsRef = useRef<SVGGElement>(null)
+  const planRef = useRef<SVGGElement>(null)
   const routeRef = useRef<SVGGElement>(null)
   const markersRef = useRef<SVGGElement>(null)
 
@@ -432,6 +451,7 @@ export function SchoolMap() {
       overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
       const unit = getUnit()
       labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+      planRef.current?.style.setProperty(MAP_PPU_VAR, unit > 0 ? (v.zoom * unit).toFixed(2) : "0")
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       markersRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
@@ -477,7 +497,7 @@ export function SchoolMap() {
       const shown = renderedViewRef.current
       const changesContent =
         shown.rotation !== clamped.rotation ||
-        planLod(shown.zoom) !== planLod(clamped.zoom) ||
+        planLod(shown.zoom * unit) !== planLod(clamped.zoom * unit) ||
         mapScale(shown.zoom * unit) !== mapScale(clamped.zoom * unit) ||
         isDefaultView(shown) !== isDefaultView(clamped)
       if (changesContent) {
@@ -929,13 +949,13 @@ export function SchoolMap() {
     const sy = origin.y + from.pan.y + k * (Math.sin(rad) * ex + Math.cos(rad) * ey)
     const rect = container.getBoundingClientRect()
     const top = isFullscreen ? Math.max(rect.top, searchBottom) : rect.top
-    const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheet.visibleHeight) : rect.bottom
+    const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheetHeight) : rect.bottom
     // Ziel soll deutlich im Bild liegen, nicht nur am Rand
     const margin = Math.max(24, 0.15 * Math.min(rect.width, bottom - top))
     if (sx > rect.left + margin && sx < rect.right - margin && sy > top + margin && sy < bottom - margin) return
     const target = { x: from.pan.x + origin.x - sx, y: from.pan.y + origin.y - sy }
     animate((t) => ({ ...from, pan: { x: from.pan.x + (target.x - from.pan.x) * t, y: from.pan.y + (target.y - from.pan.y) * t } }), 420)
-  }, [selected, floor, animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight])
+  }, [selected, floor, animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheetHeight])
 
   // Holt Kartenpunkte ins Bild: so weit hineingezoomt, wie es passt (höchstens maxZoom), mittig im freien Bereich
   // zwischen Suchleiste und Sheet. Die Drehung bleibt.
@@ -965,11 +985,12 @@ export function SchoolMap() {
       }
       const rect = container.getBoundingClientRect()
       const top = isFullscreen ? Math.max(rect.top, searchBottom) : rect.top
-      const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheet.visibleHeight) : rect.bottom
+      const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheetHeight) : rect.bottom
       const margin = Math.min(48, 0.12 * Math.min(rect.width, bottom - top))
       const w = Math.max(40, rect.width - 2 * margin)
       const h = Math.max(40, bottom - top - 2 * margin)
-      const zoom = clampZoom(Math.min(maxZoom, w / (unit * Math.max(x1 - x0, 0.01)), h / (unit * Math.max(y1 - y0, 0.01))))
+      // auf großen Bildschirmen nicht näher als FIT_MAX_PPU (eine kurze Route füllt sonst den ganzen Monitor)
+      const zoom = clampZoom(Math.min(maxZoom, FIT_MAX_PPU / unit, w / (unit * Math.max(x1 - x0, 0.01)), h / (unit * Math.max(y1 - y0, 0.01))))
       const k = zoom * unit
       const target = {
         x: (rect.left + rect.right) / 2 - origin.x - (k * (x0 + x1)) / 2,
@@ -986,7 +1007,7 @@ export function SchoolMap() {
         450
       )
     },
-    [animate, getOrigin, getUnit, getTileGeometry, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight]
+    [animate, getOrigin, getUnit, getTileGeometry, isFullscreen, searchBottom, windowHeight, sheetHeight]
   )
   const fitPointsRef = useRef(fitPoints)
   useEffect(() => {
@@ -1059,6 +1080,26 @@ export function SchoolMap() {
     shownRouteRef.current = route ? route.legs.flatMap((l) => l.points) : null
   }, [route])
 
+  // Infobildschirm und große Bedienelemente aus der Adresse (kiosk.ts)
+  useEffect(() => {
+    // wie beim Einlesen der Route: erst nach dem Hydrieren (der Server kennt die Adresse nicht)
+    const read = () => {
+      const k = readKiosk(window.location.search)
+      if (!k) return
+      setKiosk(k)
+      setIsExpandToggled(true)
+      setFloor(k.floor)
+    }
+    read()
+    if (!wantsLargeUi(window.location.search)) return
+    const root = document.documentElement
+    const before = root.style.fontSize
+    root.style.fontSize = LARGE_UI_FONT_SIZE
+    return () => {
+      root.style.fontSize = before
+    }
+  }, [])
+
   // Route im Link: ?von=…&nach=…&ohne-treppen=1 (beim Laden übernehmen, danach mitschreiben)
   useEffect(() => {
     const read = () => {
@@ -1094,17 +1135,29 @@ export function SchoolMap() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href)
   }, [isRouteOpen, routeFrom, routeTo, stepFree])
 
-  const openRoute = useCallback((role: "from" | "to", id: string) => {
+  const kioskHere = kiosk?.here ?? null
+  const openRoute = useCallback(
+    (role: "from" | "to", id: string) => {
+      setIsRouteOpen(true)
+      setPlace(null)
+      if (role === "to") {
+        setRouteTo(id)
+        // am Infobildschirm beginnt jede Route dort, wo er steht
+        setRouteFrom((prev) => {
+          const start = prev ?? kioskHere
+          return start === id ? null : start
+        })
+      } else {
+        setRouteFrom(id)
+        setRouteTo((prev) => (prev === id ? null : prev))
+      }
+    },
+    [kioskHere]
+  )
+  const openPlanner = useCallback(() => {
     setIsRouteOpen(true)
-    setPlace(null)
-    if (role === "to") {
-      setRouteTo(id)
-      setRouteFrom((prev) => (prev === id ? null : prev))
-    } else {
-      setRouteFrom(id)
-      setRouteTo((prev) => (prev === id ? null : prev))
-    }
-  }, [])
+    if (kioskHere) setRouteFrom((prev) => prev ?? kioskHere)
+  }, [kioskHere])
 
   const closeRoute = useCallback(() => {
     setIsRouteOpen(false)
@@ -1112,6 +1165,34 @@ export function SchoolMap() {
     setRouteTo(null)
     setActiveStep(null)
   }, [])
+
+  // Infobildschirm: nach KIOSK_IDLE_MS ohne Berührung alles zurück auf Anfang
+  useEffect(() => {
+    if (!kiosk) return
+    let timer = 0
+    const reset = () => {
+      closeRoute()
+      setSelected(null)
+      setPlace(null)
+      setQuery("")
+      setIsSearchOpen(false)
+      setIsExpandToggled(true)
+      setFloor(kiosk.floor)
+      flyTo(DEFAULT_VIEW)
+      ;(document.activeElement as HTMLElement | null)?.blur?.()
+    }
+    const arm = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(reset, KIOSK_IDLE_MS)
+    }
+    const events = ["pointerdown", "keydown", "wheel"] as const
+    for (const e of events) window.addEventListener(e, arm, { passive: true })
+    arm()
+    return () => {
+      window.clearTimeout(timer)
+      for (const e of events) window.removeEventListener(e, arm)
+    }
+  }, [kiosk, closeRoute, flyTo])
 
   const handleRouteChange = useCallback((from: string | null, to: string | null) => {
     setRouteFrom(from)
@@ -1134,7 +1215,7 @@ export function SchoolMap() {
 
   // Im Vollbild wandern die unteren Bedienelemente mit dem Sheet nach oben.
   // über dem Sheet bleibt eine Zeile frei für den Quellenvermerk der Hintergrundkarte
-  const controlsBottom = Math.min(sheet.visibleHeight + 18, Math.round(windowHeight * 0.5))
+  const controlsBottom = Math.min(sheetHeight + 18, Math.round(windowHeight * 0.5))
   const sheetMotion = sheet.isDragging ? "none" : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)"
   const controlsStyle = isFullscreen
     ? {
@@ -1148,7 +1229,7 @@ export function SchoolMap() {
   // zentrierte Punkt – unabhängig von Zoom und Verschiebung.
   const mapShift =
     isFullscreen && windowHeight > 0
-      ? Math.round((searchBottom + (windowHeight - sheet.visibleHeight)) / 2 - windowHeight / 2)
+      ? Math.round((searchBottom + (windowHeight - sheetHeight)) / 2 - windowHeight / 2)
       : 0
   useEffect(() => {
     mapShiftRef.current = mapShift
@@ -1159,16 +1240,19 @@ export function SchoolMap() {
       ref={rootRef}
       className={cn(
         isFullscreen
-          ? "fixed right-0 top-0 bottom-(--app-bar-bottom) left-(--app-bar-left) z-[60] overflow-hidden bg-background"
-          : "flex flex-col gap-8"
+          ? kiosk
+            ? "fixed inset-0 z-[80] overflow-hidden bg-background"
+            : "fixed right-0 top-0 bottom-(--app-bar-bottom) left-(--app-bar-left) z-[60] overflow-hidden bg-background"
+          : "flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_26rem] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6 xl:gap-y-4"
       )}
     >
       <div
         ref={searchWrapperRef}
         className={cn(
           "relative z-30",
-          isFullscreen &&
-            "absolute left-3 right-3 top-3 z-40 md:left-4 md:right-auto md:top-4 md:w-[28rem]"
+          isFullscreen
+            ? "absolute left-3 right-3 top-3 z-40 md:left-4 md:right-auto md:top-4 md:w-[28rem]"
+            : "xl:col-start-2 xl:row-start-1"
         )}
       >
         <div className="relative">
@@ -1339,8 +1423,8 @@ export function SchoolMap() {
         ref={cardRef}
         className={cn(
           isFullscreen
-            ? "absolute inset-0 z-0"
-            : "relative rounded-xl border border-border bg-card p-1 md:p-6"
+            ? cn("absolute inset-y-0 left-0 z-0", sidePanel ? "right-[26rem]" : "right-0")
+            : "relative rounded-xl border border-border bg-card p-1 md:p-6 xl:col-start-1 xl:row-span-2 xl:row-start-1"
         )}
       >
         <div className={isFullscreen ? "absolute inset-0" : "relative w-full"}>
@@ -1402,7 +1486,9 @@ export function SchoolMap() {
                     <ShapeLayer floor={floor} selected={selected} onSelect={handleSelect} />
                   </g>
                 )}
-                <PlanLayer floor={floor} lod={lod} rotation={lod >= 2 ? rotation : 0} />
+                <g ref={planRef}>
+                  <PlanLayer floor={floor} lod={lod} rotation={lod >= 2 ? rotation : 0} />
+                </g>
                 {scale >= 1 && (
                   <g ref={overlayRef}>
                     <OverlayLayer
@@ -1421,6 +1507,7 @@ export function SchoolMap() {
                 )}
                 <g ref={markersRef}>
                   {scale === 0 && <SchoolPin rotation={rotation} onActivate={resetView} />}
+                  {kiosk && <HerePin at={kiosk.at} rotation={rotation} faint={floor !== kiosk.floor} />}
                   {place && <PlacePin at={place.at} name={place.name} rotation={rotation} />}
                 </g>
               </svg>
@@ -1456,7 +1543,7 @@ export function SchoolMap() {
 
             <button
               type="button"
-              onClick={() => (isRouteOpen ? closeRoute() : setIsRouteOpen(true))}
+              onClick={() => (isRouteOpen ? closeRoute() : openPlanner())}
               className={MAP_BUTTON}
               aria-pressed={isRouteOpen}
               aria-label={isRouteOpen ? "Routenplanung schließen" : "Route planen"}
@@ -1613,7 +1700,7 @@ export function SchoolMap() {
             <MapAttribution
               className="absolute right-0 z-20 rounded-tl-md bg-card/80 px-1.5 py-0.5 backdrop-blur-sm"
               style={{
-                bottom: Math.min(sheet.visibleHeight, Math.round(windowHeight * 0.5) - 18),
+                bottom: Math.min(sheetHeight, Math.round(windowHeight * 0.5) - 18),
                 transition: sheet.isDragging ? "none" : "bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             />
@@ -1634,18 +1721,24 @@ export function SchoolMap() {
       {isFullscreen ? (
         <div
           className={cn(
-            "absolute inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden",
-            sheet.isMinimized
-              ? "pointer-events-none"
-              : "rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.25)]"
+            "absolute z-40 flex flex-col overflow-hidden",
+            sidePanel
+              ? "inset-y-0 right-0 w-[26rem] border-l border-border bg-card"
+              : sheet.isMinimized
+                ? "inset-x-0 bottom-0 pointer-events-none"
+                : "inset-x-0 bottom-0 rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(0,0,0,0.25)]"
           )}
-          style={{
-            height: sheet.visibleHeight,
-            transition: sheet.isDragging ? "none" : "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
+          style={
+            sidePanel
+              ? undefined
+              : {
+                  height: sheet.visibleHeight,
+                  transition: sheet.isDragging ? "none" : "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
+                }
+          }
           aria-live="polite"
         >
-          {sheet.isMinimized ? (
+          {sheet.isMinimized && !sidePanel ? (
             // ganz eingeklappt: nur ein schmaler Streifen mit einer Lasche in der Mitte – antippen oder hochziehen
             <div className="relative h-full">
               <div className="pointer-events-auto absolute inset-x-0 bottom-0 h-1.5 border-t border-border bg-card" />
@@ -1670,13 +1763,17 @@ export function SchoolMap() {
           <>
           <div
             onPointerDown={(e) => {
+              if (sidePanel) return
               sheetTapStartRef.current = { x: e.clientX, y: e.clientY }
               sheet.dragHandlers.onPointerDown(e)
             }}
-            onClick={handleSheetHeaderClick}
-            className="shrink-0 cursor-grab touch-none select-none px-5 pb-3 pt-2 active:cursor-grabbing"
+            onClick={sidePanel ? undefined : handleSheetHeaderClick}
+            className={cn(
+              "shrink-0 select-none px-5 pb-3",
+              sidePanel ? "border-b border-border pt-5" : "cursor-grab touch-none pt-2 active:cursor-grabbing"
+            )}
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
+            {!sidePanel && <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />}
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-bold text-foreground md:text-xl">
@@ -1704,6 +1801,7 @@ export function SchoolMap() {
                       : "Tippe auf ein Gebäude, um Details zu sehen"}
                 </p>
               </div>
+              {!sidePanel && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -1720,6 +1818,7 @@ export function SchoolMap() {
                   <ChevronUp className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
+              )}
               {(selected || place || isRouteOpen) && (
                 <button
                   type="button"
@@ -1739,7 +1838,7 @@ export function SchoolMap() {
           </div>
 
           <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10"
+            className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10", sidePanel && "pt-4")}
             style={{ touchAction: "pan-y" }}
           >
             {isRouteOpen ? (
@@ -1772,8 +1871,9 @@ export function SchoolMap() {
               <>
                 <p className="leading-relaxed text-muted-foreground">
                   Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus oder nutze
-                  die Suche, um Details anzuzeigen. Ziehe diese Leiste nach oben, um mehr Platz für die
-                  Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt.
+                  die Suche, um Details anzuzeigen.
+                  {!sidePanel &&
+                    " Ziehe diese Leiste nach oben, um mehr Platz für die Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt."}
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground/80">
                   Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
@@ -1785,7 +1885,7 @@ export function SchoolMap() {
           )}
         </div>
       ) : (
-        <div aria-live="polite" className="flex flex-col gap-4">
+        <div aria-live="polite" className="flex flex-col gap-4 xl:col-start-2 xl:row-start-2">
         {isRouteOpen && (
           <div id="schulplan-route" className="animate-in fade-in scroll-mt-4 rounded-xl border border-border bg-card p-4 duration-300 md:p-6">
             <div className="mb-3 flex items-center justify-between gap-3">
