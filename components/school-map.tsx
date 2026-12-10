@@ -1039,6 +1039,9 @@ export function SchoolMap() {
       setRouteTo(to)
       setStepFree(params.get("ohne-treppen") === "1")
       setIsRouteOpen(true)
+      // a "start here" link (QR code at a door) still needs the goal: show the route card with its fields
+      if (!to)
+        window.setTimeout(() => document.getElementById("schulplan-route")?.scrollIntoView({ block: "start", behavior: "smooth" }), 300)
     }
     read()
   }, [])
@@ -1737,7 +1740,7 @@ export function SchoolMap() {
       ) : (
         <div aria-live="polite" className="flex flex-col gap-4">
         {isRouteOpen && (
-          <div className="animate-in fade-in rounded-xl border border-border bg-card p-4 duration-300 md:p-6">
+          <div id="schulplan-route" className="animate-in fade-in scroll-mt-4 rounded-xl border border-border bg-card p-4 duration-300 md:p-6">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-xl font-bold text-primary md:text-2xl">Route</h2>
               <button

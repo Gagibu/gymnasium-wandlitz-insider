@@ -870,6 +870,17 @@ Ablauf jeder Sitzung:
     Im eingebauten Chromium ließ sich wieder nicht messen: ohne Zuschauer zeichnet der Browser-Bereich keine Bilder.
     Lebenszyklus der Kachel-Ebene geprüft (wird beim Verlassen abgebaut, nicht bei jedem Zoom neu erzeugt);
     Beschriftungen und Marken bekommen nach dem Rückflug aus der Gemeindeansicht die richtige Größe.
+  - U6 **Gesamtabnahme** (Firefox 162 kopflos am Produktions-Build, Chromium-Bereich für Text/DOM; alle drei
+    Ebenen, Zoom, Ziehen, Gemeindeansicht, Suche, Routen, Handy): Ebenen 0/1/2 schalten (125/117/93 anklickbare
+    Flächen). Suche: „aula“ → Aula, „klo“ → WCs (Synonym), „chemie“ → Chemieräume, „sekretariat“ → Sekretariat,
+    „bushaltestelle“ → Haltestelle im Plan, „Wandltz“ (Tippfehler) → Haltestelle, Bahnhof Wandlitz, Wandlitzsee,
+    „bahnhof“ → Bahnhöfe, „Prenzlauer Ch. 130“ → Adresse. Routen per Link: Informatik → Sporthalle stufenlos
+    3 min/155 m über den Aufzug; Haus 3 Flur → Aula 2 min/98 m über zwei Treppen; `?von=aussen-bushaltestelle`
+    öffnet die Routenkarte mit Start. Handy 375×812: Vollbild, „bahnhof“ → Flug → Infokarte. Keine Warnungen oder
+    Fehler in der Konsole. Nachgebessert: (1) Die Haltestelle stand doppelt in der Suche (Plan und OSM) – der
+    OSM-Eintrag „Wandlitz, Gymnasium“ fällt in `tools/schulplan/places.ts` weg (`IN_PLAN`), 629 Orte. (2) Ein Link
+    nur mit Start (QR-Code) scrollt jetzt zur Routenkarte, damit auf dem Handy auch das Ziel-Feld sichtbar ist
+    (vorher lag es unter dem Bildschirmrand). Neu offen in 11: Gebäudenamen mit „???“.
 
 ## 11. Offene Fragen
 
@@ -897,6 +908,10 @@ Ablauf jeder Sitzung:
   an der Prenzlauer Chaussee zum Parkplatz); der Rest des Streifens bleibt offen.
 - **Tor am Langen Grund (Nordost):** Es folgt seit N1 genau der Einfahrt des Wirtschaftshofs (7,9 Einheiten breit) –
   stimmt die Breite vor Ort?
+- **Gebäudenamen mit „???“ (seit 08/2026 in `lib/school-map/data.ts`):** Die Gesamtumrisse heißen z. B.
+  „Haus 2 – ???“, „Feldschule – ???“, „Foyer - ???“, „Archiv - ???“ – so stehen sie auch in der Suche (z. B. bei
+  „aula“, „sekretariat“) und als Titel, wenn man ein ganzes Gebäude antippt. Sind das Platzhalter für Beinamen
+  (welche?) oder soll „– ???“ weg? Unverändert gelassen.
 - **Fußweg zur Schule (seit U3):** Der Link „Fußweg zur Schule“ führt zum Mittelpunkt des Geländes in OSM
   (52.75091° N, 13.46674° O); der Routendienst nimmt die nächste Straße. Welcher Eingang ist der Haupteingang für
   Besucher (Tor an der Prenzlauer Chaussee oder am Langen Grund)? Dann diesen Punkt als Ziel eintragen
@@ -1106,7 +1121,7 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
   `docs/schulplan/QR-LINKS.md`, „Stand der Karte“ (Lauf 2). links/rechts-Hinweise bewusst verschoben (siehe 13.5).
 - [x] U5 Stabilität aus der Recherche (13.5): Service Worker „Netz zuerst“, Firefox-Test (WebDriver BiDi,
   `tools/schulplan/firefox-test.mjs`), Messung der Hauptthread-Pausen (Protokoll 10.12.2026, Lauf 2).
-- [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
+- [x] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
 - Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der
   Umgebungskarte, Raum-Belegung/Stundenplan-Anbindung nur als Idee.
 

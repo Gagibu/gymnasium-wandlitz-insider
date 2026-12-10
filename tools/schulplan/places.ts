@@ -159,6 +159,8 @@ const d = (p: { lat: number; lon: number }): [number, number] => [Math.round((p.
 
 type Poi = [Kind, string, string, number, number, number]
 const pois: Poi[] = []
+// places the school map has itself (with its own search entry and as start of routes): left out here
+const IN_PLAN = new Set(["bus|Wandlitz, Gymnasium"])
 const seen: { kind: Kind; name: string; at: { lat: number; lon: number } }[] = []
 for (const e of raw.elements) {
   const t = e.tags
@@ -169,6 +171,7 @@ for (const e of raw.elements) {
   let name = t.name ?? t.brand ?? (t.operator && c.kind === "einrichtung" ? t.operator : null) ?? c.label
   // stations are called by their place in OSM ("Basdorf"): the search shows "Bahnhof Basdorf"
   if (c.kind === "bahn" && !/bahnhof/i.test(name)) name = `Bahnhof ${name}`
+  if (IN_PLAN.has(`${c.kind}|${name}`)) continue
   // the same thing twice (stop poles of both directions, station node and area, shop as node and building)
   const twin = seen.find((s) => s.kind === c.kind && s.name === name && metres(s.at, p) < (c.kind === "bus" || c.kind === "bahn" ? 300 : 60))
   if (twin) continue
