@@ -267,6 +267,7 @@ export class TileLayer {
   // the backdrop waits until the first view is complete, so it does not slow down the start
   private backdropOn = false
   private backdropTimer: number | null = null
+  private prefetched = new Set<string>()
 
   constructor(host: HTMLElement) {
     const failed = new Set<string>()
@@ -298,6 +299,33 @@ export class TileLayer {
     if (now - this.lastRefresh > REFRESH_THROTTLE_MS) this.refresh(false)
     if (this.settleTimer !== null) window.clearTimeout(this.settleTimer)
     this.settleTimer = window.setTimeout(() => this.refresh(true), REFRESH_SETTLE_MS)
+  }
+
+  /** a flight is about to end at `view`: fetch its tiles now, so they are there on arrival (the browser keeps them) */
+  prefetch(view: MapView, geometry: TileGeometry) {
+    if (!(geometry.unit > 0)) return
+    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
+    let z = idealLevel(view, geometry, dpr)
+    let range = visibleTiles(z, view, geometry)
+    while ((range.x1 - range.x0 + 1) * (range.y1 - range.y0 + 1) > MAX_TILES && z > TILE_SOURCE.minZoom) {
+      z -= 1
+      range = visibleTiles(z, view, geometry)
+    }
+    const levels: [number, typeof range][] = [[z, range]]
+    const zb = Math.max(TILE_SOURCE.minZoom, z - BACKDROP_STEPS)
+    if (this.backdropOn) levels.push([zb, visibleTiles(zb, view, geometry)])
+    for (const [lz, r] of levels)
+      for (let y = r.y0; y <= r.y1; y++)
+        for (let x = r.x0; x <= r.x1; x++) {
+          const url = TILE_SOURCE.url(lz, x, y)
+          if (this.prefetched.has(url)) continue
+          this.prefetched.add(url)
+          const img = new Image()
+          img.fetchPriority = "high"
+          img.src = url
+        }
+    // remember only the last few hundred
+    if (this.prefetched.size > 600) this.prefetched = new Set([...this.prefetched].slice(-300))
   }
 
   destroy() {

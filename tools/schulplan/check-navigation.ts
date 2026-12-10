@@ -2,14 +2,19 @@
 //   - every room can be reached from the foyer, every exit hangs on a free outdoor cell;
 //   - the level links join rooms on neighbouring levels that overlap;
 //   - no escape stair is part of the graph;
-//   - sample routes: found, plausible length, step-free ones without stairs, quick enough.
+//   - sample routes: found, plausible length, step-free ones without stairs, quick enough;
+//   - routes to places in Wandlitz (school plus the walking network from public/data/wandlitz-wege.json).
 // Rooms without a step-free way are listed for information. Exit code 1 on any error.
 
+import { readFileSync } from "node:fs"
 import { navGraph } from "../../lib/school-map/nav/graph"
 import { pointInPolygon } from "../../lib/school-map/nav/geometry"
 import { LEVEL_LINKS } from "../../lib/school-map/nav/links"
 import { findRoute } from "../../lib/school-map/nav/route"
+import { planRoute } from "../../lib/school-map/nav/outside"
+import { buildIndex, searchPlaces } from "../../lib/school-map/places"
 import { FLOOR_PLANS } from "../../lib/school-map/plan/index"
+import { placePointId } from "../../lib/school-map/route-points"
 
 const errors: string[] = []
 const t0 = performance.now()
@@ -138,16 +143,60 @@ for (const [from, to, accessible, lo, hi] of SAMPLES) {
 }
 const maxMs = Math.max(...times)
 
-console.log(
-  `Navigation: ${g.rooms.length} Räume, ${g.nodes.length} Wegpunkte, ${g.links.length} Ebenenwechsel, ${g.nodeExits.size} Ausgänge; ` +
-    `Aufbau ${buildMs.toFixed(0)} ms, Route bis ${maxMs.toFixed(0)} ms`
-)
-if (notStepFree.length)
-  console.log(`Ohne Treppen nicht erreichbar (${notStepFree.length}): ${notStepFree.map((r) => r.id).join(", ")}`)
-if (maxMs > 300) errors.push(`Routenberechnung zu langsam: ${maxMs.toFixed(0)} ms`)
-if (errors.length) {
-  console.log(`\nFehler (${errors.length}):`)
-  for (const e of errors) console.log(`  ${e}`)
-  process.exit(1)
+// routes to and from places in Wandlitz: the files the browser would fetch come from public/
+globalThis.fetch = (async (url: string) =>
+  ({ ok: true, json: async () => JSON.parse(readFileSync(`public${url}`, "utf8")) }) as Response) as typeof fetch
+const placeIndex = buildIndex(JSON.parse(readFileSync("public/data/wandlitz-orte.json", "utf8")))
+const placeId = (query: string) => {
+  const hit = searchPlaces(placeIndex, query, 1)[0]
+  if (!hit) throw new Error(`Ort „${query}“ nicht gefunden`)
+  return placePointId(hit.latLon, hit.name)
 }
-console.log("Navigation in Ordnung.")
+// [from, to, step-free, metres min, max]; places as search words
+const OUTSIDE: [string, string, boolean, number, number][] = [
+  ["h1-og-informatik", "@bahnhof wandlitz", false, 800, 1100],
+  ["@bahnhof wandlitzsee", "h2-og-aula", false, 700, 1000],
+  ["h5-eg-flur", "@edeka", false, 600, 900],
+  ["h1-og-informatik", "@bahnhof wandlitz", true, 800, 1200],
+  ["@bahnhof basdorf", "@bahnhof wandlitz", false, 3500, 5500],
+]
+async function outsideRoutes() {
+  const outsideTimes: number[] = []
+  for (const [a, b, accessible, lo, hi] of OUTSIDE) {
+    const from = a.startsWith("@") ? placeId(a.slice(1)) : a
+    const to = b.startsWith("@") ? placeId(b.slice(1)) : b
+    const name = `${a} → ${b}${accessible ? " (ohne Treppen)" : ""}`
+    const t = performance.now()
+    const r = await planRoute(from, to, { accessible })
+    outsideTimes.push(performance.now() - t)
+    if (!r.ok) {
+      errors.push(`Route ${name}: ${r.error}`)
+      continue
+    }
+    const { route } = r
+    if (route.metres < lo || route.metres > hi) errors.push(`Route ${name}: ${route.metres} m, erwartet ${lo}–${hi} m`)
+    if (accessible && route.steps.some((s) => s.kind === "treppe")) errors.push(`Route ${name} benutzt eine Treppe`)
+    if (!route.steps.some((s) => s.kind === "weg")) errors.push(`Route ${name}: keine Straßenabschnitte`)
+    if (route.steps[0].kind !== "start" || route.steps[route.steps.length - 1].kind !== "ziel") errors.push(`Route ${name}: Schritte ohne Start/Ziel`)
+  }
+  return outsideTimes
+}
+
+outsideRoutes().then((outsideTimes) => {
+  const outsideMs = Math.max(...outsideTimes.slice(1))
+  console.log(
+    `Navigation: ${g.rooms.length} Räume, ${g.nodes.length} Wegpunkte, ${g.links.length} Ebenenwechsel, ${g.nodeExits.size} Ausgänge; ` +
+      `Aufbau ${buildMs.toFixed(0)} ms, Route bis ${maxMs.toFixed(0)} ms; ` +
+      `${OUTSIDE.length} Routen nach Wandlitz, erste ${outsideTimes[0].toFixed(0)} ms (mit Laden), dann bis ${outsideMs.toFixed(0)} ms`
+  )
+  if (notStepFree.length)
+    console.log(`Ohne Treppen nicht erreichbar (${notStepFree.length}): ${notStepFree.map((r) => r.id).join(", ")}`)
+  if (maxMs > 300) errors.push(`Routenberechnung zu langsam: ${maxMs.toFixed(0)} ms`)
+  if (outsideMs > 400) errors.push(`Routen nach Wandlitz zu langsam: ${outsideMs.toFixed(0)} ms`)
+  if (errors.length) {
+    console.log(`\nFehler (${errors.length}):`)
+    for (const e of errors) console.log(`  ${e}`)
+    process.exit(1)
+  }
+  console.log("Navigation in Ordnung.")
+})

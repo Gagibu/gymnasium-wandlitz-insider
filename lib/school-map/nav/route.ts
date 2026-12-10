@@ -25,7 +25,8 @@ export interface RouteLeg {
 }
 
 export interface RouteStep {
-  kind: "start" | "treppe" | "aufzug" | "ausgang" | "eingang" | "tor" | "ziel"
+  // weg: a street or path of Wandlitz on the way to or from a place outside the school
+  kind: "start" | "treppe" | "aufzug" | "ausgang" | "eingang" | "tor" | "weg" | "ziel"
   title: string
   detail?: string
   // level on which the step happens (outdoor steps: the level the route came from) and where
@@ -57,6 +58,23 @@ export interface RouteOptions {
   accessible?: boolean
 }
 
+/** A route end given by raster cells, each with a cost to add (where the walking network of Wandlitz joins the
+ * school's raster, see outside.ts). */
+export interface CellEnd {
+  label: string
+  cells: Map<number, number>
+  // where the walk from the cells finally leads (the place): guides the search; every cost of a cell must be at least
+  // TOWARD_FACTOR × its straight distance to this point
+  toward?: Vec
+}
+
+/** lowest cost per unit anywhere (footpaths of the walking network): the straight distance times this is a lower
+ * bound of the remaining cost, so the search stays exact */
+export const TOWARD_FACTOR = 0.95
+
+/** a place of the map by id, or raster cells */
+export type RouteEnd = string | CellEnd
+
 // ---------- ends of a route ----------
 
 interface End {
@@ -70,6 +88,9 @@ interface End {
   // single point for the heuristic and the display
   point: Vec
   level: Floor
+  // raster ends: cost added when the route starts or ends in the cell
+  cellCost?: Map<number, number>
+  toward?: Vec
 }
 
 // "215 Fachraum Chemie"; names that already hold the number ("Unterrichtsraum 050") stay as they are
@@ -82,7 +103,14 @@ const roomLabel = (g: NavGraph, r: number) => {
 const withBuilding = (label: string, building: string) =>
   label.includes(building) ? label : label.endsWith(")") ? `${label.slice(0, -1)}, ${building})` : `${label} (${building})`
 
-function resolve(g: NavGraph, id: string, currentLevel: Floor): End | null {
+function resolve(g: NavGraph, end: RouteEnd, currentLevel: Floor): End | null {
+  if (typeof end !== "string") {
+    if (!end.cells.size) return null
+    let best = -1
+    for (const [c, cost] of end.cells) if (best < 0 || cost < end.cells.get(best)!) best = c
+    return { label: end.label, rooms: [], cells: [...end.cells.keys()], cellCost: end.cells, point: cellCenter(g.grid, best), level: currentLevel, toward: end.toward }
+  }
+  const id = end
   const b = buildingsById[id]
   const r = g.roomIndex.get(id)
   if (r !== undefined) {
@@ -202,14 +230,16 @@ const NB: [number, number, number][] = [
 
 const SOURCE = -2
 
-export function findRoute(fromId: string, toId: string, opts: RouteOptions = {}, currentLevel: Floor = 2): RouteResult {
+export function findRoute(fromEnd: RouteEnd, toEnd: RouteEnd, opts: RouteOptions = {}, currentLevel: Floor = 2): RouteResult {
   const g = navGraph()
   const accessible = Boolean(opts.accessible)
-  const from = resolve(g, fromId, currentLevel)
-  const to = resolve(g, toId, currentLevel)
+  const from = resolve(g, fromEnd, currentLevel)
+  const to = resolve(g, toEnd, currentLevel)
   if (!from) return { ok: false, error: "Für den Start lässt sich kein Weg berechnen." }
   if (!to) return { ok: false, error: "Für das Ziel lässt sich kein Weg berechnen." }
-  if (fromId === toId) return { ok: false, error: "Start und Ziel sind gleich." }
+  const fromId = typeof fromEnd === "string" ? fromEnd : ""
+  const toId = typeof toEnd === "string" ? toEnd : ""
+  if (fromId && fromId === toId) return { ok: false, error: "Start und Ziel sind gleich." }
 
   const nIn = g.nodes.length
   const { grid } = g
@@ -222,7 +252,8 @@ export function findRoute(fromId: string, toId: string, opts: RouteOptions = {},
   const heap = new Heap()
   const pos = (v: number): Vec => (v < nIn ? g.nodes[v].pos : cellCenter(grid, v - nIn))
   const single = !to.wholeBuilding && to.rooms.length === 1 && !to.cells.length
-  const h = (v: number) => (single && v !== T ? dist(pos(v), to.point) : 0)
+  const toward = to.toward
+  const h = (v: number) => (v === T ? 0 : single ? dist(pos(v), to.point) : toward ? TOWARD_FACTOR * dist(pos(v), toward) : 0)
   const relax = (v: number, nd: number, from: number) => {
     if (nd < d[v] - 1e-9) {
       d[v] = nd
@@ -250,7 +281,7 @@ export function findRoute(fromId: string, toId: string, opts: RouteOptions = {},
   } else {
     // outdoor: the area's representative cell, or for buildings without a plan every cell in front of them
     const cells = fromId.startsWith(OUTDOOR_ID_PREFIX) ? [cellAt(grid, from.point)] : from.cells
-    for (const c of cells) if (c >= 0) relax(nIn + c, 0, SOURCE)
+    for (const c of cells) if (c >= 0) relax(nIn + c, from.cellCost?.get(c) ?? 0, SOURCE)
   }
 
   while (heap.size) {
@@ -283,7 +314,7 @@ export function findRoute(fromId: string, toId: string, opts: RouteOptions = {},
       }
     } else {
       const c = v - nIn
-      if (targetCells.has(c)) relax(T, dv, v)
+      if (targetCells.has(c)) relax(T, dv + (to.cellCost?.get(c) ?? 0), v)
       const i = c % grid.w
       const j = (c - i) / grid.w
       const cc = grid.cost[c]

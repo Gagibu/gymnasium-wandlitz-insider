@@ -52,11 +52,12 @@ import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
-import { RouteLayer, RoutePlanner, formatDuration, routeKey, type RouteState } from "@/components/school-map-route"
+import { RouteLayer, RoutePlanner, RouteStepBar, formatDuration, routeKey, type RouteState } from "@/components/school-map-route"
 import type { Vec } from "@/lib/school-map/plan/types"
 import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
 import { TILE_ORIGIN, TileLayer, type TileGeometry } from "@/lib/school-map/tiles"
+import { isOutsidePoint, placePointId } from "@/lib/school-map/route-points"
 import { MapAttribution } from "@/components/school-map-attribution"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
@@ -117,8 +118,8 @@ export function SchoolMap() {
 
   // Route: Start, Ziel, ohne Treppen; das Ergebnis gehört zu einem Schlüssel aus diesen drei (veraltet = „wird berechnet“)
   const [isRouteOpen, setIsRouteOpen] = useState(false)
-  const [routeFrom, setRouteFrom] = useState<BuildingId | null>(null)
-  const [routeTo, setRouteTo] = useState<BuildingId | null>(null)
+  const [routeFrom, setRouteFrom] = useState<string | null>(null)
+  const [routeTo, setRouteTo] = useState<string | null>(null)
   const [stepFree, setStepFree] = useState(false)
   const [routeState, setRouteState] = useState<RouteState>(null)
   const [activeStep, setActiveStep] = useState<number | null>(null)
@@ -567,9 +568,12 @@ export function SchoolMap() {
       const size = containerRef.current?.clientWidth ?? 0
       if (!(unit > 0) || !(size > 0)) return commitView(to)
       const { frame, duration } = flight(viewRef.current, to, unit, size)
+      // die Kacheln am Ziel schon jetzt laden: sie kommen während des Flugs, statt danach schwarze Flächen zu lassen
+      const geometry = getTileGeometry()
+      if (geometry) tileLayerRef.current?.prefetch(to, geometry)
       animate(frame, duration)
     },
-    [animate, commitView, getUnit]
+    [animate, commitView, getUnit, getTileGeometry]
   )
 
   // zurück zur Standardansicht (wie vor dem Drehen/Verschieben); von weit draußen als Flug zur Schule
@@ -971,6 +975,8 @@ export function SchoolMap() {
         x: (rect.left + rect.right) / 2 - origin.x - (k * (x0 + x1)) / 2,
         y: (top + bottom) / 2 - origin.y - (k * (y0 + y1)) / 2,
       }
+      const geometry = getTileGeometry()
+      if (geometry) tileLayerRef.current?.prefetch({ rotation: from.rotation, zoom, pan: target }, geometry)
       animate(
         (t) => ({
           rotation: from.rotation,
@@ -980,7 +986,7 @@ export function SchoolMap() {
         450
       )
     },
-    [animate, getOrigin, getUnit, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight]
+    [animate, getOrigin, getUnit, getTileGeometry, isFullscreen, searchBottom, windowHeight, sheet.visibleHeight]
   )
   const fitPointsRef = useRef(fitPoints)
   useEffect(() => {
@@ -1003,16 +1009,32 @@ export function SchoolMap() {
     const timer = window.setTimeout(async () => {
       // ein Fehler im Navigationscode (Laden oder Rechnen) wird zur Meldung im Routenfeld, nicht zum Hänger
       let result: RouteResult
+      let note: string | undefined
       try {
         const nav = await import("@/lib/school-map/nav")
         if (cancelled) return
-        result = nav.findRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+        result = await nav.planRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+        // ohne Treppen unerreichbar: lieber den Weg mit Treppen zeigen als nichts
+        if (!result.ok && stepFree) {
+          const plain = await nav.planRoute(routeFrom, routeTo, {}, floorRef.current)
+          if (plain.ok) {
+            result = plain
+            note = "Ohne Treppen gibt es keinen Weg zwischen diesen Orten – diese Route nutzt Treppen."
+          }
+        }
       } catch (error) {
         console.error("Navigation:", error)
-        result = { ok: false, error: "Die Route konnte nicht berechnet werden." }
+        // nach einer Veröffentlichung fehlen alte Programmteile: dann hilft nur Neuladen
+        const stale = error instanceof Error && /chunk|import|fetch|module/i.test(`${error.name} ${error.message}`)
+        result = {
+          ok: false,
+          error: stale
+            ? "Die Navigation konnte nicht geladen werden – bitte lade die Seite neu."
+            : "Die Route konnte nicht berechnet werden.",
+        }
       }
       if (cancelled) return
-      setRouteState({ key: routeKey(routeFrom, routeTo, stepFree), result })
+      setRouteState({ key: routeKey(routeFrom, routeTo, stepFree), result, note })
       setActiveStep(null)
       if (result.ok) {
         showLevel(result.route.startLevel)
@@ -1034,7 +1056,7 @@ export function SchoolMap() {
   useEffect(() => {
     const read = () => {
       const params = new URLSearchParams(window.location.search)
-      const valid = (id: string | null) => (id && buildingsById[id] ? (id as BuildingId) : null)
+      const valid = (id: string | null) => (id && (buildingsById[id] || isOutsidePoint(id)) ? id : null)
       const from = valid(params.get("von"))
       const to = valid(params.get("nach"))
       if (!from && !to) return
@@ -1065,8 +1087,9 @@ export function SchoolMap() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href)
   }, [isRouteOpen, routeFrom, routeTo, stepFree])
 
-  const openRoute = useCallback((role: "from" | "to", id: BuildingId) => {
+  const openRoute = useCallback((role: "from" | "to", id: string) => {
     setIsRouteOpen(true)
+    setPlace(null)
     if (role === "to") {
       setRouteTo(id)
       setRouteFrom((prev) => (prev === id ? null : prev))
@@ -1083,7 +1106,7 @@ export function SchoolMap() {
     setActiveStep(null)
   }, [])
 
-  const handleRouteChange = useCallback((from: BuildingId | null, to: BuildingId | null) => {
+  const handleRouteChange = useCallback((from: string | null, to: string | null) => {
     setRouteFrom(from)
     setRouteTo(to)
   }, [])
@@ -1384,9 +1407,9 @@ export function SchoolMap() {
                     />
                   </g>
                 )}
-                {route && scale >= 1 && (
+                {route && (
                   <g ref={routeRef}>
-                    <RouteLayer route={route} floor={floor} rotation={rotation} />
+                    <RouteLayer route={route} floor={floor} rotation={rotation} activeStep={activeStep} />
                   </g>
                 )}
                 <g ref={markersRef}>
@@ -1518,6 +1541,18 @@ export function SchoolMap() {
               </span>
             </button>
           </div>
+
+          {route && (
+            <RouteStepBar
+              route={route}
+              activeStep={activeStep}
+              onStep={handleStep}
+              className={cn(
+                "absolute z-20",
+                isFullscreen ? "left-3 right-14 top-[4.25rem] md:left-4 md:right-16 md:top-[4.75rem] md:max-w-md" : "left-1 right-11 top-1 md:left-5 md:right-14 md:top-5 md:max-w-md"
+              )}
+            />
+          )}
 
           <div
             className={cn(
@@ -1709,12 +1744,14 @@ export function SchoolMap() {
                 floor={floor}
                 selected={selected}
                 activeStep={activeStep}
+                places={placeIndex}
+                onNeedPlaces={ensurePlaces}
                 onChange={handleRouteChange}
                 onAccessibleChange={setStepFree}
                 onStep={handleStep}
               />
             ) : place ? (
-              <PlaceDetails place={place} stand={placeIndex?.stand ?? null} />
+              <PlaceDetails place={place} stand={placeIndex?.stand ?? null} onRoute={(role) => openRoute(role, placePointId(place.latLon, place.name))} />
             ) : selected && selectedDetails ? (
               <SelectionDetails
                 building={buildingsById[selected]}
@@ -1763,6 +1800,8 @@ export function SchoolMap() {
                 floor={floor}
                 selected={selected}
                 activeStep={activeStep}
+                places={placeIndex}
+                onNeedPlaces={ensurePlaces}
                 onChange={handleRouteChange}
                 onAccessibleChange={setStepFree}
                 onStep={handleStep}
@@ -1785,7 +1824,7 @@ export function SchoolMap() {
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <PlaceDetails place={place} stand={placeIndex?.stand ?? null} />
+            <PlaceDetails place={place} stand={placeIndex?.stand ?? null} onRoute={(role) => openRoute(role, placePointId(place.latLon, place.name))} />
           </div>
         ) : selected && selectedDetails ? (
           <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">

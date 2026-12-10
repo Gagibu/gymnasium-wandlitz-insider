@@ -180,10 +180,6 @@ export function searchPlaces(index: PlaceIndex, rawQuery: string, limit = 8): Pl
   return out
 }
 
-/** link: walking route from the place to the school on openstreetmap.org */
-export const osmRouteUrl = (from: Vec, to: Vec = SCHOOL_LAT_LON) =>
-  `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${from[0].toFixed(5)}%2C${from[1].toFixed(5)}%3B${to[0].toFixed(5)}%2C${to[1].toFixed(5)}`
-
 /** link: the place on openstreetmap.org */
 export const osmMapUrl = ([lat, lon]: Vec, zoom = 18) =>
   `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=${zoom}/${lat.toFixed(5)}/${lon.toFixed(5)}`
