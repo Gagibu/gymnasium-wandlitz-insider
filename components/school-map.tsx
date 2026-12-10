@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 
 import {
   DEFAULT_VIEWPORT_HEIGHT,
+  MAP_STAND,
   MAX_ZOOM,
   MIN_ZOOM,
   NORTH_UP_ROTATION,
@@ -1718,11 +1719,16 @@ export function SchoolMap() {
                 badge
               />
             ) : (
-              <p className="leading-relaxed text-muted-foreground">
-                Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus oder nutze
-                die Suche, um Details anzuzeigen. Ziehe diese Leiste nach oben, um mehr Platz für die
-                Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt.
-              </p>
+              <>
+                <p className="leading-relaxed text-muted-foreground">
+                  Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus oder nutze
+                  die Suche, um Details anzuzeigen. Ziehe diese Leiste nach oben, um mehr Platz für die
+                  Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt.
+                </p>
+                <p className="mt-3 text-xs text-muted-foreground/80">
+                  Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
+                </p>
+              </>
             )}
           </div>
           </>
@@ -1799,6 +1805,9 @@ export function SchoolMap() {
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">
             <p className="text-muted-foreground">
               Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus, um Details anzuzeigen.
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground/80">
+              Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
             </p>
           </div>
         )}

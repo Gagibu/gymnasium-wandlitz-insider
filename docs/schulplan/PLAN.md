@@ -165,6 +165,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
 - Nach jeder Änderung an Plänen, Umrissen oder Außenanlagen `npm run check:schulplan` laufen lassen; neue Befunde
   beheben oder – nur wenn gewollt – mit Begründung in `EXCEPTIONS` eintragen.
+- Bei inhaltlichen Kartenänderungen `MAP_STAND` in `lib/school-map/constants.ts` nachziehen; meldet die Prüfung eine
+  veraltete QR-Linkliste, `npx jiti tools/schulplan/qr-links.ts` ausführen (seit 10.12.2026).
 
 ## 8. Meilensteine / Checkliste
 
@@ -842,6 +844,15 @@ Ablauf jeder Sitzung:
     als Außenfläche mit H-Schild, Suchwörter bus/haltestelle, als Start/Ziel einer Route. **Wegbeschreibung:** neuer
     Schritt „Durch das Tor … aufs Schulgelände/hinaus“, wo die Route den Zaun quert (Symbol Zaun); Prüfungen dazu in
     `check-navigation.ts`.
+- 10.12.2026, Lauf 2 (ab 03:33): Haltestelle und Tor-Schritte im Browser geprüft (Route Haltestelle → Foyer 131 m,
+  Schritt „Durch das Tor an der Prenzlauer Chaussee (Süd) aufs Schulgelände“ mit Zaun-Symbol); Start- und Zielfläche
+  stehen nicht mehr in „über …“. **QR-Linkliste** `docs/schulplan/QR-LINKS.md`, erzeugt von
+  `tools/schulplan/qr-links.ts` aus den Kartendaten: 20 Räume mit Tür ins Freie, 15 Treppenhäuser/Aufzüge,
+  Haltestelle und 3 Parkplätze, je mit Link `…/schulplan?von=<Kennung>` (Adresse
+  gymnasium-wandlitz-insider.vercel.app aus Startseite/Impressum); `check:schulplan` prüft mit `--check`, dass die
+  Liste aktuell ist und jede Kennung gilt. Unter den „Eingängen“ sind auch Nebeneingänge (Lager, Bühne,
+  Sporthallen-Nebenräume) – welche Türen Schilder bekommen, entscheidet die Schule. **Stand der Karte** (10.12.2026,
+  Quellen) unter dem Platzhalter der Leiste bzw. der Karte.
 
 ## 11. Offene Fragen
 
@@ -1073,10 +1084,9 @@ aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
   `tools/schulplan/`), Suche erweitert (Schule zuerst), Auswahl fliegt hin, Infokarte mit Adresse und Link „Route in
   OpenStreetMap“; Navigation zur Schule von außen nur als externer Link.
   (Vorgezogen in Lauf 1, siehe Protokoll 10.12.2026.)
-- [ ] U4 Ausgewählte Verbesserungen aus der Recherche (13.5). Teilweise erledigt in Lauf 1 (Protokoll 10.12.2026):
-  Tore/Straßen gegen DOP20 + OSM geprüft, Bushaltestelle als Fläche und Routenstart, Tor-Schritte in der
-  Wegbeschreibung. Offen: QR-Linkliste, links/rechts-Hinweise, „Stand der Karte“; Haltestelle im Browser noch nicht
-  angesehen (nur Prüfskripte).
+- [x] U4 Ausgewählte Verbesserungen aus der Recherche (13.5): Tore/Straßen gegen DOP20 + OSM geprüft,
+  Bushaltestelle als Fläche und Routenstart, Tor-Schritte in der Wegbeschreibung (Lauf 1); QR-Linkliste
+  `docs/schulplan/QR-LINKS.md`, „Stand der Karte“ (Lauf 2). links/rechts-Hinweise bewusst verschoben (siehe 13.5).
 - [ ] U5 Stabilität aus der Recherche (13.5): z. B. Fehlergrenze um die Karte, Gesten-Grenzfälle, Messung.
 - [ ] U6 Gesamtabnahme (alle Ebenen, Zoom, Suche, Navigation, Umgebung), Protokoll, Zusammenfassung.
 - Reserve, falls Zeit bleibt: Barrierefreiheit der Bedienung (Tastatur, Screenreader), Standort per GPS auf der
@@ -1087,7 +1097,7 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
 → U4/U5 = Vorschlag für Lauf 2.
 
 **Verbesserungen am Plan**
-1. **„Hier bin ich“ per Link/QR-Code** (hoch, ✓ teilweise, Rest → U4): Wegweiser-Systeme setzen den Startpunkt ohne
+1. **„Hier bin ich“ per Link/QR-Code** (hoch, ✓ seit U4: `docs/schulplan/QR-LINKS.md`): Wegweiser-Systeme setzen den Startpunkt ohne
    GPS über QR-Codes an Eingängen und Knotenpunkten [1][2]. Der Link `?von=<Raum>` öffnet die Routenleiste mit Start;
    Knopf „Teilen“ in der Routenleiste (Web Share API, sonst Link kopieren) ist da. Fehlt: eine Liste fertiger Links
    für Eingänge/Treppenhäuser in `docs/schulplan/` (QR-Codes erzeugt die Schule mit einem beliebigen Generator).
@@ -1096,7 +1106,9 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
    `lib/school-map/search.ts`: Synonymtabelle, Tippfehler (1 Fehler ab 4, 2 ab 8 Buchstaben, nur wenn sonst nichts
    passt), eigener Raumname vor dem Gebäudenamen, Feuerlöscher/Brandmelder nur nach vorn, wenn nach ihnen gesucht wird.
    → U3: dieselbe Bewertung für die Orte aus OpenStreetMap, Schule immer zuerst.
-3. **Wegbeschreibung in Einzelschritten mit Richtung** (mittel, → U4 falls Zeit): Die W3C-Hinweise zur kognitiven
+3. **Wegbeschreibung in Einzelschritten mit Richtung** (mittel, ✓ teilweise: Tor-Schritte und „über …“-Landmarken;
+   links/rechts verschoben – die Wege laufen als kürzeste Linien durch die Raum-Umrisse, ihre Knicke sind keine echten
+   Entscheidungspunkte, an Türen ginge es fast immer „geradeaus“; Hinweise wären oft irreführend): Die W3C-Hinweise zur kognitiven
    Barrierefreiheit empfehlen einzelne Handlungsschritte, wenig auf einmal und mehrere Formen (Text + Karte) [3]. Text
    und Karte gibt es; ergänzen: „links/rechts“ aus dem Winkel der Route an Türen und Treppen, Landmarken („am Ende des
    Flurs“).
@@ -1107,7 +1119,8 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
    öffentlichen Karte nur verallgemeinert [6]. Bei uns z. B. Brandmeldezentrale, Heizung, Technik, Archiv – in Suche
    und Navigation ausblenden? (Entscheidung der Schule.)
 6. **Pflege bei Umbau/Umzug** (mittel, ✓ teilweise): Karten müssen bei Umbau und Umzügen nachgezogen werden [2].
-   `npm run check:schulplan` prüft Geometrie und Navigation; ergänzen: „Stand der Karte“ in der Legende/Details.
+   `npm run check:schulplan` prüft Geometrie und Navigation; ✓ „Stand der Karte“ in der Leiste ohne Auswahl
+   (`MAP_STAND`), Regel in 7.
 7. Ideen: Raumbelegung/Vertretungsplan anbinden, Kiosk-Ansicht im Foyer, Route drucken.
 
 **Stabilität**

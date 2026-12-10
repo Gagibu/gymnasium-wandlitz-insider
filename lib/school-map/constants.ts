@@ -33,3 +33,10 @@ export const MAP_SCALE = { labels: 1.2, pin: 0.4 } as const
 export type MapScale = 0 | 1 | 2
 export const mapScale = (pxPerUnit: number): MapScale =>
   pxPerUnit >= MAP_SCALE.labels ? 2 : pxPerUnit >= MAP_SCALE.pin ? 1 : 0
+
+// Stand der Karte (in der Leiste ohne Auswahl angezeigt): bei jeder inhaltlichen Änderung an Räumen oder Außenanlagen
+// nachziehen (Regel in docs/schulplan/PLAN.md, §7)
+export const MAP_STAND = {
+  date: "10.12.2026",
+  sources: "Flucht- und Raumplänen, Fotos, dem Luftbild (DOP20) und der Skizze der Schule",
+} as const

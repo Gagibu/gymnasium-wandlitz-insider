@@ -472,7 +472,8 @@ function describe(
         resetThrough()
       }
       const a = g.grid.area[v - nIn]
-      if (a >= 0) {
+      // start and destination areas are named by their own steps
+      if (a >= 0 && g.outdoorNames[a].id !== fromId && g.outdoorNames[a].id !== toId) {
         note(g.outdoorNames[a].id, g.outdoorNames[a].name)
         lastBuilding = ""
       }
