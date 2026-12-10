@@ -1000,6 +1000,12 @@ export function SchoolMap() {
     setSelected((prev) => (prev && !buildingsById[prev].floors[level].clickable ? null : prev))
   }, [])
 
+  // Routenplaner offen: Graph und Wegenetz schon im Hintergrund vorbereiten, während Start und Ziel gewählt werden
+  useEffect(() => {
+    if (!isRouteOpen) return
+    import("@/lib/school-map/nav/client").then((m) => m.warmRoutes(), () => {})
+  }, [isRouteOpen])
+
   // Route berechnen: der Navigationsgraph wird erst beim ersten Bedarf geladen und aufgebaut. Danach die Startebene
   // zeigen und die ganze Route ins Bild holen.
   const currentRouteKey = routeKey(routeFrom, routeTo, stepFree)
@@ -1011,12 +1017,13 @@ export function SchoolMap() {
       let result: RouteResult
       let note: string | undefined
       try {
-        const nav = await import("@/lib/school-map/nav")
+        // im Web Worker: die Karte bleibt beweglich, während Graph und Route entstehen
+        const { planRouteAsync } = await import("@/lib/school-map/nav/client")
         if (cancelled) return
-        result = await nav.planRoute(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
+        result = await planRouteAsync(routeFrom, routeTo, { accessible: stepFree }, floorRef.current)
         // ohne Treppen unerreichbar: lieber den Weg mit Treppen zeigen als nichts
-        if (!result.ok && stepFree) {
-          const plain = await nav.planRoute(routeFrom, routeTo, {}, floorRef.current)
+        if (!result.ok && stepFree && !cancelled) {
+          const plain = await planRouteAsync(routeFrom, routeTo, {}, floorRef.current)
           if (plain.ok) {
             result = plain
             note = "Ohne Treppen gibt es keinen Weg zwischen diesen Orten – diese Route nutzt Treppen."
