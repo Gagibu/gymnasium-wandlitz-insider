@@ -5,10 +5,10 @@ import { SiteNavigation } from "@/components/site-navigation"
 
 export default function ComingSoonPage() {
   return (
-    <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+    <main className="min-h-page bg-background flex flex-col items-center px-4">
       <SiteNavigation />
       {/* Decorative diagonal lines */}
-      <div className="fixed left-8 top-1/2 -translate-y-1/2 hidden md:block">
+      <div className="fixed left-[calc(2rem+var(--app-bar-left,0px))] top-1/2 -translate-y-1/2 hidden md:block">
         <svg
           width="60"
           height="300"
@@ -30,7 +30,7 @@ export default function ComingSoonPage() {
         </svg>
       </div>
 
-      <div className="max-w-2xl w-full text-center space-y-8">
+      <div className="max-w-2xl w-full text-center space-y-8 my-auto pt-16 pb-8">
         {/* Logo / Brand */}
         <div className="flex items-center justify-center gap-3 mb-12">
           <span className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
@@ -74,7 +74,7 @@ export default function ComingSoonPage() {
       </div>
 
       {/* Footer */}
-      <footer className="absolute bottom-8 text-center space-y-2">
+      <footer className="pb-8 text-center space-y-2">
         <p className="text-muted-foreground text-xs">
           &copy; {new Date().getFullYear()} Gymnasium Wandlitz Insider
         </p>

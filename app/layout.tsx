@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { ServiceWorker } from '@/components/service-worker'
+import { DESIGN_SCRIPT } from '@/lib/design'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -56,9 +58,13 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de">
+    <html lang="de" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: DESIGN_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased">
         {children}
+        <ServiceWorker />
         <Analytics />
         <SpeedInsights />
       </body>

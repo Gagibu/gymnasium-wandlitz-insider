@@ -34,7 +34,7 @@ export function LoginForm() {
       
       // On successful login, redirect to dashboard or home
       router.push("/")
-    } catch (err) {
+    } catch {
       setError("Anmeldung fehlgeschlagen. Bitte versuche es später erneut.")
     } finally {
       setIsLoading(false)
