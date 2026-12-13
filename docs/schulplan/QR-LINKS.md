@@ -26,8 +26,9 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | Bühne | Haus 2 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-og-buehne |  |
 | Flur | Haus 3 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h3-flur |  |
 | 155 Fachraum Musik | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-musik |  |
-| Flur | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-flur | 4 Außentüren |
+| Flur | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-flur | 2 Außentüren |
 | Theaterraum | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-theaterraum |  |
+| Überdachter Eingang | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-eingang |  |
 | Flur | Mensa | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=essen-flur |  |
 | Speisesaal | Mensa | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=essen-speisesaal | 6 Außentüren |
 | Nebenraum (Zugang von außen) | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-nebenraum-1 |  |
@@ -52,7 +53,9 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | Treppenhaus Ost | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-treppe-ost |  |
 | Aufzug Süd | Haus 2 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-og-aufzug | Aufzug |
 | Treppenraum | Haus 2 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-og-treppenraum |  |
+| Verbindungsgang zu Haus 2 | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-verbindungsgang |  |
 | Treppenhaus | Haus 5 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-og-treppenhaus |  |
+| Verbindungsgang zu Haus 2 | Haus 5 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-og-verbindungsgang |  |
 | Treppe (Fluchtweg) | Verbinder | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=vb-ug-treppe |  |
 
 ## Ankommen: Bushaltestelle und Parkplätze

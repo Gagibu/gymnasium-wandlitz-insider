@@ -113,6 +113,8 @@ const SAMPLES: [string, string, boolean, number, number][] = [
   ["h2-ug-windfang", "h2-eg-unterricht-3", false, 10, 40],
   ["h5-eg-verbindungsgang", "h5-og-wc-2", false, 15, 60],
   ["h2-og-unterricht-4", "h5-og-flur", false, 20, 70],
+  // the staircase in the connecting corridor of Haus 5
+  ["h5-eg-verbindungsgang", "h5-og-verbindungsgang", false, 2, 10],
 ]
 // routes between outside and inside the fence name the gate they pass
 const GATE_SAMPLES: [string, string, string][] = [

@@ -8,7 +8,6 @@
 // - Außentreppe West at Haus 1 (EG ↔ OG) and the exterior stair at the Aula (Haus 2 OG): escape stairs, only for
 //   emergencies (`emergency` in the plans; user, 09.12.2026);
 // - "Aufgang Boden" (Haus 1 OG) and "Bodenzug" (Haus 2 OG): lead to the attic;
-// - the steps in the connecting corridor of Haus 5 (EG and OG): split level within one level, with a ramp beside them;
 // - the steps in the heating room of the Verbinder UG and the stage steps in the Aula.
 
 export interface LevelLink {
@@ -32,6 +31,9 @@ export const LEVEL_LINKS: LevelLink[] = [
   { kind: "treppe", lower: "h2-ug-treppe", upper: "h2-eg-treppe-ost" },
   // Haus 5: Treppe im Flur hinauf ins Treppenhaus des OG
   { kind: "treppe", lower: "h5-eg-flur", upper: "h5-og-treppenhaus" },
+  // Verbindungsgang Haus 5 ↔ Haus 2: volle Geschosstreppe (Pläne 2024 und 2026, 23 Steigungen); die Rampe daneben
+  // gleicht im OG den Höhenunterschied zwischen den beiden Häusern aus
+  { kind: "treppe", lower: "h5-eg-verbindungsgang", upper: "h5-og-verbindungsgang" },
   // Aufzug Nord (Foyer): alle drei Ebenen
   { kind: "aufzug", lower: "h1-ug-aufzug", upper: "h2-eg-aufzug-foyer" },
   { kind: "aufzug", lower: "h2-eg-aufzug-foyer", upper: "h1-og-aufzug" },
@@ -60,7 +62,6 @@ export const NAV_PASSAGES: { a: string; b: string; steps?: true; note: string }[
 // Rooms with steps inside one level and no ramp beside them: step-free routes do not walk through them (they can
 // still start or end there). Stairwells are not listed: their landings are level, the flights are the LEVEL_LINKS.
 export const STEP_ROOMS: { id: string; note: string }[] = [
-  { id: "h5-eg-verbindungsgang", note: "zwei kurze Läufe (Höhenversatz zu Haus 2)" },
   { id: "vb-ug-heizung", note: "Treppe vom Podest hinunter in die Heizung" },
   { id: "h2-og-buehne", note: "Stufen vor der Bühnenmitte und an der Hintertür" },
 ]

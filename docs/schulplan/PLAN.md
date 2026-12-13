@@ -28,10 +28,10 @@ Alle Fotos liegen sortiert in `C:\Users\Enduser\Downloads\takeout-1-001\` (Zuord
 | 02_Haus2 | UG 2011, EG 2011 + 2026 (3 Pläne), OG 2011 | `Haus2_EG-Ebene2_…_2026_Plan1v3.jpg`, `…_2026_Plan3v3.jpg` (Sporttrakt-Flur), `Haus2_OG-Ebene3_…_Plan3v3.jpg` / `…_Plan1v3_Foto2.jpg`, `Haus2_UG-Ebene1_…_Foto2.webp` |
 | 03_Haus3 | EG (= Ebene 1) 2014 | `Haus3_EG-Ebene1_…_Plan2v2.jpg` |
 | 04_Haus4_Feldschule | EG (= Ebene 2) | `Haus4_EG-Ebene2_Fluchtplan.jpg` |
-| 05_Haus5 | EG 2026 | `Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg` |
+| 05_Haus5 | EG 2026 | `Haus5_EG-Ebene2_Fluchtplan_2026_Plan1v2.jpg`; OG 2026 (Plan 1 und 2) hat der Nutzer im Chat geschickt |
 | 06_Sporttrakt_kleine_Turnhalle | EG 2011 + 2026 | `Sporttrakt_EG-Ebene2_Fluchtplan_2026.jpg`, `…_2011_Foto2.jpg` |
 | 07_Sporthalle_Neubau | Neubau-Sporthalle 2022 | `Sporthalle-Neubau_EG_Fluchtplan_2022_Foto2.jpg` |
-| 08_Erweiterung_2024 | Erweiterungsbau (SSB, 04.2024) EG Plan 1+2, OG Plan 5 | Lage auf dem Gelände noch klären (siehe 11) |
+| 08_Erweiterung_2024 | Haus 5 (Erweiterungsbau, SSB, 04.2024) EG Plan 1+2, OG Plan 5 | `Erweiterung_EG_Fluchtplan_2024_Plan2.jpg`, `Erweiterung_OG_Fluchtplan_2024_Plan5.jpg` (je mit Ausschnitten) |
 | 09_Verbinder | Verbinder UG (= Ebene 1) 2011 | `Verbinder_UG-Ebene1_…_Foto2.webp` |
 
 Weitere Grundlage: die Gebäudeumrisse in `lib/school-map/data.ts` stammen aus der Original-Vektorgrafik
@@ -62,7 +62,8 @@ rot = Bewuchs). Sie sind schärfer als das DOP20 und wurden über die DOP-Aussch
 
 ## 4. Design-System (verbindlich für alle Gebäude)
 
-Maßstab: 1 Karteneinheit ≈ 1 m. Alle Maße unten in Karteneinheiten. Gezoomt, verschoben und gedreht wird per
+Maßstab: 1 Karteneinheit = 1,302 m (gemessen 10.12.2026, siehe `lib/school-map/geo.ts`). Alle Maße unten und in den
+Grundrissdateien in Karteneinheiten; ältere Protokolleinträge schreiben dafür „m“. Gezoomt, verschoben und gedreht wird per
 CSS-Transform (`translate(pan) rotate(Drehung) scale(zoom)`, Zoom 0,5–5); Linien in Karteneinheiten wachsen also
 mit, wie bei einem echten Bauplan. Zentrale Werte stehen in `lib/school-map/plan/style.ts` – **nur dort ändern**.
 
@@ -922,18 +923,39 @@ Ablauf jeder Sitzung:
     jede Route startet dort, nach 2 min ohne Berührung zurück auf Anfang. `&gross=1`: Schrift und Knöpfe 125 %.
     Geprüft bei 375×812, 1024×768, 1600×900 und 1920×1080.
 
+- 13.12.2026 (Auftrag: „baue anhand aller Bilder … den Schulplan nochmal neu … vergleiche Gebäude für Gebäude …
+  korrigiere alles sehr genau“): **Alle Gebäude unabhängig neu vermessen und mit der Karte verglichen.**
+  Verfahren je Gebäude: alle Fotos (Fluchtpläne, Chat-Bilder, Skizze) über die Außenecken perspektivisch entzerrt und
+  auf den Umriss gelegt, Wände/Türen/Treppen/Schilder neu ausgemessen, erst danach mit der Plandatei verglichen und
+  jeden Unterschied am Foto nachgeprüft. Reihenfolge bei Widersprüchen: Aussage des Nutzers → neuester Fluchtplan →
+  Umriss/Luftbild → ältere Pläne → Schätzung. Maße in Karteneinheiten.
+  - **Haus 5 (EG, OG, Verbindungsgang):** Im EG lagen vier Innenwände 0,5–1,1 zu weit nordöstlich; jetzt stehen die
+    Wände beider Geschosse übereinander (fünf Fotos auf rund 0,1 gleich). Eingang EG: nur eine zweiflügelige Haustür
+    bei x 57,83, der Platz davor ist außen und überdacht (neuer Raum `h5-eg-eingang`); die zweite Außentür gab es auf
+    keinem Plan. Flurtüren beider Geschosse an die richtige Stelle mit richtiger Aufschlagseite; neue Tür DS-Sammlung ↔
+    Theaterraum; im OG Türen statt Öffnungen am WC barrierefrei und zu Haus 2. WC-Namen im EG waren vertauscht
+    (Schlüssel gleich). Haupttreppe mit zwei Läufen und Podest. Treppe im Verbindungsgang: nach beiden Plänen eine
+    volle Geschosstreppe EG ↔ OG (2024: 23 Steigungen, Haupttreppe 25; die Rampe im OG gleicht die zwei Steigungen
+    aus) – jetzt ein Ebenenwechsel in `nav/links.ts`, der Gang im EG ist stufenlos.
+
 ## 11. Offene Fragen
 
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
 - **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
 - **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
 - **Haus 5:** Wie verteilen sich die Nummern 150–152 / 250–252 auf die Ostseite (je Etage nur zwei Räume)?
-- **Haus 5 OG** (Nutzer klärt das): Neben Plan 2 von 2026 hängt ein Türschild „25… Reinigu…“ – welcher Raum ist das,
-  und haben die beiden Unterrichtsräume Nummern (250–252)? Ist die Heizung etwa 1,3 m breit (Plan 2026) oder 1,8 m?
+- **Haus 5 OG** (Nutzer klärt das): Neben Plan 2 von 2026 hängt ein Türschild „25… Reinigu…“ (nach dem Standortpunkt
+  wahrscheinlich die Tür „Elektro“) – wie lautet es ganz, und haben die beiden Unterrichtsräume Nummern (250–252)?
+  Ist die Heizung etwa 1,5 m breit (Plan 2026) oder 1,9 m (2024, so gezeichnet)?
+- **Haus 5, Verbindungsgang:** Führt die Treppe im Gang vom EG ins OG? (Beide Pläne sprechen klar dafür, so gezeichnet
+  und seit 13.12.2026 von der Wegsuche benutzt.)
+- **Haus 5 OG, Lehrerzimmer:** Kommt man vom Flur zuerst ins Lehrerzimmer (Plan 2024, so gezeichnet) oder in die
+  Teeküche (Plan 2026, Trennwand dort rund 1,8 m näher an der Informatik)? **Sammlung:** Sitzen die Türbänder auf der
+  Seite zu Haus 2 (2024, so gezeichnet) oder zum Treppenhaus (2026)?
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
 
 ### Weitere offene Punkte
-- **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt 1,6 m)?
+- **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt rund 2,1 m = 1,6 Einheiten)?
 - **Haus 1 UG:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst ist auch dem Nutzer unbekannt;
   er bleibt ohne Raum.
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
@@ -965,10 +987,10 @@ Ablauf jeder Sitzung:
     Routen von der Sporthalle zur Cafeteria nehmen)? Falls nicht: Türen mit `emergency: true` markieren.
   - Ist das Treppenhaus in Haus 1 OG zum Flur hin offen (im Plan keine Tür)?
   - Auf welcher Seite haben die Aufzüge ihre Türen (angenommen: zur längsten Wand am Flur/Foyer/Treppenraum)?
-  - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG) oder im Verbindungsgang Haus 5 EG? Ohne
-    Rampe sind WC Damen und Putzmittelraum im UG sowie der Weg Haus 2 ↔ Haus 5 innen nicht stufenlos.
-  - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus, Haus 5 EG
-    Flurstich ↔ Verbindungsgang, Haus 5 OG Flur ↔ Verbindungsgang. Sind dort Türen, die verschlossen sind?
+  - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG)? Ohne Rampe sind WC Damen und Putzmittelraum
+    im UG nicht stufenlos. (Im Verbindungsgang Haus 5 EG gibt es keinen Höhenversatz, siehe Protokoll 13.12.2026.)
+  - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus. Ist dort eine Tür,
+    die verschlossen ist? (Haus 5 Flur ↔ Verbindungsgang ist nach allen Plänen offen.)
 
 ### Geklärt (Antworten des Nutzers vom 09.12.2026)
 - Sporttrakt: Der überdachte Gang auf Ebene 1 als Dachfläche und der Sporttrakt im OG in der Größe von `haus25` passen.
