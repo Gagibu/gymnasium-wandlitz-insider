@@ -945,6 +945,13 @@ Ablauf jeder Sitzung:
     jetzt offen gezeichnet statt mit Wand (Stufen-Durchgänge aus `NAV_PASSAGES` bleiben für stufenlose Wege gesperrt,
     `graph.ts`). Außentreppe am Kelleranbau mit Podest. Raumnummern 004–006, 008, 012, 014, 015 aus der isometrischen
     Übersicht (gleiche Reihenfolge der Räume).
+  - **Haus 2 EG mit Foyer, Sporttrakt, kleiner Turnhalle:** Der Flügel hing am falschen Punkt (Ostwand des Foyers statt
+    seiner eigenen Außenwände); elf Querwände und ihre Türen lagen 0,2–0,55 zu weit östlich, die Wand WC Damen ↔
+    Lehrmittel 0,74 zu weit westlich (Türkante statt Wand). Treppenraum: beide Läufe ganz gezeichnet, steigen nach
+    Süden, mit Wänden daneben und Abstellraum; Treppenhaus Ost als L-Treppe aus dem UG; Foyertreppe 3,5 lang. Vorflur
+    zum Sporttrakt steht 0,7 weiter vor als der Flur; Halle ↔ Geräteräume in der Flucht der Flurwand, Hallentür
+    zweiflügelig, Turnhalle ohne Fenster; Brandabschnitte im Flur, Pfeiler am überdachten Gang. Aufzugstüren im Foyer
+    nach den Plänen von 2026 (Westseite). Schilder auf die Geräte gesetzt.
 
 ## 11. Offene Fragen
 
@@ -964,6 +971,8 @@ Ablauf jeder Sitzung:
 
 ### Weitere offene Punkte
 - **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt rund 2,1 m = 1,6 Einheiten)?
+- **Haus 2 EG, Tür zum Verbindungsgang (Haus 5):** Auf welcher Seite sitzen die Türbänder? Der Plan von Haus 2 zeichnet
+  sie im Norden, der von Haus 5 im Süden (beide Juli 2026; gezeichnet wie auf dem von Haus 5).
 - **Haus 1 UG:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst ist auch dem Nutzer unbekannt;
   er bleibt ohne Raum.
 - **Haus 1 UG, Raumnummern:** Stimmen 004 und 005 (Vorbereitung Kunst), 006 (Server), 008 (Hausmeister), 012
@@ -997,7 +1006,8 @@ Ablauf jeder Sitzung:
     Notausgänge im Alltag benutzt werden (z. B. der Westausgang von Haus 3 mit der Außentreppe am Notausgang, den
     Routen von der Sporthalle zur Cafeteria nehmen)? Falls nicht: Türen mit `emergency: true` markieren.
   - Ist das Treppenhaus in Haus 1 OG zum Flur hin offen (im Plan keine Tür)?
-  - Auf welcher Seite haben die Aufzüge ihre Türen (angenommen: zur längsten Wand am Flur/Foyer/Treppenraum)?
+  - Aufzüge im OG: Auf welcher Seite haben sie ihre Türen (angenommen: zur längsten Wand am Flur/Treppenraum)? Im UG und
+    EG liegen sie auf der Westseite zum Gang bzw. Foyer (Pläne 2026).
   - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG)? Ohne Rampe sind WC Damen und Putzmittelraum
     im UG nicht stufenlos. (Im Verbindungsgang Haus 5 EG gibt es keinen Höhenversatz, siehe Protokoll 13.12.2026.)
   - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus. Ist dort eine Tür,
