@@ -323,6 +323,9 @@ function build(): NavGraph {
   const roomAt = (floor: Floor, p: Vec) => rooms.findIndex((r) => r.floor === floor && pointInPolygon(p, r.poly))
   const inEmergency = (floor: Floor, p: Vec) => emergencyPolys.some((e) => e.floor === floor && pointInPolygon(p, e.poly))
 
+  // an opening with steps in it is listed in NAV_PASSAGES (below), where step-free routes do not use it
+  const stepPassages = new Set(NAV_PASSAGES.filter((p) => p.steps).flatMap((p) => [`${p.a}|${p.b}`, `${p.b}|${p.a}`]))
+
   // doors and openings
   const exits: { node: number; out: Vec }[] = []
   for (const plan of FLOOR_PLANS) {
@@ -341,7 +344,7 @@ function build(): NavGraph {
       const r1 = roomAt(plan.floor, p1)
       const r2 = roomAt(plan.floor, p2)
       if (r1 >= 0 && r2 >= 0) {
-        if (r1 === r2) continue
+        if (r1 === r2 || stepPassages.has(`${rooms[r1].id}|${rooms[r2].id}`)) continue
         connect(addNode({ pos: p1, room: r1, kind: "tuer" }), addNode({ pos: p2, room: r2, kind: "tuer" }), 2 * DOOR_INSET, "tuer")
       } else if (r1 >= 0 || r2 >= 0) {
         const inner = r1 >= 0 ? p1 : p2

@@ -16,9 +16,9 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | --- | --- | --- | --- | --- |
 | Windfang (Eingang) | Feldschule | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=fs-eg-windfang | 2 Außentüren |
 | 002 Cafeteria | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-cafeteria |  |
+| 012 Vorbereitung/Sammlung | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-vorb-sammlung |  |
 | Flur Ost | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-flur-ost |  |
 | Lager | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-lager | 2 Außentüren |
-| Vorbereitung/Sammlung | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-vorb-sammlung |  |
 | Windfang (Ausgang) | Haus 2 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-ug-windfang |  |
 | 145 Kleine Turnhalle | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-turnhalle | 2 Außentüren |
 | Flur Sporttrakt | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-flur-sporttrakt | 2 Außentüren |

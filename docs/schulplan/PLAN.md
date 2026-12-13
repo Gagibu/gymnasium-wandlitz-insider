@@ -937,6 +937,14 @@ Ablauf jeder Sitzung:
     (Schlüssel gleich). Haupttreppe mit zwei Läufen und Podest. Treppe im Verbindungsgang: nach beiden Plänen eine
     volle Geschosstreppe EG ↔ OG (2024: 23 Steigungen, Haupttreppe 25; die Rampe im OG gleicht die zwei Steigungen
     aus) – jetzt ein Ebenenwechsel in `nav/links.ts`, der Gang im EG ist stufenlos.
+  - **Haus 1 UG:** Wände im Westteil bis 0,2 verschoben, Flurtür des Flurs West bei x 21,8 mit der Nische der Halle
+    davor, Südwand von Küche/Speiseraum bei y 5,19, alle Doppeltüren (Gang und drei Nordausgänge) auf 0,1 genau.
+    Kiosktür an die Stelle aus dem Plan von 2026 (neben der Umkleide; zur Halle hin, wie vom Nutzer bestätigt). Neu:
+    Tür Umkleide ↔ WC, WC-Kabinen in allen drei WCs, Stufen am Ausgang Ost, Aufzugtür zum Gang, Pfeiler, Mauerstücke.
+    Gang unter dem Foyer: Treppe beginnt auf der Verbinder-Seite (y −6,4), daneben drei Stufen nach Süden hinauf –
+    jetzt offen gezeichnet statt mit Wand (Stufen-Durchgänge aus `NAV_PASSAGES` bleiben für stufenlose Wege gesperrt,
+    `graph.ts`). Außentreppe am Kelleranbau mit Podest. Raumnummern 004–006, 008, 012, 014, 015 aus der isometrischen
+    Übersicht (gleiche Reihenfolge der Räume).
 
 ## 11. Offene Fragen
 
@@ -958,6 +966,9 @@ Ablauf jeder Sitzung:
 - **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt rund 2,1 m = 1,6 Einheiten)?
 - **Haus 1 UG:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst ist auch dem Nutzer unbekannt;
   er bleibt ohne Raum.
+- **Haus 1 UG, Raumnummern:** Stimmen 004 und 005 (Vorbereitung Kunst), 006 (Server), 008 (Hausmeister), 012
+  (Vorb./Sammlung), 014 (Küche) und 015 (Speiseraum)? Gehören 007 zum HAR-Elektro, 017 zum WC, 019 zur Umkleide und 020
+  zum Kiosk (aus der Übersicht nicht sicher, darum nicht eingetragen)?
 - **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
   Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
