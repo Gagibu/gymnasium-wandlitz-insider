@@ -1,6 +1,6 @@
 import type { BuildingData, Floor } from "../types"
 import { PLAN_STYLE as S } from "./style"
-import type { FloorPlan, Frame, PlanRoom, RoomKind, Vec } from "./types"
+import type { FloorPlan, Frame, PlanRoom, PlanStair, RoomKind, Vec } from "./types"
 
 export interface PlanLabel {
   x: number
@@ -90,14 +90,24 @@ function inside(p: Vec, poly: Vec[]) {
   return hit
 }
 
-// Largest axis-aligned rectangle inside a rectilinear polygon (grid of its own coordinates),
+type Box = { x1: number; y1: number; x2: number; y2: number }
+
+// prefer roomy boxes over long thin strips
+const roominess = (w: number, h: number) => w * h * Math.min(w, h)
+
+// Best axis-aligned rectangle inside a rectilinear polygon (grid of its own coordinates),
 // so labels of L- or T-shaped rooms land in the room's main part instead of its bbox centre.
-export function labelBox(poly: Vec[]) {
-  const xs = [...new Set(poly.map((p) => p[0]))].sort((a, b) => a - b)
-  const ys = [...new Set(poly.map((p) => p[1]))].sort((a, b) => a - b)
-  const cell = xs.slice(0, -1).map((x, i) => ys.slice(0, -1).map((y, j) => inside([(x + xs[i + 1]) / 2, (y + ys[j + 1]) / 2], poly)))
-  let best = bbox(poly)
-  let bestArea = -1
+// `blocked`: rectangles the box must not cover (stairs); `score` rates a box by its width and height.
+export function labelBox(poly: Vec[], blocked: PlanStair["rect"][] = [], score = roominess): Box {
+  const grid = (own: number[], lo: number, hi: number, extra: number[]) =>
+    [...new Set([...own, ...extra.filter((v) => v > lo && v < hi)])].sort((a, b) => a - b)
+  const all = bbox(poly)
+  const xs = grid(poly.map((p) => p[0]), all.x1, all.x2, blocked.flatMap((r) => [r[0], r[2]]))
+  const ys = grid(poly.map((p) => p[1]), all.y1, all.y2, blocked.flatMap((r) => [r[1], r[3]]))
+  const free = (p: Vec) => inside(p, poly) && !blocked.some((r) => p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3])
+  const cell = xs.slice(0, -1).map((x, i) => ys.slice(0, -1).map((y, j) => free([(x + xs[i + 1]) / 2, (y + ys[j + 1]) / 2])))
+  let best = all
+  let bestScore = -1
   for (let i0 = 0; i0 < xs.length - 1; i0++)
     for (let i1 = i0 + 1; i1 < xs.length; i1++)
       for (let j0 = 0; j0 < ys.length - 1; j0++)
@@ -105,12 +115,9 @@ export function labelBox(poly: Vec[]) {
           let ok = true
           for (let i = i0; i < i1 && ok; i++) for (let j = j0; j < j1 && ok; j++) ok = cell[i][j]
           if (!ok) continue
-          const w = xs[i1] - xs[i0]
-          const h = ys[j1] - ys[j0]
-          // prefer roomy boxes over long thin strips
-          const score = w * h * Math.min(w, h)
-          if (score > bestArea) {
-            bestArea = score
+          const s = score(xs[i1] - xs[i0], ys[j1] - ys[j0])
+          if (s > bestScore) {
+            bestScore = s
             best = { x1: xs[i0], y1: ys[j0], x2: xs[i1], y2: ys[j1] }
           }
         }
@@ -423,18 +430,34 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
     ...plan.rooms.filter((r) => r.kind !== "aufzug"),
     ...(plan.voids ?? []).flatMap((v) => (v.label ? [{ poly: v.poly, label: v.label, name: v.label, number: undefined }] : [])),
   ]
+  const stairs = (plan.stairs ?? []).map((s) => s.rect)
+  const isVertical = (w: number, h: number) => h > w * 1.25
   for (const room of labelled) {
-    const b = labelBox(room.poly)
-    const w = b.x2 - b.x1
-    const h = b.y2 - b.y1
-    const vertical = h > w * 1.25
-    const along = vertical ? h : w
-    const across = vertical ? w : h
     const text = room.label ?? room.name
     const lines = room.number ? [text, room.number] : [text]
     const longest = Math.max(...lines.map((l) => l.length))
-    const size = Math.min(S.label.maxSize, (along * 0.88) / (longest * S.label.charWidth), (across * 0.8) / (lines.length * 1.25))
+    const sizeIn = (w: number, h: number) => {
+      const [along, across] = isVertical(w, h) ? [h, w] : [w, h]
+      return Math.min(S.label.maxSize, (along * 0.88) / (longest * S.label.charWidth), (across * 0.8) / (lines.length * 1.25))
+    }
+    const boxSize = (b: Box) => sizeIn(b.x2 - b.x1, b.y2 - b.y1)
+    const coversStairs = (b: Box) => {
+      const size = boxSize(b)
+      const along = (longest * size * S.label.charWidth) / 2
+      const across = (lines.length * size * 1.25) / 2
+      const [dx, dy] = isVertical(b.x2 - b.x1, b.y2 - b.y1) ? [across, along] : [along, across]
+      const [cx, cy] = [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2]
+      return stairs.some((r) => cx + dx > r[0] && cx - dx < r[2] && cy + dy > r[1] && cy - dy < r[3])
+    }
+    let b = labelBox(room.poly)
+    // a name that would lie across stairs moves next to them, if it stays readable there
+    if (coversStairs(b)) {
+      const beside = labelBox(room.poly, stairs, (w, h) => sizeIn(w, h) * 1e6 + roominess(w, h))
+      if (boxSize(beside) >= S.label.minSizeBeside) b = beside
+    }
+    const size = boxSize(b)
     if (size < S.label.minSize) continue
+    const vertical = isVertical(b.x2 - b.x1, b.y2 - b.y1)
     const [x, y] = toMap(f, [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2])
     let angle = f.angle + (vertical ? -90 : 0)
     while (angle > 90) angle -= 180

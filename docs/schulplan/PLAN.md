@@ -952,6 +952,8 @@ Ablauf jeder Sitzung:
     zum Sporttrakt steht 0,7 weiter vor als der Flur; Halle ↔ Geräteräume in der Flucht der Flurwand, Hallentür
     zweiflügelig, Turnhalle ohne Fenster; Brandabschnitte im Flur, Pfeiler am überdachten Gang. Aufzugstüren im Foyer
     nach den Plänen von 2026 (Westseite). Schilder auf die Geräte gesetzt.
+  - **Beschriftungen:** Ein Raumname, der quer über einer Treppe läge, rückt daneben (`labelBox` mit `blocked`), solange
+    er dort mindestens 0,45 groß bleibt (`minSizeBeside`); das betraf elf Namen, z. B. „Verbindungsgang“.
 
 ## 11. Offene Fragen
 

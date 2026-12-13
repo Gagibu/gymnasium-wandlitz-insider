@@ -18,7 +18,8 @@ export const PLAN_STYLE = {
   partitionDash: "0.35 0.25",
   hatchSpacing: 0.45,
   safetyIconSize: 0.8,
-  label: { maxSize: 0.9, minSize: 0.35, charWidth: 0.58 },
+  // minSizeBeside: smallest size at which a name moves next to the stairs instead of lying across them
+  label: { maxSize: 0.9, minSize: 0.35, minSizeBeside: 0.45, charWidth: 0.58 },
 } as const
 
 // thresholds in screen pixels per map unit (zoom × px per unit at zoom 1): the plans show what can be read on this
