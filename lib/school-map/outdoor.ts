@@ -185,7 +185,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     // Westrand 12/2026 an den Weg vor der Stirnseite von Haus 3 gelegt; nach der Verkleinerung von Haus 3 (Luftbild)
     // an seiner Südwand und am Heckenstreifen neben der Treppe an der Südwestecke (bis an den Weg)
     poly: [
-      [74.85, 11.92], [81.8, 20.4], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41], [63.37, 35.42], [57.51, 40.22], [48.38, 29.07], [49.31, 28.31], [51.52, 31.02],
+      [75.567, 11.341], [82.509, 19.822], [80.72, 21.21], [79.19, 19.35], [72.85, 24.54], [74.37, 26.41], [63.37, 35.42], [57.51, 40.22], [48.38, 29.07], [49.31, 28.31], [51.52, 31.02],
     ],
     labelAt: [66, 24.5],
   },
@@ -197,9 +197,9 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     kind: "hof",
     description:
       "Eingefasster Bereich nördlich des Vorraums der Mensa mit Tür zum Speisesaal; im Sommer wird hier draußen gegessen.",
-    // Mensa-Plan (lokal x 26,65–30,52, y 18,07–21,94 im CAMPUS_FRAME) auf die Karte umgerechnet
-    // Ecke am WC-Trakt von Haus 3 ausgespart (Haus 3 nach dem Luftbild 12/2026)
-    poly: [[77.42, 10.47], [78.44, 9.64], [77.68, 8.71], [79.6, 7.14], [82.07, 10.16], [79.13, 12.56]],
+    // Mensa-Plan (lokal x 26,65–30,52, y 17,53–21,94 im CAMPUS_FRAME) auf die Karte umgerechnet; Ecke am WC-Trakt von
+    // Haus 3 ausgespart (Wände von Haus 3, Gang und Vorraum 12/2026 nach den Fluchtplänen und dem Luftbild)
+    poly: [[77.083, 10.099], [78.12, 9.25], [77.68, 8.71], [79.6, 7.14], [82.389, 10.55], [79.433, 12.97]],
   },
   {
     id: "wirtschaftshof",
@@ -260,7 +260,7 @@ export const OUTDOOR_AREAS: OutdoorArea[] = [
     // an der neuen (kleineren) Nordwand von Haus 3 und bis an den Weg vor seiner Stirnseite (Beet x 30,15–34,5)
     poly: [
       [35.2, 9.65], [89.2, -4.27], [88.79, -5.64], [100.07, -9.0], [99.4, -5.0], [97.6, 3.0], [96.6, 6.4], [94.5, 4.5],
-      [91.0, 0.0], [88.8, -1.0], [86.71, 0.14], [79.07, 6.39], [79.63, 7.11], [77.68, 8.71], [73.08, 3.1], [58.34, 15.17], [54.64, 10.64], [42.78, 20.34], [46.27, 24.6], [42.9, 27.35], [33.59, 15.98],
+      [91.0, 0.0], [88.8, -1.0], [86.71, 0.14], [79.07, 6.39], [79.63, 7.11], [77.68, 8.71], [73.08, 3.1], [58.676, 14.893], [54.971, 10.367], [42.78, 20.34], [46.27, 24.6], [42.9, 27.35], [33.59, 15.98],
       [33.4, 13.0],
     ],
   },
