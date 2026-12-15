@@ -44,7 +44,6 @@ interface Exception {
 
 // Paths may end under yards, parking areas and stairs: the areas are drawn on top and cover the path ends.
 const EXCEPTIONS: Exception[] = [
-  { code: "G", ids: ["h1-ug"], near: [73, 34.8], reason: "0,75 breiter Schacht ohne Raum zwischen Werkstatt, HAR-Elektro und Kunst (Fluchtplan)" },
   { code: "D", ids: ["foyer"], near: [91.8, 25.5], reason: "grauer Foyer-Umriss im OG liegt genau unter der Außenwand von Haus 1" },
   { code: "F", ids: ["weg-sporthalle-hof1", "schulhof"], near: [66, 48.9], reason: "Knick und Wegende unter dem Schulhof" },
   { code: "F", ids: ["weg-sporthalle-hof1", "treppe-h3-stirnseite"], reason: "die Außentreppe an der Stirnseite von Haus 3 liegt im Weg" },

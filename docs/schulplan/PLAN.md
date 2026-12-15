@@ -259,10 +259,11 @@ Ablauf jeder Sitzung:
   Browser-Tipp: Karte per JS verschieben (mousedown/mousemove/mouseup auf dem SVG) und per WheelEvent zoomen;
   der Screenshot zeigt nur einen Ausschnitt der Seite (Faktor ≈ 1,36 zwischen CSS-Pixeln und Screenshot).
 - 05.12.2026: M5–M8 fertig (nicht committet).
-  - M5 `plans/haus1-eg.ts`: Anker x 330→0, 372→1,65, 750→14,23, 945→22,43, 1105→29,06, 1448→42,08;
+  - M5 `plans/haus1-eg.ts` (Westwand seit 13.12.2026 bei x 0, siehe Protokoll): Anker x 330→0, 372→1,65, 750→14,23, 945→22,43, 1105→29,06, 1448→42,08;
     y 283→12,74, 340→10,33, 604→0. Die Eingangshalle bleibt Teil von `haus2-eg.ts` (keine doppelten Türen).
   - M6 `plans/haus2-og.ts`: Wandlagen aus den früher übernommenen Vektor-Räumen (lokale Bounding-Boxen),
-    Namen/Türen nach Fotos. Bühne an der Stirnseite der Aula geschätzt (B −40,3 … −37,66). Alte Räume
+    Namen/Türen nach Fotos. Bühne an der Stirnseite der Aula geschätzt (B −40,3 … −37,66; seit 13.12.2026 nach Plan 3
+    vermessen: Aula bis −39,80, Bühne bis zur Hallenwand −43,14). Alte Räume
     `haus2Raum*`/`haus2Treppe*` und `haus2-decor.ts` entfernt.
   - M7 `plans/feldschule-eg.ts` mit eigenem `FELDSCHULE_FRAME` (Winkel −129,3°): Wandlagen und Nummern aus
     der Vektorgrafik, Türbögen der alten Zeichnung als Türen übernommen, Windfang nach Foto. Alte
@@ -385,7 +386,7 @@ Ablauf jeder Sitzung:
   - **M9 Haus 1 UG** (`plans/haus1-ug.ts`, ersetzt auf Ebene 1 `haus1`, `Foyer2`, `L1oB`). Der Plan hängt um 180°
     gedreht. Lage aus drei Merkmalen: Gang mit Treppenräumen = Umriss `Foyer2`, Fachraum Musik = Vorbau von Haus 1
     (x 14,23–22,43, 2,4 m nach Norden), Cafeteria-Ausgänge = Anschluss des Gangs zu Haus 3. Westlich von Haus 1 ein
-    Kelleranbau (Lagerräume, x −5,68 … 1,65) mit Außentreppe – auch die isometrische Übersicht zeigt das UG dort länger.
+    Kelleranbau (Lagerräume, x −5,68 … 1,65; seit 13.12.2026 x −7,33 … 0) mit Außentreppe – auch die isometrische Übersicht zeigt das UG dort länger.
     Der Ostteil (ab x 33,94) ist auf dem Foto abgeschnitten → „Untergeschoss Ost (ohne Plan)“. Nur Cafeteria 002 hat
     eine Nummer (Etagentafel); die isometrischen Nummern 004–020 ließen sich nicht sicher zuordnen.
   - **M10 Verbinder UG** (`plans/verbinder-ug.ts`, ersetzt `Archiv`): Archiv 1–4, Heizung, Fluchttreppe, Vorraum, Flur,
@@ -482,7 +483,8 @@ Ablauf jeder Sitzung:
     OG: südlicher Aufzug (nur Ebene 1–2) mündet in die offene Westhälfte von 222, Osthälfte = Raum der Stille; die
     Treppe Ost gibt es im OG nicht mehr (halbhohe Mauer, Luftraum); Aula nach …_Plan3v3_Ausschnitt_Aula.jpg:
     Außentreppe und Notausgang weiter nördlich (Podest y −37,8 … −36,34), Bühnenstufen, Seitentür, Hintertür mit
-    Stufen, Bühnenkante als dünne Linie.
+    Stufen, Bühnenkante als dünne Linie. (Überholt: seit 13.12.2026 liegen Aula-Südwand, Notausgang und Podest
+    rund 2 weiter südlich, siehe Protokoll vom 13.12.2026.)
   - Haus 5: Theaterraum mit Bühne (EG), DS-Sammlung mit Kostümen; OG: Sofaecke „Temu-Sofa“, Lehrerzimmer mit
     Teeküche, Luftraum statt Nebenraum, mobile Trennwand Gruppen-/Konferenzraum. Feldschule: mobile Trennwand 050/051.
   - Verbinder UG nach …_Ausschnitt.jpg: Zugang zur Heizung über Tür und Podest am Nordende des Fluchtwegs (offen in
@@ -539,7 +541,8 @@ Ablauf jeder Sitzung:
     schlagen in den Nebenraum auf; WC 3 liegt weiter westlich (nach Foto 3, auf dem Ausschnitt ohne Türblatt).
   - Ohne Änderung geprüft: Haus 1 UG, Haus 2 EG (Flügel, Foyer, Westeingang), Haus 5 EG/OG, Mensa, Verbinder UG.
 - 08.12.2026: M18g Treppen.
-  - Außentreppe West an Haus 1: Sie liegt jetzt außerhalb des Gebäudes (x −0,3–1,65 vor der Westwand); der Umriss
+  - Außentreppe West an Haus 1: Sie liegt jetzt außerhalb des Gebäudes (x −0,3–1,65 vor der Westwand; seit 13.12.2026
+    x −2,13 … 0, Westwand bei x 0); der Umriss
     von Haus 1 EG/OG endet an der Westwand. Räume mit `outside: true` (neuer Gebäudestil „exterior“) werden mit
     dünner Kante und heller Tönung statt mit Wänden gezeichnet, ohne Fenster. EG: Podest am Ausgang, ein paar Stufen
     nach Süden ins Freie, zwei Läufe nach Norden hinauf; OG: Podest und die zwei Läufe hinunter.
@@ -954,6 +957,38 @@ Ablauf jeder Sitzung:
     nach den Plänen von 2026 (Westseite). Schilder auf die Geräte gesetzt.
   - **Beschriftungen:** Ein Raumname, der quer über einer Treppe läge, rückt daneben (`labelBox` mit `blocked`), solange
     er dort mindestens 0,45 groß bleibt (`minSizeBeside`); das betraf elf Namen, z. B. „Verbindungsgang“.
+  - **Haus 3 mit Gang zu Haus 1 und Mensa:** Querwände neu ausgemessen (bis 1,4 daneben, z. B. Wand 047/048 jetzt bei
+    x 9,33), Türnischen von 047–049, Stufe im Umriss bei x 14,4, WC-Streifen endet bei y 1,1. Gang zu Haus 1: linke
+    Wand bei x −0,92 statt 0, Rampen als Linien, am Podest (y 5,75–7,39) Doppeltüren links ins Freie und rechts in den
+    Mensa-Flur; die Quertür bei y 7,01 gibt es nicht, am Gangende nur eine Öffnung. Westausgang zweiflügelig, WC-Trennwände
+    und Kabinen. Schilder an die Stellen der Pläne: drei Feuerlöscher, drei Brandmelder (vorher vier Brandmelder, zwei
+    Feuerlöscher). Mensa: Nordwand des Vorraums bei y 17,53 statt 18,07, Band der Hoftür, fünfter Flügel zur Terrasse,
+    Terrassenkante bis x 42,75 mit zwei Blöcken, Öffnung vom Mensa-Flur zum Gang. Garten, Essbereich im Freien und Rasen
+    am Langen Grund an die neuen Wände gelegt (`outdoor.ts`).
+  - **Haus 1, Westwand und EG/OG:** Die Westwand steht bei x 0, nicht bei 1,65 (Luftbild: Dachkante bei x ≈ 0, Terrasse
+    des Kelleranbaus bis x −7,2; UG-Plan P11 und P26 im einheitlichen Maßstab; Schacht und Wände stehen in UG, EG und OG
+    übereinander). Der Westteil des UG war um 12 % gestaucht: x 1,65 … 14,23 jetzt 0 … 14,23, der Kelleranbau reicht
+    von x −7,33 bis 0. Außentreppe West in EG und OG gleich groß (x −2,13 … 0, y 5,33 … 10,51; Plan 2012: 2,13 m breit),
+    Läufe mit Richtung; sie steht auf der Terrasse über dem Kelleranbau. EG: Trennwände, Türen und Schilder westlich des
+    Vorbaus neu vermessen (0,2–1,6 daneben), verglaste Wand am Foyer bei x 21,85, dreiläufige Foyertreppe, Türen 104 und
+    118 mit Band im Osten. Das Zeichen im Physikraum ist nach der Legende von 2011 eine Löschdecke (als Feuerlöscher
+    eingetragen; `h1-eg-brandmelder-4` heißt jetzt `h1-eg-feuerloescher-5`, nirgends verlinkt). OG: Wände der Nordreihe
+    bei x 2,35 · 7,23 · 9,15, der Südreihe bei 7,23 · 14,23 · 22,43; das Treppenhaus reicht wie das Foyer von der Glaswand
+    21,85 bis 28,91; „Flur West“ (Schlüssel `flur` bleibt) und neuer Raum `flur-ost` mit dem Gang zum Aufzug; Sammlung
+    Chemie mit abgeschrägter Ecke und Tür in der Schräge, Aufzugtür, 14 Türen neu vermessen, Treppe und Aufgang Boden mit
+    Läufen, sechs Schilder verschoben (IDs bleiben). Der massive Schacht zwischen Werkstatt/HAR-Elektro und Kunst ist in
+    allen drei Geschossen als Aussparung gezeichnet.
+  - **Haus 2 OG mit Aula und Bühne:** Der Aula-Flügel war 2,8 zu kurz. Die Rückwand der Bühne ist die Wand der kleinen
+    Turnhalle bei y −43,14 (wie `data.ts` und das EG; Plan 3 von 2011 hat längs und quer denselben Maßstab, Vektorgrafik
+    und Luftbild zeigen dasselbe). Aula bis y −39,80, dahinter die Bühne mit einem Gang an der Ostwand; Notausgang,
+    Außentreppe (16 Auftritte) und Podest rund 2 weiter südlich. Die Hintertür der Bühne ist nur Notausgang
+    (`emergency`; vorher führte die Route Aula → Basketballplatz 37 m direkt aus dem OG hinaus, jetzt 63 m über die
+    Treppe). Westwand von Flur und Treppenraum bei x 22,70 wie im EG (vorher 23,39). Aula-Eingang: zwei ungleiche
+    Doppeltüren an einem Pfeiler, in Fluchtrichtung; die Techniktür schlug falsch herum auf. Neu: vier Stufen vom Podest
+    vor der Aula zum Flur (in `STEP_ROOMS`, stufenlose Wege meiden sie), Laufrichtungen, Brüstungen, Wandstummel der
+    Brandabschnitte im Flur, Aufzugstür, gewendelte Treppe im Bodenzugang. Die halbhohe Mauer im früheren Treppenraum
+    Ost steht bei y −17,1 statt −17,86 (vermessen an der orangen Linie des Nutzers in Bild 034 vom 07.12.). Schilder nach
+    den Plänen von 2011, zwei Brandmelder ergänzt; Tür 228 nach dem Plan von 2026.
 
 ## 11. Offene Fragen
 
@@ -970,13 +1005,33 @@ Ablauf jeder Sitzung:
   Teeküche (Plan 2026, Trennwand dort rund 1,8 m näher an der Informatik)? **Sammlung:** Sitzen die Türbänder auf der
   Seite zu Haus 2 (2024, so gezeichnet) oder zum Treppenhaus (2026)?
 - **Haus 3:** 048 als „Raum mit Bühne“ und 049 als Lehrerzimmer (früher Kostüme) bestätigen.
+- **Haus 3, Gang zu Haus 1:** Gibt es die Tür vom Podest in den Mensa-Flur, und ist sie im Alltag offen? (Plan 2014
+  zeigt sie, so gezeichnet; die Wegsuche nutzt sie, Haus 3 → Speisesaal 47 statt 61 m. Falls zu: in `haus3.ts` die zwei
+  Türen bei x −2,83 und in `essenraum.ts` die Öffnung entfernen.) Ist die Tür links am Podest ins Freie ein Notausgang?
+- **Haus 2 OG:** Steht die halbhohe Mauer etwa in der Mitte des früheren Treppenhauses Ost? Gibt es die Rauchschutztür im
+  Flur bei 232/233 noch (Plan 2011; im EG seit 2026 nicht mehr)? Was liegt hinter der Hintertür der Bühne, kommt man
+  von dort ins Freie (jetzt nur Notausgang)? Ist die Aula ohne Stufen erreichbar (Rampe, Treppenlift)? Sonst führt kein
+  stufenloser Weg hinein (vier Stufen vom Flur hinunter zum Podest vor der Aula).
 
 ### Weitere offene Punkte
 - **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt rund 2,1 m = 1,6 Einheiten)?
+- **Lage von Haus 3:** Drei Quellen sprechen dafür, dass Haus 3 rund 0,7–1,0 m weiter von Haus 1 entfernt liegt (im
+  Luftbild liegen alle Traufen versetzt; der Gang zu Haus 1 ist im Plan von 2014 12,1 m lang, im SSB-Plan 11,3–11,9 m, in
+  der Karte 10,96 m). Die Größe stimmt auf ±0,3 m. Unverändert gelassen, weil Gang, Mensa und Außenanlagen mitwandern
+  müssten.
+- **Mensa-Flur:** Doppelte Querlinie mit Stütze bei y 13,55–13,8 (Höhe der Terrassenkante) – Stufe, Fuge oder Glaswand?
+  Nicht gezeichnet. Die zwei Blöcke an der Terrassenkante: Stufen oder Sitzblöcke? (dünn gezeichnet)
+- **Haus 2 OG, Ostwand des Aula-Flügels:** Umriss bei x 27,94, die Fotos zeigen 27,3–27,55. `data.ts` und das EG haben
+  denselben Wert, ändern nur gemeinsam. Schornstein in 220 und WC-Trennwände im OG nicht gezeichnet.
 - **Haus 2 EG, Tür zum Verbindungsgang (Haus 5):** Auf welcher Seite sitzen die Türbänder? Der Plan von Haus 2 zeichnet
   sie im Norden, der von Haus 5 im Süden (beide Juli 2026; gezeichnet wie auf dem von Haus 5).
-- **Haus 1 UG:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst ist auch dem Nutzer unbekannt;
-  er bleibt ohne Raum.
+- **Haus 1, Schacht:** Der 0,75 m breite Schacht zwischen Werkstatt, HAR-Elektro und Kunst (auch dem Nutzer unbekannt)
+  geht nach den Plänen massiv durch alle drei Geschosse, vermutlich ein Schornstein; als Aussparung ohne Raum gezeichnet.
+- **Haus 1 OG:** Aufzug und Gang zum Aufzug zeichnet der Plan von 2026 0,35–0,5 m weiter östlich; beibehalten, weil der
+  EG-Plan 2012 und der OG-Plan 2011 (vor dem Aufzugeinbau) zum Umriss passen. Raumnummern im OG: Die Etagentafel nennt
+  201–207, die isometrische Übersicht 203–215 – welche gelten?
+- **Haus 1 EG:** Hängt im Physikraum ein Feuerlöscher oder eine Löschdecke (Plan 2011: Löschdecke; als Feuerlöscher
+  gezeichnet, ein eigenes Zeichen fehlt)? Wohin schlägt die Tür zur Außentreppe West auf (nicht gezeichnet)?
 - **Haus 1 UG, Raumnummern:** Stimmen 004 und 005 (Vorbereitung Kunst), 006 (Server), 008 (Hausmeister), 012
   (Vorb./Sammlung), 014 (Küche) und 015 (Speiseraum)? Gehören 007 zum HAR-Elektro, 017 zum WC, 019 zur Umkleide und 020
   zum Kiosk (aus der Übersicht nicht sicher, darum nicht eingetragen)?
@@ -1007,7 +1062,8 @@ Ablauf jeder Sitzung:
   - Nur die zwei Fluchttreppen (Außentreppe West an Haus 1, Außentreppe an der Aula) sind gesperrt. Dürfen andere
     Notausgänge im Alltag benutzt werden (z. B. der Westausgang von Haus 3 mit der Außentreppe am Notausgang, den
     Routen von der Sporthalle zur Cafeteria nehmen)? Falls nicht: Türen mit `emergency: true` markieren.
-  - Ist das Treppenhaus in Haus 1 OG zum Flur hin offen (im Plan keine Tür)?
+  - (Erledigt 13.12.2026: Das Treppenhaus in Haus 1 OG ist nach den Plänen durch verglaste Wände mit Türen vom Flur
+    getrennt, so gezeichnet.)
   - Aufzüge im OG: Auf welcher Seite haben sie ihre Türen (angenommen: zur längsten Wand am Flur/Treppenraum)? Im UG und
     EG liegen sie auf der Westseite zum Gang bzw. Foyer (Pläne 2026).
   - Gibt es eine Rampe am Stufenband im Gang unter dem Foyer (Haus 1 UG)? Ohne Rampe sind WC Damen und Putzmittelraum
