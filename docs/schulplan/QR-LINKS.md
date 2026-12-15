@@ -15,7 +15,7 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | Ort | Gebäude | Ebene | Link | Hinweis |
 | --- | --- | --- | --- | --- |
 | Windfang (Eingang) | Feldschule | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=fs-eg-windfang | 2 Außentüren |
-| 002 Cafeteria | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-cafeteria |  |
+| 002 Cafeteria | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-cafeteria | 2 Außentüren |
 | 012 Vorbereitung/Sammlung | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-vorb-sammlung |  |
 | Flur Ost | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-flur-ost |  |
 | Lager | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-lager | 2 Außentüren |
@@ -23,8 +23,7 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | 145 Kleine Turnhalle | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-turnhalle | 2 Außentüren |
 | Flur Sporttrakt | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-flur-sporttrakt | 2 Außentüren |
 | Foyer (Eingangshalle) | Haus 2 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-eg-foyer | 2 Außentüren |
-| Bühne | Haus 2 | Ebene 2 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h2-og-buehne |  |
-| Flur | Haus 3 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h3-flur |  |
+| Flur | Haus 3 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h3-flur | 3 Außentüren |
 | 155 Fachraum Musik | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-musik |  |
 | Flur | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-flur | 2 Außentüren |
 | Theaterraum | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-theaterraum |  |

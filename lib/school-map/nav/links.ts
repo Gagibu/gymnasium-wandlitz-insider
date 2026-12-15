@@ -7,7 +7,7 @@
 // Not listed on purpose:
 // - Außentreppe West at Haus 1 (EG ↔ OG) and the exterior stair at the Aula (Haus 2 OG): escape stairs, only for
 //   emergencies (`emergency` in the plans; user, 09.12.2026);
-// - "Aufgang Boden" (Haus 1 OG) and "Bodenzug" (Haus 2 OG): lead to the attic;
+// - "Aufgang Boden" (Haus 1 OG) and "Bodenzugang" (Haus 2 OG): lead to the attic;
 // - the steps in the heating room of the Verbinder UG and the stage steps in the Aula.
 
 export interface LevelLink {
@@ -60,8 +60,10 @@ export const NAV_PASSAGES: { a: string; b: string; steps?: true; note: string }[
 ]
 
 // Rooms with steps inside one level and no ramp beside them: step-free routes do not walk through them (they can
-// still start or end there). Stairwells are not listed: their landings are level, the flights are the LEVEL_LINKS.
+// still start or end there). Stairwells are listed only when steps join two parts of the same level (Haus 2 OG: landing
+// in front of the Aula ↔ corridor); otherwise their landings are level and the flights are the LEVEL_LINKS.
 export const STEP_ROOMS: { id: string; note: string }[] = [
   { id: "vb-ug-heizung", note: "Treppe vom Podest hinunter in die Heizung" },
   { id: "h2-og-buehne", note: "Stufen vor der Bühnenmitte und an der Hintertür" },
+  { id: "h2-og-treppenraum", note: "Vier Stufen vom Podest vor der Aula hinauf zum Flur (Plan 2011)" },
 ]
