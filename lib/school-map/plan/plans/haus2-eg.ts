@@ -13,9 +13,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus2Eg: FloorPlan = {
+export const haus2Eg: FloorPlanShape = {
   id: "h2-eg",
   replaces: ["haus2", "foyer"],
   buildingName: "Haus 2",
@@ -54,50 +54,48 @@ export const haus2Eg: FloorPlan = {
     [[25.64, -43.14], [28.75, -43.14]],
   ],
   rooms: [
-    { key: "foyer", name: "Foyer (Eingangshalle)", label: "Foyer", kind: "foyer", windows: 2, poly: rect(22.24, -15.2, 27.94, 0) },
-    { key: "aufzug-foyer", name: "Aufzug Nord (Foyer)", kind: "aufzug", description: "Nördlicher Aufzug am Foyer, fährt über alle drei Ebenen (0–2). Im Brandfall nicht benutzen.", poly: rect(27.94, -1.95, 29.89, 0) },
-    { key: "aufzug", name: "Aufzug Süd", kind: "aufzug", description: "Südlicher Aufzug an Haus 2, fährt nur zwischen Ebene 1 und Ebene 2. Im Brandfall nicht benutzen.", poly: rect(27.94, -15.2, 29.89, -13.22) },
-    {
-      key: "sekretariat",
-      name: "Sekretariat mit Krankenzimmer",
-      label: "Sekretariat",
-      number: "120",
-      kind: "buero",
-      description: "Sekretariat (Raum 120) im Erdgeschoss von Haus 2; das Krankenzimmer gehört mit zum Sekretariat.",
-      poly: rect(17.33, -20.16, 22.7, -15.2),
-    },
+    { key: "foyer", windows: 2, poly: rect(22.24, -15.2, 27.94, 0) },
+    { key: "aufzug-foyer", poly: rect(27.94, -1.95, 29.89, 0) },
+    { key: "aufzug", poly: rect(27.94, -15.2, 29.89, -13.22) },
+    { key: "sekretariat", poly: rect(17.33, -20.16, 22.7, -15.2) },
     // Fensterzahlen (windows) nach Plan 1 von 3 (2026)
-    { key: "schulleitung", name: "Schulleitung", number: "121", kind: "buero", poly: rect(17.33, -25.12, 22.7, -20.16) },
-    { key: "flur", name: "Flur", kind: "flur", poly: [[22.7, -15.2], [27.45, -15.2], [27.45, -17.93], [57.62, -17.93], [57.62, -20.16], [27.45, -20.16], [27.45, -25.12], [22.7, -25.12]] },
-    { key: "medienraum", name: "Medienraum", number: "123", kind: "unterricht", poly: rect(27.45, -17.93, 33.98, -15.2) },
-    { key: "lehrmittel-1", name: "Lehrmittel", number: "124", kind: "lager", windows: 2, poly: rect(33.98, -17.93, 38.33, -15.2) },
+    { key: "schulleitung", poly: rect(17.33, -25.12, 22.7, -20.16) },
+    {
+      key: "flur",
+      poly: [[22.7, -15.2], [27.45, -15.2], [27.45, -17.93], [57.62, -17.93], [57.62, -20.16], [27.45, -20.16], [27.45, -25.12], [22.7, -25.12]],
+    },
+    { key: "medienraum", poly: rect(27.45, -17.93, 33.98, -15.2) },
+    { key: "lehrmittel-1", windows: 2, poly: rect(33.98, -17.93, 38.33, -15.2) },
     // M | W wie im OG (Skizze des Nutzers)
-    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "125", kind: "wc", windows: 2, poly: rect(38.33, -17.93, 42.7, -15.2) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "126", kind: "wc", windows: 3, poly: rect(42.7, -17.93, 48.72, -15.2) },
-    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "127", kind: "lager", windows: 2, poly: rect(48.72, -17.93, 53.12, -15.2) },
-    { key: "vorbereitung", name: "Vorbereitung", number: "128", kind: "lager", windows: 2, poly: rect(53.12, -17.93, 57.62, -15.2) },
-    { key: "treppe-ost", name: "Treppenhaus Ost", label: "Treppe O", kind: "treppe", windows: 1, poly: rect(57.62, -20.16, 61.39, -15.2) },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "134", kind: "unterricht", windows: 4, poly: rect(27.45, -25.12, 34.0, -20.16) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "133", kind: "unterricht", windows: 4, poly: rect(34.0, -25.12, 40.62, -20.16) },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "132", kind: "unterricht", windows: 4, poly: rect(40.62, -25.12, 47.4, -20.16) },
-    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "131", kind: "unterricht", windows: 4, poly: rect(47.4, -25.12, 54.06, -20.16) },
-    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "130", kind: "unterricht", windows: 4, poly: rect(54.06, -25.12, 61.39, -20.16) },
+    { key: "wc-h", windows: 2, poly: rect(38.33, -17.93, 42.7, -15.2) },
+    { key: "wc-d", windows: 3, poly: rect(42.7, -17.93, 48.72, -15.2) },
+    { key: "lehrmittel-2", windows: 2, poly: rect(48.72, -17.93, 53.12, -15.2) },
+    { key: "vorbereitung", windows: 2, poly: rect(53.12, -17.93, 57.62, -15.2) },
+    { key: "treppe-ost", windows: 1, poly: rect(57.62, -20.16, 61.39, -15.2) },
+    { key: "unterricht-1", windows: 4, poly: rect(27.45, -25.12, 34.0, -20.16) },
+    { key: "unterricht-2", windows: 4, poly: rect(34.0, -25.12, 40.62, -20.16) },
+    { key: "unterricht-3", windows: 4, poly: rect(40.62, -25.12, 47.4, -20.16) },
+    { key: "unterricht-4", windows: 4, poly: rect(47.4, -25.12, 54.06, -20.16) },
+    { key: "unterricht-5", windows: 4, poly: rect(54.06, -25.12, 61.39, -20.16) },
     // Sporttrakt (Fensterzahlen nach dem Plan von 2011, 2026 gleich)
-    { key: "reinigung", name: "Reinigung", kind: "lager", windows: 2, poly: rect(19.42, -28.52, 22.7, -25.12) },
-    { key: "flur-sporttrakt", name: "Flur Sporttrakt", label: "Flur", kind: "flur", poly: [[23.47, -43.14], [25.64, -43.14], [25.64, -28.52], [26.33, -28.52], [26.33, -25.12], [22.7, -25.12], [22.7, -28.52], [23.47, -28.52]] },
-    { key: "umkleide-1", name: "Umkleide 1", label: "Umkleide", kind: "sonstiges", poly: rect(19.42, -43.14, 23.47, -41.53) },
-    { key: "wc-sport-1", name: "WC Sporttrakt", label: "WC", kind: "wc", poly: rect(19.42, -41.53, 23.47, -40.28) },
-    { key: "umkleide-2", name: "Umkleide 2", label: "Umkleide", kind: "sonstiges", windows: 2, poly: rect(19.42, -40.28, 23.47, -37.37) },
-    { key: "technik-sport", name: "Technik Sporttrakt", label: "Technik", kind: "technik", poly: rect(21.7, -37.37, 23.47, -35.9) },
-    { key: "wc-sport-2", name: "WC/Duschen 2", label: "WC", kind: "wc", windows: 2, poly: [[19.42, -37.37], [21.7, -37.37], [21.7, -35.9], [23.47, -35.9], [23.47, -34.45], [19.42, -34.45]] },
+    { key: "reinigung", windows: 2, poly: rect(19.42, -28.52, 22.7, -25.12) },
+    {
+      key: "flur-sporttrakt",
+      poly: [[23.47, -43.14], [25.64, -43.14], [25.64, -28.52], [26.33, -28.52], [26.33, -25.12], [22.7, -25.12], [22.7, -28.52], [23.47, -28.52]],
+    },
+    { key: "umkleide-1", poly: rect(19.42, -43.14, 23.47, -41.53) },
+    { key: "wc-sport-1", poly: rect(19.42, -41.53, 23.47, -40.28) },
+    { key: "umkleide-2", windows: 2, poly: rect(19.42, -40.28, 23.47, -37.37) },
+    { key: "technik-sport", poly: rect(21.7, -37.37, 23.47, -35.9) },
+    { key: "wc-sport-2", windows: 2, poly: [[19.42, -37.37], [21.7, -37.37], [21.7, -35.9], [23.47, -35.9], [23.47, -34.45], [19.42, -34.45]] },
     // Umkleide 3 greift laut Plan 2026 am Flur um eine Achse nach Süden aus (L-Form)
-    { key: "wc-sport-3", name: "WC/Duschen 3", label: "WC", kind: "wc", windows: 2, poly: [[19.42, -34.45], [23.47, -34.45], [23.47, -32.97], [21.7, -32.97], [21.7, -31.45], [19.42, -31.45]] },
-    { key: "umkleide-3", name: "Umkleide 3", label: "Umkleide", kind: "sonstiges", windows: 2, poly: [[19.42, -31.45], [21.7, -31.45], [21.7, -32.97], [23.47, -32.97], [23.47, -28.52], [19.42, -28.52]] },
+    { key: "wc-sport-3", windows: 2, poly: [[19.42, -34.45], [23.47, -34.45], [23.47, -32.97], [21.7, -32.97], [21.7, -31.45], [19.42, -31.45]] },
+    { key: "umkleide-3", windows: 2, poly: [[19.42, -31.45], [21.7, -31.45], [21.7, -32.97], [23.47, -32.97], [23.47, -28.52], [19.42, -28.52]] },
     // kleine Turnhalle: Wand zu den Geräteräumen in der Flucht der Flur-Ostwand, Trennwand bei y −46,15; die Halle selbst
     // ohne Fenster, ihre Außenwände laufen in beiden Plänen durch (2026 und 2011, 12/2026)
-    { key: "turnhalle", name: "Kleine Turnhalle", label: "Turnhalle", number: "145", kind: "halle", windows: false, poly: rect(8.32, -53.18, 25.64, -43.14) },
-    { key: "geraete-1", name: "Geräteraum 1", label: "Geräte", kind: "lager", windows: 4, poly: rect(25.64, -53.18, 28.75, -46.15) },
-    { key: "geraete-2", name: "Geräteraum 2", label: "Geräte", kind: "lager", windows: 1, poly: rect(25.64, -46.15, 28.75, -43.14) },
+    { key: "turnhalle", windows: false, poly: rect(8.32, -53.18, 25.64, -43.14) },
+    { key: "geraete-1", windows: 4, poly: rect(25.64, -53.18, 28.75, -46.15) },
+    { key: "geraete-2", windows: 1, poly: rect(25.64, -46.15, 28.75, -43.14) },
   ],
   doors: [
     { hinge: [22.48, 0], close: [23.16, 0], into: [0, -1] },

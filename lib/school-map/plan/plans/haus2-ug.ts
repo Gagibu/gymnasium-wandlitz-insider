@@ -9,9 +9,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus2Ug: FloorPlan = {
+export const haus2Ug: FloorPlanShape = {
   id: "h2-ug",
   replaces: ["Bibliothek"],
   buildingName: "Haus 2",
@@ -25,14 +25,14 @@ export const haus2Ug: FloorPlan = {
     [[52.36, -25.12], [52.36, -20.16]],
   ],
   rooms: [
-    { key: "mediathek", name: "Mediathek", number: "038", kind: "sonstiges", poly: rect(36.95, -20.16, 42.15, -15.2) },
-    { key: "bibliothek", name: "Bibliothek", number: "039", kind: "sonstiges", poly: rect(42.15, -18.85, 52.68, -15.2) },
-    { key: "flur", name: "Flur", kind: "flur", poly: [[42.15, -20.16], [55.25, -20.16], [55.25, -17.1], [52.68, -17.1], [52.68, -18.85], [42.15, -18.85]] },
-    { key: "windfang", name: "Windfang (Ausgang)", label: "WF", kind: "foyer", poly: rect(52.68, -17.1, 55.25, -15.2) },
-    { key: "wc-1", name: "WC", kind: "wc", poly: rect(55.25, -20.16, 59.21, -18.23) },
-    { key: "wc-2", name: "WC 2", label: "WC", kind: "wc", poly: rect(55.25, -18.23, 59.21, -16.38) },
-    { key: "treppe", name: "Treppenhaus", label: "Treppe", kind: "treppe", poly: [[55.25, -16.38], [59.21, -16.38], [59.21, -20.16], [61.39, -20.16], [61.39, -15.2], [55.25, -15.2]] },
-    { key: "schuelerraum", name: "Schülerraum", kind: "sonstiges", poly: rect(52.36, -25.12, 61.39, -20.16) },
+    { key: "mediathek", poly: rect(36.95, -20.16, 42.15, -15.2) },
+    { key: "bibliothek", poly: rect(42.15, -18.85, 52.68, -15.2) },
+    { key: "flur", poly: [[42.15, -20.16], [55.25, -20.16], [55.25, -17.1], [52.68, -17.1], [52.68, -18.85], [42.15, -18.85]] },
+    { key: "windfang", poly: rect(52.68, -17.1, 55.25, -15.2) },
+    { key: "wc-1", poly: rect(55.25, -20.16, 59.21, -18.23) },
+    { key: "wc-2", poly: rect(55.25, -18.23, 59.21, -16.38) },
+    { key: "treppe", poly: [[55.25, -16.38], [59.21, -16.38], [59.21, -20.16], [61.39, -20.16], [61.39, -15.2], [55.25, -15.2]] },
+    { key: "schuelerraum", poly: rect(52.36, -25.12, 61.39, -20.16) },
   ],
   doors: [
     { hinge: [42.15, -19.95], close: [42.15, -19.0], into: [-1, 0] }, // Mediathek

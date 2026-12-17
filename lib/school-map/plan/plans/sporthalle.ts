@@ -8,9 +8,9 @@
 
 import { rect } from "../engine"
 import { SPORTHALLE_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const sporthalleEg: FloorPlan = {
+export const sporthalleEg: FloorPlanShape = {
   id: "sh",
   replaces: ["building1"],
   buildingName: "Sporthalle",
@@ -21,34 +21,34 @@ export const sporthalleEg: FloorPlan = {
   outline: [[[0, 0], [26.65, 0], [26.65, 35.4], [0, 35.4], [0, 22.71], [-2.83, 22.71], [-2.83, 18.09], [0, 18.09]]],
   rooms: [
     // Halle
-    { key: "halle", name: "Sporthalle", label: "Sporthalle", kind: "halle", poly: rect(8.76, 0, 26.65, 35.4) },
+    { key: "halle", poly: rect(8.76, 0, 26.65, 35.4) },
     // Eingang
-    { key: "windfang", name: "Windfang (Eingang)", label: "Windfang", kind: "foyer", poly: rect(-2.83, 18.09, 0, 22.71) },
-    { key: "foyer", name: "Foyer und Flur", label: "Foyer", kind: "foyer", poly: [[0, 12.9], [8.76, 12.9], [8.76, 15.0], [4.75, 15.0], [4.75, 20.43], [8.76, 20.43], [8.76, 22.44], [0, 22.44]] },
+    { key: "windfang", poly: rect(-2.83, 18.09, 0, 22.71) },
+    { key: "foyer", poly: [[0, 12.9], [8.76, 12.9], [8.76, 15.0], [4.75, 15.0], [4.75, 20.43], [8.76, 20.43], [8.76, 22.44], [0, 22.44]] },
     // Umkleidetrakt oben (Foto oben)
-    { key: "nebenraum-1", name: "Nebenraum (Zugang von außen)", label: "Nebenraum", kind: "lager", poly: rect(0, 32.93, 3.68, 35.4) },
-    { key: "nebenraum-2", name: "Nebenraum 2", kind: "lager", poly: rect(3.68, 34.16, 5.0, 35.4) },
-    { key: "nebenraum-3", name: "Nebenraum 3", kind: "lager", poly: rect(3.68, 32.93, 5.0, 34.16) },
-    { key: "duschen-1", name: "Duschen und WC (Umkleiden 1/2)", label: "Duschen", kind: "wc", poly: rect(0, 28.83, 5.0, 32.93) },
-    { key: "umkleide-1", name: "Umkleide 1", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(0, 22.44, 2.62, 28.83) },
-    { key: "umkleide-2", name: "Umkleide 2", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(2.62, 22.44, 5.0, 28.83) },
-    { key: "geraeteraum-1", name: "Geräteraum 1", label: "Geräteraum", kind: "lager", poly: rect(5.0, 27.02, 8.76, 35.4) },
-    { key: "wc-1", name: "WC", kind: "wc", poly: rect(5.0, 22.44, 6.8, 27.02) },
-    { key: "wc-2", name: "WC 2", label: "WC", kind: "wc", poly: rect(6.8, 22.44, 8.76, 27.02) },
+    { key: "nebenraum-1", poly: rect(0, 32.93, 3.68, 35.4) },
+    { key: "nebenraum-2", poly: rect(3.68, 34.16, 5.0, 35.4) },
+    { key: "nebenraum-3", poly: rect(3.68, 32.93, 5.0, 34.16) },
+    { key: "duschen-1", poly: rect(0, 28.83, 5.0, 32.93) },
+    { key: "umkleide-1", windows: 1, poly: rect(0, 22.44, 2.62, 28.83) },
+    { key: "umkleide-2", windows: 1, poly: rect(2.62, 22.44, 5.0, 28.83) },
+    { key: "geraeteraum-1", poly: rect(5.0, 27.02, 8.76, 35.4) },
+    { key: "wc-1", poly: rect(5.0, 22.44, 6.8, 27.02) },
+    { key: "wc-2", poly: rect(6.8, 22.44, 8.76, 27.02) },
     // Mittelblock am Foyer – 12/2026 nach dem Ausschnitt (py 1081 / 875) und Foto 3 nachgemessen: Südwand bei y 15,0
     // (vorher 14,62), Wand WC 3 / WC barrierefrei bei y 18,87 (vorher 18,53)
-    { key: "wc-3", name: "WC 3", label: "WC", kind: "wc", poly: rect(4.75, 18.87, 6.88, 20.43) },
-    { key: "wc-barrierefrei", name: "WC (barrierefrei)", label: "WC", kind: "wc", poly: rect(4.75, 16.71, 6.88, 18.87) },
-    { key: "nebenraum-4", name: "Nebenraum 4", kind: "lager", poly: rect(4.75, 15.0, 6.88, 16.71) },
-    { key: "sanitaetsraum", name: "Sanitätsraum (Erste Hilfe, Notruftelefon)", label: "Sanität", kind: "sonstiges", poly: rect(6.88, 15.0, 8.76, 20.43) },
+    { key: "wc-3", poly: rect(4.75, 18.87, 6.88, 20.43) },
+    { key: "wc-barrierefrei", poly: rect(4.75, 16.71, 6.88, 18.87) },
+    { key: "nebenraum-4", poly: rect(4.75, 15.0, 6.88, 16.71) },
+    { key: "sanitaetsraum", poly: rect(6.88, 15.0, 8.76, 20.43) },
     // Umkleidetrakt unten (Foto unten)
-    { key: "umkleide-3", name: "Umkleide 3", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(0, 6.41, 2.62, 12.9) },
-    { key: "umkleide-4", name: "Umkleide 4", label: "Umkleide", kind: "sonstiges", windows: 1, poly: rect(2.62, 6.41, 5.0, 12.9) },
-    { key: "duschen-2", name: "Duschen und WC (Umkleiden 3/4)", label: "Duschen", kind: "wc", poly: rect(0, 2.5, 5.0, 6.41) },
-    { key: "nebenraum-5", name: "Nebenraum 5 (Zugang von außen)", label: "Nebenraum", kind: "lager", poly: rect(0, 0, 5.0, 2.5) },
-    { key: "wc-4", name: "WC 4", label: "WC", kind: "wc", poly: rect(5.0, 8.32, 6.8, 12.9) },
-    { key: "wc-5", name: "WC 5", label: "WC", kind: "wc", poly: rect(6.8, 8.32, 8.76, 12.9) },
-    { key: "geraeteraum-2", name: "Geräteraum 2", label: "Geräteraum", kind: "lager", poly: rect(5.0, 0, 8.76, 8.32) },
+    { key: "umkleide-3", windows: 1, poly: rect(0, 6.41, 2.62, 12.9) },
+    { key: "umkleide-4", windows: 1, poly: rect(2.62, 6.41, 5.0, 12.9) },
+    { key: "duschen-2", poly: rect(0, 2.5, 5.0, 6.41) },
+    { key: "nebenraum-5", poly: rect(0, 0, 5.0, 2.5) },
+    { key: "wc-4", poly: rect(5.0, 8.32, 6.8, 12.9) },
+    { key: "wc-5", poly: rect(6.8, 8.32, 8.76, 12.9) },
+    { key: "geraeteraum-2", poly: rect(5.0, 0, 8.76, 8.32) },
   ],
   doors: [
     // Halle: Türen zu den Fluren und zweiflügelige Notausgänge (nach außen)

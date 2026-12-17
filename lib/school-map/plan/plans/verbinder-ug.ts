@@ -26,9 +26,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const verbinderUg: FloorPlan = {
+export const verbinderUg: FloorPlanShape = {
   id: "vb-ug",
   replaces: ["Archiv"],
   buildingName: "Verbinder",
@@ -50,23 +50,16 @@ export const verbinderUg: FloorPlan = {
     [[35.16, -25.13], [35.16, -20.16]],
   ],
   rooms: [
-    { key: "archiv-1", name: "Archiv 1", label: "Archiv", kind: "lager", poly: rect(22.24, -15.2, 27.94, -10.8) },
-    { key: "archiv-2", name: "Archiv 2", label: "Archiv", kind: "lager", description: "Großer Archivraum mit Pfeilern im Untergeschoss des Verbinders.", poly: rect(17.33, -20.16, 27.94, -15.2) },
-    { key: "heizung", name: "Heizung", kind: "technik", poly: rect(17.33, -25.13, 22.61, -20.16) },
-    { key: "treppe", name: "Treppe (Fluchtweg)", label: "Treppe", kind: "treppe", poly: rect(22.61, -25.13, 23.84, -20.16) },
-    { key: "vorraum", name: "Vorraum", kind: "flur", poly: rect(23.84, -25.13, 27.94, -21.94) },
-    { key: "flur", name: "Flur", kind: "flur", poly: rect(23.84, -21.94, 31.53, -20.16) },
-    { key: "archiv-3", name: "Archiv 3", label: "Archiv", kind: "lager", poly: rect(27.94, -25.13, 31.53, -21.94) },
-    { key: "archiv-4", name: "Archiv 4", label: "Archiv", kind: "lager", poly: rect(31.53, -25.13, 35.16, -20.16) },
-    { key: "technikraum", name: "Technikraum", kind: "technik", poly: rect(19.42, -28.8, 22.75, -25.13) },
-    {
-      key: "bmz",
-      name: "Brandmeldezentrale (BMZ/SAA)",
-      label: "BMZ/SAA",
-      kind: "technik",
-      description: "Brandmeldezentrale und Sprachalarmanlage im Untergeschoss des Verbinders.",
-      poly: rect(22.75, -28.8, 26.33, -25.13),
-    },
+    { key: "archiv-1", poly: rect(22.24, -15.2, 27.94, -10.8) },
+    { key: "archiv-2", poly: rect(17.33, -20.16, 27.94, -15.2) },
+    { key: "heizung", poly: rect(17.33, -25.13, 22.61, -20.16) },
+    { key: "treppe", poly: rect(22.61, -25.13, 23.84, -20.16) },
+    { key: "vorraum", poly: rect(23.84, -25.13, 27.94, -21.94) },
+    { key: "flur", poly: rect(23.84, -21.94, 31.53, -20.16) },
+    { key: "archiv-3", poly: rect(27.94, -25.13, 31.53, -21.94) },
+    { key: "archiv-4", poly: rect(31.53, -25.13, 35.16, -20.16) },
+    { key: "technikraum", poly: rect(19.42, -28.8, 22.75, -25.13) },
+    { key: "bmz", poly: rect(22.75, -28.8, 26.33, -25.13) },
   ],
   doors: [
     { hinge: [23.1, -15.2], close: [24.13, -15.2], into: [0, 1] }, // Archiv 2 → Archiv 1

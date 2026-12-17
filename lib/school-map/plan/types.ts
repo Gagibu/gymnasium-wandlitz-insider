@@ -25,16 +25,22 @@ export type RoomKind =
   | "halle"
   | "sonstiges"
 
-export interface PlanRoom {
-  // unique within the plan; the map id becomes `${plan.id}-${key}`
-  key: string
+// What a room is called and used for. Stands in lib/school-map/raeume.json (nummer, name, kurz, nutzung, info), not in
+// the plan files.
+export interface RoomInfo {
   name: string
   // short label drawn on the map; defaults to `name`
   label?: string
   number?: string
   kind: RoomKind
-  poly: Vec[]
   description?: string
+}
+
+// A room as drawn in the plan files
+export interface RoomShape {
+  // unique within the plan; the map id becomes `${plan.id}-${key}`
+  key: string
+  poly: Vec[]
   // overrides the automatic window rule: false = none, number = windows per exterior wall segment
   windows?: false | number
   // lies outside the building (exterior stair): drawn with a thin edge and a light tint instead of walls
@@ -42,6 +48,8 @@ export interface PlanRoom {
   // escape stair, only for emergencies: the navigation never leads through it
   emergency?: true
 }
+
+export type PlanRoom = RoomShape & RoomInfo
 
 export interface PlanDoor {
   hinge: Vec
@@ -103,3 +111,6 @@ export interface FloorPlan {
   noWindows?: [Vec, Vec][]
   safety?: PlanSafety[]
 }
+
+// a plan as drawn in plans/, without names and uses
+export type FloorPlanShape = Omit<FloorPlan, "rooms"> & { rooms: RoomShape[] }

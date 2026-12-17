@@ -12,9 +12,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus1Og: FloorPlan = {
+export const haus1Og: FloorPlanShape = {
   id: "h1-og",
   replaces: ["haus1"],
   buildingName: "Haus 1",
@@ -34,58 +34,32 @@ export const haus1Og: FloorPlan = {
   rooms: [
     // Außentreppe vor der Westwand (12/2026 neu vermessen, in EG und OG gleich, siehe haus1-eg.ts): Podest vor der Tür, zwei
     // Läufe mit Wendepodest im Norden; die Stufen am Südende führen im EG ins Freie
-    {
-      key: "treppe-west",
-      name: "Außentreppe West",
-      label: "Treppe W",
-      kind: "treppe",
-      outside: true,
-      emergency: true,
-      windows: false,
-      description: "Außentreppe vor der Westwand von Haus 1: vom Notausgang am Westende des Flurs im Obergeschoss führen zwei Läufe hinunter zum Erdgeschoss und weiter ins Freie.",
-      poly: rect(-2.13, 5.33, 0, 10.51),
-    },
-    { key: "lehrmittel", name: "Lehrmittel", number: "206", kind: "lager", poly: rect(0, 7.66, 2.35, 10.33) },
+    { key: "treppe-west", outside: true, emergency: true, windows: false, poly: rect(-2.13, 5.33, 0, 10.51) },
+    { key: "lehrmittel", poly: rect(0, 7.66, 2.35, 10.33) },
     // Herren/Damen wie im EG (108/110; „M | W“ laut Nutzer auf beiden Etagen)
-    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "207", kind: "wc", windows: 3, poly: rect(2.35, 7.66, 7.23, 10.33) },
-    { key: "aufgang-boden", name: "Aufgang Boden", label: "Boden", number: "208", kind: "treppe", poly: rect(7.23, 7.66, 9.15, 10.33) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "209", kind: "wc", windows: 3, poly: rect(9.15, 7.66, 14.23, 10.33) },
-    { key: "informatik", name: "Fachraum Informatik", label: "Informatik", number: "210", kind: "fachraum", poly: rect(14.23, 7.66, 22.43, 12.74) },
+    { key: "wc-h", windows: 3, poly: rect(2.35, 7.66, 7.23, 10.33) },
+    { key: "aufgang-boden", poly: rect(7.23, 7.66, 9.15, 10.33) },
+    { key: "wc-d", windows: 3, poly: rect(9.15, 7.66, 14.23, 10.33) },
+    { key: "informatik", poly: rect(14.23, 7.66, 22.43, 12.74) },
     // Treppenhaus wie das Foyer im EG: reicht über die ganze Flurbreite bis zu den verglasten Wänden mit den Türen zum
     // Flur West (x 21,85, mit Nische) und zum Flur Ost (x 28,91); so zeigen es beide Pläne (2011: „Treppenraum“)
-    {
-      key: "treppe-mitte",
-      name: "Treppenhaus",
-      kind: "treppe",
-      windows: 3,
-      poly: [[21.85, 5.32], [28.91, 5.32], [28.91, 10.33], [22.43, 10.33], [22.43, 7.66], [21.85, 7.66]],
-    },
-    { key: "sammlung-bio", name: "Sammlung Biologie", label: "Sammlung", kind: "lager", windows: 2, poly: rect(28.91, 7.66, 34.12, 10.33) },
-    { key: "biologie", name: "Fachraum Biologie", label: "Biologie", number: "213", kind: "fachraum", poly: rect(34.12, 5.32, 42.08, 10.33) },
+    { key: "treppe-mitte", windows: 3, poly: [[21.85, 5.32], [28.91, 5.32], [28.91, 10.33], [22.43, 10.33], [22.43, 7.66], [21.85, 7.66]] },
+    { key: "sammlung-bio", windows: 2, poly: rect(28.91, 7.66, 34.12, 10.33) },
+    { key: "biologie", poly: rect(34.12, 5.32, 42.08, 10.33) },
     // am Ostende des Flurs der massive Schacht (siehe voids)
-    {
-      key: "flur",
-      name: "Flur West",
-      label: "Flur",
-      kind: "flur",
-      poly: [[0, 5.32], [6.55, 5.32], [6.55, 5.74], [7.34, 5.74], [7.34, 5.32], [21.85, 5.32], [21.85, 7.66], [0, 7.66]],
-    },
+    { key: "flur", poly: [[0, 5.32], [6.55, 5.32], [6.55, 5.74], [7.34, 5.74], [7.34, 5.32], [21.85, 5.32], [21.85, 7.66], [0, 7.66]] },
     // Flur Ost mit dem Gang zum Aufzug; die Nordostecke der Sammlung Chemie ist abgeschrägt (Plan 2026)
     {
       key: "flur-ost",
-      name: "Flur Ost",
-      label: "Flur",
-      kind: "flur",
-      description: "Flur am Ostende des Obergeschosses von Haus 1 mit dem Gang zum Aufzug.",
       poly: [[28.91, 7.66], [28.91, 5.32], [27.94, 5.32], [27.94, 0], [29.89, 0], [29.89, 3.96], [30.51, 5.32], [34.12, 5.32], [34.12, 7.66]],
     },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "205", kind: "unterricht", poly: [[0, 0], [7.23, 0], [7.23, 2.73], [6.55, 2.73], [6.55, 5.32], [0, 5.32]] },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "204", kind: "unterricht", poly: [[7.23, 0], [14.23, 0], [14.23, 5.32], [7.49, 5.32], [7.49, 3.21], [7.23, 3.21]] },
-    { key: "demo-chemie", name: "Demo Chemie", number: "203", kind: "fachraum", windows: 3, poly: rect(14.23, 0, 22.43, 5.32) },
-    { key: "vorbereitung-chemie", name: "Vorbereitung Chemie", label: "Vorbereitung", kind: "lager", windows: 3, poly: rect(22.43, 0, 27.94, 5.32) },
-    { key: "sammlung-chemie", name: "Sammlung Chemie", label: "Sammlung", kind: "lager", poly: [[29.89, 0], [32.54, 0], [32.54, 5.32], [30.51, 5.32], [29.89, 3.96]] },
-    { key: "chemie", name: "Fachraum Chemie", label: "Chemie", number: "215", kind: "fachraum", windows: 4, poly: rect(32.54, 0, 42.08, 5.32) },
-    { key: "aufzug", name: "Aufzug Nord (Foyer)", kind: "aufzug", description: "Nördlicher Aufzug am Foyer, fährt über alle drei Ebenen (0–2). Im Brandfall nicht benutzen.", poly: rect(27.94, -1.95, 29.89, 0) },
+    { key: "unterricht-1", poly: [[0, 0], [7.23, 0], [7.23, 2.73], [6.55, 2.73], [6.55, 5.32], [0, 5.32]] },
+    { key: "unterricht-2", poly: [[7.23, 0], [14.23, 0], [14.23, 5.32], [7.49, 5.32], [7.49, 3.21], [7.23, 3.21]] },
+    { key: "demo-chemie", windows: 3, poly: rect(14.23, 0, 22.43, 5.32) },
+    { key: "vorbereitung-chemie", windows: 3, poly: rect(22.43, 0, 27.94, 5.32) },
+    { key: "sammlung-chemie", poly: [[29.89, 0], [32.54, 0], [32.54, 5.32], [30.51, 5.32], [29.89, 3.96]] },
+    { key: "chemie", windows: 4, poly: rect(32.54, 0, 42.08, 5.32) },
+    { key: "aufzug", poly: rect(27.94, -1.95, 29.89, 0) },
   ],
   // massiver Schacht (vermutlich Schornstein) zwischen 205 und 204, ragt in den Flur; steht über dem Schacht im EG und UG
   voids: [{ poly: [[6.55, 2.73], [7.23, 2.73], [7.23, 3.21], [7.49, 3.21], [7.49, 5.32], [7.34, 5.32], [7.34, 5.74], [6.55, 5.74]] }],

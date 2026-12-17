@@ -28,9 +28,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus2Og: FloorPlan = {
+export const haus2Og: FloorPlanShape = {
   id: "h2-og",
   replaces: ["haus2"],
   buildingName: "Haus 2",
@@ -49,71 +49,33 @@ export const haus2Og: FloorPlan = {
     [[19.42, -43.14], [27.94, -43.14]],
   ],
   rooms: [
-    {
-      key: "kopierraum",
-      name: "Kopierraum",
-      label: "Kopieren",
-      number: "221",
-      kind: "buero",
-      description: "Kopierraum (Raum 221) im Obergeschoss von Haus 2; auf dem Fluchtplan von 2011 noch Lehrerarbeitsraum.",
-      windows: 1,
-      poly: rect(17.33, -17.86, 22.7, -15.2),
-    },
+    { key: "kopierraum", windows: 1, poly: rect(17.33, -17.86, 22.7, -15.2) },
     // Fensterzahlen (windows) nach den Plänen 1 und 3 von 3 (2011)
-    { key: "unterricht-6", name: "Allg. Unterricht 6", label: "Unterricht", number: "220", kind: "unterricht", windows: 4, poly: rect(17.33, -25.12, 22.7, -17.86) },
+    { key: "unterricht-6", windows: 4, poly: rect(17.33, -25.12, 22.7, -17.86) },
     // Flur mit der offenen Westhälfte von 222 (vor dem Aufzug)
-    {
-      key: "flur",
-      name: "Flur",
-      kind: "flur",
-      windows: 3,
-      poly: [
+    { key: "flur", windows: 3, poly: [
         [22.7, -15.2], [30.44, -15.2], [30.44, -17.86], [57.62, -17.86], [57.62, -20.16], [22.7, -20.16],
-      ],
-    },
-    { key: "aufzug", name: "Aufzug Süd", kind: "aufzug", description: "Südlicher Aufzug an Haus 2, fährt nur zwischen Ebene 1 und Ebene 2. Im Brandfall nicht benutzen.", poly: rect(27.94, -15.2, 29.89, -13.22) },
-    {
-      key: "raum-der-stille",
-      name: "Raum der Stille",
-      label: "R. d. Stille",
-      number: "222",
-      kind: "sonstiges",
-      description: "Raum der Stille (Osthälfte von Raum 222, früher Kursraum). Die Westhälfte ist heute offen und gehört zum Flur vor dem Aufzug.",
-      windows: 2,
-      poly: rect(30.44, -17.86, 33.75, -15.2),
-    },
+      ] },
+    { key: "aufzug", poly: rect(27.94, -15.2, 29.89, -13.22) },
+    { key: "raum-der-stille", windows: 2, poly: rect(30.44, -17.86, 33.75, -15.2) },
     // auf dem Plan „Bodenzug.“ = Bodenzugang
-    { key: "bodenzug", name: "Bodenzugang (Treppe zum Dachboden)", label: "Boden", number: "223", kind: "treppe", poly: rect(33.75, -17.86, 35.6, -15.2) },
-    { key: "lehrmittel-1", name: "Lehrmittel", number: "224", kind: "lager", poly: rect(35.6, -17.86, 38.11, -15.2) },
-    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "225", kind: "wc", windows: 2, poly: rect(38.11, -17.86, 42.62, -15.2) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "226", kind: "wc", windows: 3, poly: rect(42.62, -17.86, 48.7, -15.2) },
-    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "227", kind: "lager", windows: 2, poly: rect(48.7, -17.86, 53.2, -15.2) },
-    { key: "vorbereitung", name: "Vorbereitung", number: "228", kind: "lager", windows: 2, poly: rect(53.2, -17.86, 57.62, -15.2) },
-    {
-      key: "vorraum-ost",
-      name: "Vorraum am Verbindungsgang (früheres Treppenhaus Ost)",
-      label: "Vorraum",
-      kind: "flur",
-      description: "Vorraum zwischen dem Flur von Haus 2 und dem Verbindungsgang nach Haus 5. Die Treppe Ost gibt es im Obergeschoss nicht mehr: hinter einer halbhohen Mauer ist es offen bis ins Erdgeschoss.",
-      poly: rect(57.62, -20.16, 61.39, -17.1),
-    },
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "234", kind: "unterricht", windows: 4, poly: rect(27.45, -25.12, 33.75, -20.16) },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "233", kind: "unterricht", windows: 4, poly: rect(33.75, -25.12, 40.56, -20.16) },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "232", kind: "unterricht", windows: 4, poly: rect(40.56, -25.12, 47.19, -20.16) },
-    { key: "unterricht-4", name: "Allg. Unterricht 4", label: "Unterricht", number: "231", kind: "unterricht", windows: 4, poly: rect(47.19, -25.12, 54.04, -20.16) },
-    { key: "unterricht-5", name: "Allg. Unterricht 5", label: "Unterricht", number: "230", kind: "unterricht", windows: 4, poly: rect(54.04, -25.12, 61.39, -20.16) },
-    { key: "treppenraum", name: "Treppenraum", kind: "treppe", windows: 2, poly: [[22.7, -20.16], [27.45, -20.16], [27.45, -25.12], [27.94, -25.12], [27.94, -28.26], [22.7, -28.26]] },
-    { key: "technik-aula", name: "Technik Aula", label: "Technik", kind: "technik", windows: 2, poly: rect(19.42, -28.26, 22.7, -25.12) },
+    { key: "bodenzug", poly: rect(33.75, -17.86, 35.6, -15.2) },
+    { key: "lehrmittel-1", poly: rect(35.6, -17.86, 38.11, -15.2) },
+    { key: "wc-h", windows: 2, poly: rect(38.11, -17.86, 42.62, -15.2) },
+    { key: "wc-d", windows: 3, poly: rect(42.62, -17.86, 48.7, -15.2) },
+    { key: "lehrmittel-2", windows: 2, poly: rect(48.7, -17.86, 53.2, -15.2) },
+    { key: "vorbereitung", windows: 2, poly: rect(53.2, -17.86, 57.62, -15.2) },
+    { key: "vorraum-ost", poly: rect(57.62, -20.16, 61.39, -17.1) },
+    { key: "unterricht-1", windows: 4, poly: rect(27.45, -25.12, 33.75, -20.16) },
+    { key: "unterricht-2", windows: 4, poly: rect(33.75, -25.12, 40.56, -20.16) },
+    { key: "unterricht-3", windows: 4, poly: rect(40.56, -25.12, 47.19, -20.16) },
+    { key: "unterricht-4", windows: 4, poly: rect(47.19, -25.12, 54.04, -20.16) },
+    { key: "unterricht-5", windows: 4, poly: rect(54.04, -25.12, 61.39, -20.16) },
+    { key: "treppenraum", windows: 2, poly: [[22.7, -20.16], [27.45, -20.16], [27.45, -25.12], [27.94, -25.12], [27.94, -28.26], [22.7, -28.26]] },
+    { key: "technik-aula", windows: 2, poly: rect(19.42, -28.26, 22.7, -25.12) },
     // Fenster laut Plan: 8 nach Osten, 7 nach Westen (an der achten Stelle liegt der Notausgang)
-    { key: "aula", name: "Aula", number: "236", kind: "halle", windows: 7, poly: rect(19.42, -39.8, 27.94, -28.26) },
-    {
-      key: "buehne",
-      name: "Bühne",
-      kind: "sonstiges",
-      description: "Bühne an der Südseite der Aula: in der Mitte führen kleine Stufen hinauf. Eine Seitentür an der Ostecke geht in einen schmalen Gang neben der Bühne, mit Stufen auf die Bühne und einer Tür zum Bereich dahinter.",
-      windows: 2,
-      poly: rect(19.42, -43.14, 27.94, -39.8),
-    },
+    { key: "aula", windows: 7, poly: rect(19.42, -39.8, 27.94, -28.26) },
+    { key: "buehne", windows: 2, poly: rect(19.42, -43.14, 27.94, -39.8) },
   ],
   // Treppe Ost gibt es im OG nicht mehr: halbhohe Mauer, dahinter offen bis ins EG (Treppenhaus Ost)
   voids: [{ poly: rect(57.62, -17.1, 61.39, -15.2), label: "Luftraum" }],

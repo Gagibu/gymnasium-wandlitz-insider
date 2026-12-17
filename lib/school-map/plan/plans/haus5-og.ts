@@ -20,9 +20,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus5Og: FloorPlan = {
+export const haus5Og: FloorPlanShape = {
   id: "h5-og",
   replaces: ["haus5"],
   buildingName: "Haus 5",
@@ -45,71 +45,22 @@ export const haus5Og: FloorPlan = {
     [[63.2, -53.92], [66.67, -53.92]],
   ],
   rooms: [
-    { key: "technik", name: "Elektro", kind: "technik", windows: 1, poly: rect(64.6, -34.3, 66.67, -32) },
-    {
-      key: "nebentreppe",
-      name: "Heizung",
-      kind: "technik",
-      description: "Heizungsraum (Fluchtplan 2026); auf dem Plan von 2024 war hier eine schmale Treppe eingezeichnet.",
-      poly: rect(60.66, -35.77, 66.67, -34.3),
-    },
+    { key: "technik", windows: 1, poly: rect(64.6, -34.3, 66.67, -32) },
+    { key: "nebentreppe", poly: rect(60.66, -35.77, 66.67, -34.3) },
     // reicht zwischen den Wänden bis zur zurückgesetzten Flurtür
-    { key: "vorflur", name: "Flur am Verbindungsgang", label: "Flur", kind: "flur", poly: [[58.8, -34.93], [60.66, -34.93], [60.66, -34.3], [64.6, -34.3], [64.6, -32], [58.8, -32]] },
-    {
-      key: "sofaecke",
-      name: "Sofaecke („Temu-Sofa“)",
-      label: "Temu-Sofa",
-      kind: "flur",
-      description: "Sitzecke mit Sofa am Westende des Flurs im Obergeschoss von Haus 5 – unter Schülern als „Temu-Sofa“ bekannt.",
-      poly: rect(55.59, -34.3, 58.8, -32),
-    },
-    { key: "flur", name: "Flur", kind: "flur", poly: rect(58.8, -42.87, 60.66, -34.93) },
-    {
-      key: "gruppenraum",
-      name: "Allg. Unterricht (West)",
-      label: "Unterricht",
-      kind: "unterricht",
-      description: "Allgemeiner Unterrichtsraum; mit einer mobilen Trennwand zum Nachbarraum hin kombinierbar (früher als Gruppenraum geführt).",
-      poly: rect(60.66, -43.85, 66.67, -35.77),
-    },
-    {
-      key: "konferenzraum",
-      name: "Allg. Unterricht (Ost)",
-      label: "Unterricht",
-      kind: "unterricht",
-      description: "Allgemeiner Unterrichtsraum; mit einer mobilen Trennwand zum Nachbarraum hin kombinierbar (früher als Konferenzraum geführt).",
-      poly: rect(60.66, -53.92, 66.67, -43.85),
-    },
-    { key: "wc-1", name: "WC Damen", label: "WC-D", kind: "wc", poly: rect(55.59, -36.15, 58.8, -34.3) },
-    { key: "wc-2", name: "WC Damen (Kabinen)", label: "WC-D", kind: "wc", poly: rect(55.59, -38.45, 58.8, -36.15) },
-    { key: "wc-3", name: "WC barrierefrei", label: "WC", kind: "wc", poly: rect(55.59, -40.35, 58.8, -38.45) },
-    { key: "wc-4", name: "Sammlung", kind: "lager", description: "Sammlungsraum (Fluchtplan 2026; auf dem Plan von 2024 als WC gezeichnet).", poly: rect(55.59, -43.63, 58.8, -40.35) },
-    {
-      key: "treppenhaus",
-      name: "Treppenhaus",
-      label: "Treppe",
-      kind: "treppe",
-      poly: [[58.8, -42.87], [60.66, -42.87], [60.66, -48.85], [51.57, -48.85], [51.57, -45.65], [58.8, -45.65]],
-    },
-    {
-      key: "lehrerzimmer",
-      name: "Lehrerzimmer mit Teeküche",
-      label: "Lehrerzimmer",
-      kind: "buero",
-      windows: 7,
-      description: "Lehrerzimmer mit Besprechungstisch; hinter der Trennwand eine kleine Teeküche, dort ist laut Fluchtplan auch Erste-Hilfe-Material.",
-      poly: rect(51.57, -53.92, 60.66, -48.85),
-    },
-    {
-      key: "unterricht",
-      name: "Informatik 255",
-      label: "Informatik",
-      number: "255",
-      kind: "fachraum",
-      description: "Informatikraum (laut Skizze des Nutzers); auf dem Fluchtplan mit Schulbänken gezeichnet, direkt über dem Musikraum 155.",
-      poly: rect(45.24, -53.92, 51.57, -43.63),
-    },
-    { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
+    { key: "vorflur", poly: [[58.8, -34.93], [60.66, -34.93], [60.66, -34.3], [64.6, -34.3], [64.6, -32], [58.8, -32]] },
+    { key: "sofaecke", poly: rect(55.59, -34.3, 58.8, -32) },
+    { key: "flur", poly: rect(58.8, -42.87, 60.66, -34.93) },
+    { key: "gruppenraum", poly: rect(60.66, -43.85, 66.67, -35.77) },
+    { key: "konferenzraum", poly: rect(60.66, -53.92, 66.67, -43.85) },
+    { key: "wc-1", poly: rect(55.59, -36.15, 58.8, -34.3) },
+    { key: "wc-2", poly: rect(55.59, -38.45, 58.8, -36.15) },
+    { key: "wc-3", poly: rect(55.59, -40.35, 58.8, -38.45) },
+    { key: "wc-4", poly: rect(55.59, -43.63, 58.8, -40.35) },
+    { key: "treppenhaus", poly: [[58.8, -42.87], [60.66, -42.87], [60.66, -48.85], [51.57, -48.85], [51.57, -45.65], [58.8, -45.65]] },
+    { key: "lehrerzimmer", windows: 7, poly: rect(51.57, -53.92, 60.66, -48.85) },
+    { key: "unterricht", poly: rect(45.24, -53.92, 51.57, -43.63) },
+    { key: "verbindungsgang", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
   // über dem Treppenflur des EG offen (auf dem Fluchtplan ein Raum ohne Tür)
   voids: [{ poly: rect(51.57, -45.65, 58.8, -43.63), label: "Luftraum" }],

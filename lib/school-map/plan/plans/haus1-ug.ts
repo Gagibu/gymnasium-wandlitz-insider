@@ -27,9 +27,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus1Ug: FloorPlan = {
+export const haus1Ug: FloorPlanShape = {
   id: "h1-ug",
   replaces: ["haus1", "Foyer2"],
   buildingName: "Haus 1",
@@ -68,80 +68,55 @@ export const haus1Ug: FloorPlan = {
   ],
   rooms: [
     // Gang unter dem Foyer (Verbindung zu Haus 2 über den Verbinder)
-    { key: "treppenraum-nord", name: "Treppenraum (am Haus 1)", label: "Treppenraum", kind: "treppe", windows: 2, poly: rect(22.24, -5.88, 27.94, 0) },
-    { key: "treppenraum-sued", name: "Treppenraum (am Verbinder)", label: "Treppenraum", kind: "treppe", poly: rect(22.24, -10.8, 25.45, -5.88) },
-    { key: "pumi", name: "Putzmittelraum", label: "Pumi", kind: "lager", poly: rect(25.45, -10.8, 27.94, -9.07) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", kind: "wc", windows: 2, poly: rect(25.45, -9.07, 27.94, -5.88) },
+    { key: "treppenraum-nord", windows: 2, poly: rect(22.24, -5.88, 27.94, 0) },
+    { key: "treppenraum-sued", poly: rect(22.24, -10.8, 25.45, -5.88) },
+    { key: "pumi", poly: rect(25.45, -10.8, 27.94, -9.07) },
+    { key: "wc-d", windows: 2, poly: rect(25.45, -9.07, 27.94, -5.88) },
     // nördlicher Aufzug (Foyer): fährt als einziger bis ins Untergeschoss, Tür zum Treppenraum
-    { key: "aufzug", name: "Aufzug Nord (Foyer)", kind: "aufzug", description: "Nördlicher Aufzug am Foyer, fährt über alle drei Ebenen (0–2). Im Brandfall nicht benutzen.", poly: rect(27.94, -1.95, 29.89, 0) },
+    { key: "aufzug", poly: rect(27.94, -1.95, 29.89, 0) },
     // Nummern 004–006, 008, 012, 014 und 015: isometrische Übersicht (nicht maßstäblich, aber die Räume liegen dort in
     // derselben Reihenfolge; 011 und 013 daraus hat der Nutzer bestätigt). Unsicher und darum nicht eingetragen: 007
     // (wohl HAR-Elektro) und 017, 019, 020 (wohl WC, Umkleide, Kiosk)
     // Mitteltrakt, Südreihe (Foto oben)
     // Nutzungen und Nummern nach der Skizze des Nutzers (PDF 28.07.2026, Seite 8): beide Vorbereitungsräume gehören
     // heute zu Kunst, der Werkstattbereich ist der Hausmeister; die großen Räume sind 011 (Kunst) und 013.
-    {
-      key: "vorb-kunst-2",
-      name: "Vorbereitung Kunst 2",
-      label: "Vorb. Kunst",
-      number: "004",
-      kind: "lager",
-      description: "Vorbereitungsraum für den zweiten Kunstraum (013); auf dem Fluchtplan von 2011 noch als Vorbereitung/Sammlung Musik eingetragen.",
-      poly: rect(18.24, 0, 22.43, 3.37),
-    },
-    { key: "vorb-kunst", name: "Vorbereitung Kunst", label: "Vorb. Kunst", number: "005", kind: "lager", poly: rect(14.23, 0, 18.24, 3.37) },
-    { key: "serverraum", name: "Serverraum", number: "006", kind: "technik", windows: 1, poly: [[14.23, 0], [14.23, 3.37], [12.06, 3.37], [12.06, 2.29], [10.86, 2.29], [10.86, 0]] },
-    { key: "wc", name: "WC", kind: "wc", windows: 1, poly: rect(9.61, 0, 10.86, 2.29) },
-    { key: "vorraum", name: "Vorraum", kind: "flur", poly: [[9.61, 0], [7.13, 0], [7.13, 3.37], [12.06, 3.37], [12.06, 2.29], [9.61, 2.29]] },
-    { key: "werkstatt", name: "Hausmeister/Werkstatt", label: "Hausmeister", number: "008", kind: "sonstiges", windows: 1, poly: [[0, 0], [7.13, 0], [7.13, 3.25], [6.52, 3.25], [6.52, 5.13], [0, 5.13]] },
-    { key: "har-elektro", name: "HAR-Elektro (Hausanschlussraum)", label: "HAR-Elektro", kind: "technik", poly: rect(7.31, 3.37, 10.86, 5.13) },
+    { key: "vorb-kunst-2", poly: rect(18.24, 0, 22.43, 3.37) },
+    { key: "vorb-kunst", poly: rect(14.23, 0, 18.24, 3.37) },
+    { key: "serverraum", windows: 1, poly: [[14.23, 0], [14.23, 3.37], [12.06, 3.37], [12.06, 2.29], [10.86, 2.29], [10.86, 0]] },
+    { key: "wc", windows: 1, poly: rect(9.61, 0, 10.86, 2.29) },
+    { key: "vorraum", poly: [[9.61, 0], [7.13, 0], [7.13, 3.37], [12.06, 3.37], [12.06, 2.29], [9.61, 2.29]] },
+    { key: "werkstatt", windows: 1, poly: [[0, 0], [7.13, 0], [7.13, 3.25], [6.52, 3.25], [6.52, 5.13], [0, 5.13]] },
+    { key: "har-elektro", poly: rect(7.31, 3.37, 10.86, 5.13) },
     // Ostende 12/2026 berichtigt: Die Flurtür sitzt bei x 21,8, davor bleibt eine Nische der Halle (Pläne 2011 und 2026)
-    { key: "flur", name: "Flur", kind: "flur", poly: rect(10.86, 3.37, 21.8, 5.13) },
+    { key: "flur", poly: rect(10.86, 3.37, 21.8, 5.13) },
     // Nordreihe (Foto unten)
+    { key: "kunst-2", poly: rect(14.23, 5.13, 22.43, 12.74) },
     {
-      key: "kunst-2",
-      name: "Fachraum Kunst 2 (013)",
-      label: "Kunst 2",
-      number: "013",
-      kind: "fachraum",
-      description:
-        "Zweiter Kunstraum (Raum 013, vom Nutzer bestätigt). Auf dem Fluchtplan von 2011 war hier noch der Fachraum Musik; Musik ist inzwischen in Haus 5 (Raum 155).",
-      poly: rect(14.23, 5.13, 22.43, 12.74),
+      key: "kunst",
+      windows: 2,
+      poly: [[3.53, 5.13], [6.52, 5.13], [6.52, 5.65], [7.31, 5.65], [7.31, 5.13], [14.23, 5.13], [14.23, 10.33], [3.53, 10.33]],
     },
-    { key: "kunst", name: "Fachraum Kunst 011", label: "Kunst", number: "011", kind: "fachraum", windows: 2, poly: [[3.53, 5.13], [6.52, 5.13], [6.52, 5.65], [7.31, 5.65], [7.31, 5.13], [14.23, 5.13], [14.23, 10.33], [3.53, 10.33]] },
-    { key: "vorb-sammlung", name: "Vorbereitung/Sammlung", label: "Vorb./Sammlung", number: "012", kind: "lager", poly: rect(0, 5.13, 3.53, 10.33) },
+    { key: "vorb-sammlung", poly: rect(0, 5.13, 3.53, 10.33) },
     // Ostteil: Halle mit Stützen (Cafeteria, Raum 002 laut Etagentafel „Cafeteria/Kiosk“), Küche, Speiseraum, Kiosk
     {
       key: "cafeteria",
-      name: "Cafeteria",
-      number: "002",
-      kind: "halle",
-      description:
-        "Halle mit Stützen im Untergeschoss von Haus 1 (Raum 002, „Cafeteria/Kiosk“) am Gang unter dem Foyer; daneben Küche mit Essenausgabe, Speiseraum und Kiosk, auf der Nordseite drei Doppeltüren: zur Mensa, zum Gang nach Haus 3 und ins Freie.",
       poly: [[22.43, 0], [36.1, 0], [36.1, 5.19], [28.87, 5.19], [28.87, 10.33], [22.43, 10.33], [22.43, 5.13], [21.8, 5.13], [21.8, 3.37], [22.43, 3.37]],
     },
     // Küche und Speiseraum 12/2026 nachgemessen (Plan 2026): Südwand y 5,19 statt 5,0, Zwischenwand x 34,31 statt 34,2
-    { key: "kueche", name: "Küche/Essenausgabe", label: "Küche", number: "014", kind: "sonstiges", poly: rect(28.87, 5.19, 34.31, 10.33) },
-    {
-      key: "speiseraum",
-      name: "Speiseraum",
-      number: "015",
-      kind: "sonstiges",
-      description: "Speiseraum am Ostende des Untergeschosses von Haus 1, neben der Küche mit Essenausgabe (Fluchtplan 2026).",
-      poly: rect(34.31, 5.19, 42.08, 10.33),
-    },
-    { key: "flur-ost", name: "Flur Ost", label: "Flur", kind: "flur", poly: rect(36.1, 3.25, 42.08, 5.19) },
-    { key: "kiosk", name: "Kiosk", kind: "sonstiges", description: "Kiosk an der Halle (Cafeteria) im Untergeschoss von Haus 1.", poly: rect(36.1, 0, 38.0, 3.25) },
-    { key: "umkleide", name: "Umkleide", kind: "sonstiges", poly: rect(38.0, 0, 39.9, 3.25) },
+    { key: "kueche", poly: rect(28.87, 5.19, 34.31, 10.33) },
+    { key: "speiseraum", poly: rect(34.31, 5.19, 42.08, 10.33) },
+    { key: "flur-ost", poly: rect(36.1, 3.25, 42.08, 5.19) },
+    { key: "kiosk", poly: rect(36.1, 0, 38.0, 3.25) },
+    { key: "umkleide", poly: rect(38.0, 0, 39.9, 3.25) },
     // zwei WCs mit je einer Kabine an der Ostwand: das südliche hängt an der Umkleide, das nördliche am Flur
-    { key: "wc-ost-1", name: "WC", kind: "wc", poly: rect(39.9, 0, 42.08, 1.72) },
-    { key: "wc-ost-2", name: "WC", kind: "wc", poly: rect(39.9, 1.72, 42.08, 3.25) },
+    { key: "wc-ost-1", poly: rect(39.9, 0, 42.08, 1.72) },
+    { key: "wc-ost-2", poly: rect(39.9, 1.72, 42.08, 3.25) },
     // Kelleranbau westlich von Haus 1
-    { key: "lagerraum-1", name: "Lagerraum 1", label: "Lager", kind: "lager", poly: rect(-7.33, 0, 0, 2.84) },
-    { key: "lager", name: "Lager", kind: "lager", windows: 1, poly: rect(-3.52, 2.84, 0, 11.51) },
-    { key: "lagerraum-2", name: "Lagerraum 2", label: "Lager", kind: "lager", poly: rect(-7.33, 2.84, -3.52, 5.72) },
-    { key: "lagerraum-3", name: "Lagerraum 3", label: "Lager", kind: "lager", poly: rect(-7.33, 5.72, -3.52, 8.82) },
-    { key: "lagerraum-4", name: "Lagerraum 4", label: "Lager", kind: "lager", windows: 1, poly: rect(-7.33, 8.82, -3.52, 11.51) },
+    { key: "lagerraum-1", poly: rect(-7.33, 0, 0, 2.84) },
+    { key: "lager", windows: 1, poly: rect(-3.52, 2.84, 0, 11.51) },
+    { key: "lagerraum-2", poly: rect(-7.33, 2.84, -3.52, 5.72) },
+    { key: "lagerraum-3", poly: rect(-7.33, 5.72, -3.52, 8.82) },
+    { key: "lagerraum-4", windows: 1, poly: rect(-7.33, 8.82, -3.52, 11.51) },
   ],
   // massiver Schacht zwischen Werkstatt, HAR-Elektro und Kunst (auf den Plänen schwarz gefüllt), geht durch alle Geschosse
   voids: [{ poly: [[6.52, 3.25], [7.13, 3.25], [7.13, 3.37], [7.31, 3.37], [7.31, 5.65], [6.52, 5.65]] }],

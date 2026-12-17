@@ -15,9 +15,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const essenraumEg: FloorPlan = {
+export const essenraumEg: FloorPlanShape = {
   id: "essen",
   replaces: ["essenraum"],
   buildingName: "Mensa",
@@ -36,20 +36,8 @@ export const essenraumEg: FloorPlan = {
     [[28.92, 15.34], [40.41, 15.34]],
   ],
   rooms: [
-    {
-      key: "speisesaal",
-      name: "Speisesaal",
-      kind: "halle",
-      description: "Speisesaal der Mensa (im Fluchtplan „Essenraum“), Erweiterung von 2024, mit Tischreihen und Ausgängen zur Terrasse; über den Flur mit der Cafeteria im Untergeschoss von Haus 1 verbunden.",
-      poly: rect(30.52, 15.34, 40.41, 22.85),
-    },
-    {
-      key: "flur",
-      name: "Flur",
-      kind: "flur",
-      description: "Flur zwischen Speisesaal und Cafeteria (Haus 1, Untergeschoss) mit Ausgang ins Freie und Tür zum Gang nach Haus 3.",
-      poly: [[26.65, 10.33], [28.92, 10.33], [28.92, 15.34], [30.52, 15.34], [30.52, 17.53], [26.65, 17.53]],
-    },
+    { key: "speisesaal", poly: rect(30.52, 15.34, 40.41, 22.85) },
+    { key: "flur", poly: [[26.65, 10.33], [28.92, 10.33], [28.92, 15.34], [30.52, 15.34], [30.52, 17.53], [26.65, 17.53]] },
   ],
   doors: [
     { hinge: [30.52, 16.87], close: [30.52, 15.87], into: [1, 0] }, // Flur → Speisesaal

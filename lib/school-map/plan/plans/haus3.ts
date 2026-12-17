@@ -26,9 +26,9 @@
 
 import { rect } from "../engine"
 import { HAUS3_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus3Plan: FloorPlan = {
+export const haus3Plan: FloorPlanShape = {
   id: "h3",
   replaces: ["haus3"],
   buildingName: "Haus 3",
@@ -37,49 +37,18 @@ export const haus3Plan: FloorPlan = {
   frame: HAUS3_FRAME,
   outline: [[[-4.22, -6.85], [-4.22, 1.1], [-2.83, 1.1], [-2.83, 12.06], [-0.92, 12.06], [-0.92, 1.1], [30.15, 1.1], [30.15, -12.7], [14.4, -12.7], [14.4, -6.85]]],
   rooms: [
-    { key: "041", name: "Mathematik 041", label: "Mathe", number: "041", kind: "unterricht", windows: 4, poly: rect(24.7, -12.7, 30.15, -6.85) },
-    {
-      key: "043",
-      name: "Politische Bildung 043",
-      label: "PB",
-      number: "043",
-      kind: "unterricht",
-      description: "In der Skizze mit „Pb“ beschriftet – vermutlich Politische Bildung.",
-      windows: 5,
-      poly: rect(19.38, -12.7, 24.7, -6.85),
-    },
-    { key: "045", name: "Mathematik 045", label: "Mathe", number: "045", kind: "unterricht", windows: 5, poly: rect(14.4, -12.7, 19.38, -6.85) },
-    { key: "042", name: "Kursraum 042", label: "Kursraum", number: "042", kind: "unterricht", windows: 4, poly: rect(24.7, -4.9, 30.15, 1.1) },
-    { key: "044", name: "Kursraum 044", label: "Kursraum", number: "044", kind: "unterricht", windows: 5, poly: rect(19.38, -4.9, 24.7, 1.1) },
-    { key: "046", name: "Kursraum 046", label: "Kursraum", number: "046", kind: "unterricht", windows: 5, poly: rect(14.4, -4.9, 19.38, 1.1) },
+    { key: "041", windows: 4, poly: rect(24.7, -12.7, 30.15, -6.85) },
+    { key: "043", windows: 5, poly: rect(19.38, -12.7, 24.7, -6.85) },
+    { key: "045", windows: 5, poly: rect(14.4, -12.7, 19.38, -6.85) },
+    { key: "042", windows: 4, poly: rect(24.7, -4.9, 30.15, 1.1) },
+    { key: "044", windows: 5, poly: rect(19.38, -4.9, 24.7, 1.1) },
+    { key: "046", windows: 5, poly: rect(14.4, -4.9, 19.38, 1.1) },
     // 047–049: am Westende jedes Raums springt die Flurwand rund 0,3 m zurück, in dieser Nische sitzt die Tür
-    { key: "047", name: "Kursraum 047", label: "Kursraum", number: "047", kind: "unterricht", windows: 5, poly: [[13.0, -4.9], [13.0, -4.6], [14.4, -4.6], [14.4, 1.1], [9.33, 1.1], [9.33, -4.9]] },
-    {
-      key: "048",
-      name: "Raum mit Bühne 048",
-      label: "Bühnenraum",
-      number: "048",
-      kind: "fachraum",
-      description:
-        "Raum mit Bühne (laut Skizze des Nutzers neben dem früheren Kostümraum), Raum 048 nach dem isometrischen Übersichtsplan.",
-      windows: 5,
-      poly: [[7.97, -4.9], [7.97, -4.6], [9.33, -4.6], [9.33, 1.1], [4.29, 1.1], [4.29, -4.9]],
-    },
-    {
-      key: "049",
-      name: "Lehrerzimmer 049",
-      label: "Lehrerzimmer",
-      number: "049",
-      kind: "buero",
-      description:
-        "Raum 049, früher der Raum für die Theater-Kostüme. Die Kostüme sind inzwischen in Haus 5; der Raum ist vermutlich ein Lehrerzimmer (noch nicht bestätigt).",
-      windows: 5,
-      poly: [[2.93, -4.9], [2.93, -4.6], [4.29, -4.6], [4.29, 1.1], [-0.92, 1.1], [-0.92, -4.9]],
-    },
+    { key: "047", windows: 5, poly: [[13.0, -4.9], [13.0, -4.6], [14.4, -4.6], [14.4, 1.1], [9.33, 1.1], [9.33, -4.9]] },
+    { key: "048", windows: 5, poly: [[7.97, -4.9], [7.97, -4.6], [9.33, -4.6], [9.33, 1.1], [4.29, 1.1], [4.29, -4.9]] },
+    { key: "049", windows: 5, poly: [[2.93, -4.9], [2.93, -4.6], [4.29, -4.6], [4.29, 1.1], [-0.92, 1.1], [-0.92, -4.9]] },
     {
       key: "flur",
-      name: "Flur",
-      kind: "flur",
       windows: 4,
       poly: [
         [-2.54, -6.85], [30.15, -6.85], [30.15, -4.9], [14.4, -4.9], [14.4, -4.6], [13.0, -4.6], [13.0, -4.9], [9.33, -4.9], [9.33, -4.6], [7.97, -4.6], [7.97, -4.9],
@@ -87,9 +56,9 @@ export const haus3Plan: FloorPlan = {
       ],
     },
     // zwischen den WCs liegt ein 0,26 m breiter Schacht (Doppelwand bei y −3,78 / −3,52, siehe walls)
-    { key: "wc-1", name: "WC Herren", label: "WC-H", kind: "wc", windows: 2, poly: rect(-4.22, -3.78, -2.54, -0.68) },
-    { key: "wc-2", name: "WC Damen", label: "WC-D", kind: "wc", windows: 2, poly: rect(-4.22, -6.85, -2.54, -3.78) },
-    { key: "technik", name: "Technik", kind: "technik", windows: 1, poly: rect(-4.22, -0.68, -2.54, 1.1) },
+    { key: "wc-1", windows: 2, poly: rect(-4.22, -3.78, -2.54, -0.68) },
+    { key: "wc-2", windows: 2, poly: rect(-4.22, -6.85, -2.54, -3.78) },
+    { key: "technik", windows: 1, poly: rect(-4.22, -0.68, -2.54, 1.1) },
   ],
   // Türen 12/2026 auf dem Gesamtfoto des Fluchtplans neu gemessen, Bänder nach den Ausschnitten 1–3: Die Räume nördlich
   // des Flurs (041/043/045) schlagen in den Raum, die Räume südlich (042–049) in den Flur.

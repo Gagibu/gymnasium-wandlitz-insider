@@ -10,9 +10,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus1Eg: FloorPlan = {
+export const haus1Eg: FloorPlanShape = {
   id: "h1-eg",
   replaces: ["haus1"],
   buildingName: "Haus 1",
@@ -31,43 +31,30 @@ export const haus1Eg: FloorPlan = {
     // Außentreppe vor der Westwand (12/2026 neu vermessen, in EG und OG gleich): Podest am Ausgang, nach Süden zwei Stufen
     // ins Freie, nach Norden zwei Läufe mit Wendepodest zum OG. Maße nach dem Plan 2012 (2,13 m breit); der OG-Plan 2011
     // zeigt 2,18 m und die Trennwand der Läufe an derselben Stelle, nur der Plan 2026 zeichnet die Treppe 1,87 m schmal
-    {
-      key: "treppe-west",
-      name: "Außentreppe West",
-      label: "Treppe W",
-      kind: "treppe",
-      outside: true,
-      emergency: true,
-      windows: false,
-      description: "Außentreppe vor der Westwand von Haus 1: vom Notausgang am Westende des Flurs im Erdgeschoss führen ein paar Stufen nach Süden ins Freie, zwei Läufe nach Norden hinauf zum Obergeschoss.",
-      poly: rect(-2.13, 5.33, 0, 10.51),
-    },
-    { key: "lehrmittel-1", name: "Lehrmittel", number: "107", kind: "lager", poly: rect(0, 7.79, 2.19, 10.33) },
-    { key: "wc-h", name: "WC Herren", label: "WC-H", number: "108", kind: "wc", windows: 3, poly: rect(2.19, 7.79, 7.14, 10.33) },
-    { key: "lehrmittel-2", name: "Lehrmittel 2", label: "Lehrmittel", number: "109", kind: "lager", poly: rect(7.14, 7.79, 8.99, 10.33) },
-    { key: "wc-d", name: "WC Damen", label: "WC-D", number: "110", kind: "wc", windows: 3, poly: rect(8.99, 7.79, 14.23, 10.33) },
-    { key: "stellv-schulleiter", name: "Stellv. Schulleiter", label: "Stellv. SL", number: "111", kind: "buero", poly: rect(14.23, 7.79, 18.44, 12.74) },
-    { key: "oberstufenkoordinator", name: "Oberstufenkoordinator", label: "Oberst.-Koord.", number: "112", kind: "buero", poly: rect(18.44, 7.79, 22.43, 12.74) },
+    { key: "treppe-west", outside: true, emergency: true, windows: false, poly: rect(-2.13, 5.33, 0, 10.51) },
+    { key: "lehrmittel-1", poly: rect(0, 7.79, 2.19, 10.33) },
+    { key: "wc-h", windows: 3, poly: rect(2.19, 7.79, 7.14, 10.33) },
+    { key: "lehrmittel-2", poly: rect(7.14, 7.79, 8.99, 10.33) },
+    { key: "wc-d", windows: 3, poly: rect(8.99, 7.79, 14.23, 10.33) },
+    { key: "stellv-schulleiter", poly: rect(14.23, 7.79, 18.44, 12.74) },
+    { key: "oberstufenkoordinator", poly: rect(18.44, 7.79, 22.43, 12.74) },
     // mit der Nische vor der verglasten Wand zum Flur West (die Tür sitzt 0,58 m westlich der Foyerwand)
     {
       key: "foyer",
-      name: "Foyer Haus 1",
-      label: "Foyer",
-      kind: "foyer",
       windows: 3,
       poly: [[22.43, 0], [28.91, 0], [28.91, 10.33], [22.43, 10.33], [22.43, 7.79], [21.85, 7.79], [21.85, 5.24], [22.43, 5.24]],
     },
-    { key: "beratung-1", name: "Beratungsraum 1", label: "Beratung", number: "114", kind: "buero", poly: rect(28.91, 7.79, 32.16, 10.33) },
-    { key: "beratung-2", name: "Beratungsraum 2", label: "Beratung", number: "115", kind: "buero", windows: 2, poly: rect(32.16, 7.79, 35.97, 10.33) },
-    { key: "lehrerzimmer", name: "Lehrerzimmer", number: "116", kind: "buero", windows: 2, poly: rect(35.97, 5.24, 42.08, 10.33) },
-    { key: "flur-west", name: "Flur West", label: "Flur", kind: "flur", poly: [[0, 5.24], [6.43, 5.24], [6.43, 5.73], [7.36, 5.73], [7.36, 5.24], [21.85, 5.24], [21.85, 7.79], [0, 7.79]] },
-    { key: "flur-ost", name: "Flur Ost", label: "Flur", kind: "flur", poly: rect(28.91, 5.24, 35.97, 7.79) },
+    { key: "beratung-1", poly: rect(28.91, 7.79, 32.16, 10.33) },
+    { key: "beratung-2", windows: 2, poly: rect(32.16, 7.79, 35.97, 10.33) },
+    { key: "lehrerzimmer", windows: 2, poly: rect(35.97, 5.24, 42.08, 10.33) },
+    { key: "flur-west", poly: [[0, 5.24], [6.43, 5.24], [6.43, 5.73], [7.36, 5.73], [7.36, 5.24], [21.85, 5.24], [21.85, 7.79], [0, 7.79]] },
+    { key: "flur-ost", poly: rect(28.91, 5.24, 35.97, 7.79) },
     // am Nordende der Wand zwischen 106 und 105 steht der massive Schacht (siehe voids)
-    { key: "unterricht-1", name: "Allg. Unterricht 1", label: "Unterricht", number: "106", kind: "unterricht", poly: [[0, 0], [7.11, 0], [7.11, 2.7], [6.43, 2.7], [6.43, 5.24], [0, 5.24]] },
-    { key: "unterricht-2", name: "Allg. Unterricht 2", label: "Unterricht", number: "105", kind: "unterricht", poly: [[7.11, 0], [14.23, 0], [14.23, 5.24], [7.36, 5.24], [7.36, 3.14], [7.11, 3.14]] },
-    { key: "unterricht-3", name: "Allg. Unterricht 3", label: "Unterricht", number: "104", kind: "unterricht", windows: 3, poly: rect(14.23, 0, 22.43, 5.24) },
-    { key: "vorbereitung-physik", name: "Vorbereitung Physik", label: "Vorb. Physik", number: "118", kind: "lager", poly: rect(28.91, 0, 32.4, 5.24) },
-    { key: "physik", name: "Fachraum Physik", label: "Physik", number: "117", kind: "fachraum", windows: 4, poly: rect(32.4, 0, 42.08, 5.24) },
+    { key: "unterricht-1", poly: [[0, 0], [7.11, 0], [7.11, 2.7], [6.43, 2.7], [6.43, 5.24], [0, 5.24]] },
+    { key: "unterricht-2", poly: [[7.11, 0], [14.23, 0], [14.23, 5.24], [7.36, 5.24], [7.36, 3.14], [7.11, 3.14]] },
+    { key: "unterricht-3", windows: 3, poly: rect(14.23, 0, 22.43, 5.24) },
+    { key: "vorbereitung-physik", poly: rect(28.91, 0, 32.4, 5.24) },
+    { key: "physik", windows: 4, poly: rect(32.4, 0, 42.08, 5.24) },
   ],
   // massiver Schacht (auf dem Plan schwarz, vermutlich Schornstein), ragt 0,5 m in den Flur; er steht an derselben Stelle
   // auch im UG (Schacht neben der Werkstatt) und im OG (Plan 2026)

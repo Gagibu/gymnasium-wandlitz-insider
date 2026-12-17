@@ -12,9 +12,9 @@
 
 import { rect } from "../engine"
 import { CAMPUS_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const haus5Eg: FloorPlan = {
+export const haus5Eg: FloorPlanShape = {
   id: "h5-eg",
   replaces: ["haus5"],
   buildingName: "Haus 5",
@@ -38,56 +38,27 @@ export const haus5Eg: FloorPlan = {
     [[60.66, -53.92], [66.67, -53.92]],
   ],
   rooms: [
-    { key: "musik", name: "Fachraum Musik", label: "Musik", number: "155", kind: "fachraum", poly: rect(45.24, -53.92, 51.57, -43.63) },
-    { key: "vorbereitung-musik", name: "Vorbereitung Musik", label: "Vorb. Musik", kind: "lager", windows: 5, poly: rect(51.57, -53.92, 57.43, -48.85) },
-    {
-      key: "ds-sammlung",
-      name: "DS-Sammlung (Kostüme)",
-      label: "DS-Sammlung",
-      kind: "lager",
-      windows: 2,
-      description: "Sammlung für Darstellendes Spiel mit dem Kostümfundus (früher in Haus 3).",
-      poly: rect(57.43, -53.92, 60.66, -48.85),
-    },
+    { key: "musik", poly: rect(45.24, -53.92, 51.57, -43.63) },
+    { key: "vorbereitung-musik", windows: 5, poly: rect(51.57, -53.92, 57.43, -48.85) },
+    { key: "ds-sammlung", windows: 2, poly: rect(57.43, -53.92, 60.66, -48.85) },
     // Treppenflur, Flur und Eingangsflur; endet an der Haustür bei x 57,83
-    { key: "flur", name: "Flur", kind: "flur", poly: [[51.57, -48.85], [60.66, -48.85], [60.66, -34.3], [64.6, -34.3], [64.6, -32], [57.83, -32], [57.83, -34.3], [58.8, -34.3], [58.8, -43.63], [51.57, -43.63]] },
-    // vor der Haustür im Freien, überdacht vom Obergeschoss und nach Westen offen (bis 12/2026 als Teil des Flurs gezeichnet)
     {
-      key: "eingang",
-      name: "Überdachter Eingang",
-      label: "Eingang",
-      kind: "foyer",
-      outside: true,
-      windows: false,
-      description: "Überdachter Platz vor der Haustür von Haus 5, unter der Sofaecke des Obergeschosses.",
-      poly: rect(55.59, -34.3, 57.83, -32),
+      key: "flur",
+      poly: [[51.57, -48.85], [60.66, -48.85], [60.66, -34.3], [64.6, -34.3], [64.6, -32], [57.83, -32], [57.83, -34.3], [58.8, -34.3], [58.8, -43.63], [51.57, -43.63]],
     },
-    { key: "sammlung", name: "Sammlung", kind: "lager", poly: rect(55.59, -43.63, 58.8, -40.35) },
+    // vor der Haustür im Freien, überdacht vom Obergeschoss und nach Westen offen (bis 12/2026 als Teil des Flurs gezeichnet)
+    { key: "eingang", outside: true, windows: false, poly: rect(55.59, -34.3, 57.83, -32) },
+    { key: "sammlung", poly: rect(55.59, -43.63, 58.8, -40.35) },
     // WC-Namen 12/2026 nach der Einrichtung im Plan von 2024 (Rollstuhlsymbol, Kabinen und Urinale, Waschbecken),
     // wie im Obergeschoss; die Schlüssel stammen noch von der alten Zuordnung
-    { key: "wc-1", name: "WC barrierefrei", label: "WC", kind: "wc", poly: rect(55.59, -40.35, 58.8, -38.45) },
-    { key: "wc-vorraum", name: "WC Herren (Kabinen)", label: "WC-H", kind: "wc", poly: rect(55.59, -38.45, 58.8, -36.15) },
-    { key: "wc-2", name: "WC Herren", label: "WC-H", kind: "wc", poly: rect(55.59, -36.15, 58.8, -34.3) },
-    {
-      key: "theaterraum",
-      name: "Theaterraum",
-      label: "Theater",
-      kind: "fachraum",
-      description: "Theaterraum für Darstellendes Spiel (auf dem Fluchtplan Präsentationsraum) mit einer kleinen Bühne an der nördlichen Stirnseite.",
-      poly: rect(60.66, -53.92, 66.67, -44.35),
-    },
-    {
-      key: "buehne",
-      name: "Bühne im Theaterraum",
-      label: "Bühne",
-      kind: "sonstiges",
-      windows: false,
-      description: "Kleine Bühne an der nördlichen Stirnseite des Theaterraums (Tiefe geschätzt).",
-      poly: rect(60.66, -44.35, 66.67, -42.75),
-    },
-    { key: "unterricht", name: "Allg. Unterricht", label: "Unterricht", kind: "unterricht", poly: rect(60.66, -42.75, 66.67, -34.3) },
-    { key: "elektro", name: "Elektro", kind: "technik", windows: 1, poly: rect(64.6, -34.3, 66.67, -32) },
-    { key: "verbindungsgang", name: "Verbindungsgang zu Haus 2", label: "Verbindungsgang", kind: "flur", poly: rect(61.39, -32, 64.7, -18.76) },
+    { key: "wc-1", poly: rect(55.59, -40.35, 58.8, -38.45) },
+    { key: "wc-vorraum", poly: rect(55.59, -38.45, 58.8, -36.15) },
+    { key: "wc-2", poly: rect(55.59, -36.15, 58.8, -34.3) },
+    { key: "theaterraum", poly: rect(60.66, -53.92, 66.67, -44.35) },
+    { key: "buehne", windows: false, poly: rect(60.66, -44.35, 66.67, -42.75) },
+    { key: "unterricht", poly: rect(60.66, -42.75, 66.67, -34.3) },
+    { key: "elektro", windows: 1, poly: rect(64.6, -34.3, 66.67, -32) },
+    { key: "verbindungsgang", poly: rect(61.39, -32, 64.7, -18.76) },
   ],
   doors: [
     // gemessen am 12.12.2026 als Lücken in den Wänden der entzerrten Fotos (2026 und 2024 stimmen auf 0,2 überein)

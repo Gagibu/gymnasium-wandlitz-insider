@@ -4,9 +4,9 @@
 
 import { rect } from "../engine"
 import { FELDSCHULE_FRAME } from "../frames"
-import type { FloorPlan } from "../types"
+import type { FloorPlanShape } from "../types"
 
-export const feldschuleEg: FloorPlan = {
+export const feldschuleEg: FloorPlanShape = {
   id: "fs-eg",
   replaces: ["building2"],
   buildingName: "Feldschule",
@@ -14,28 +14,31 @@ export const feldschuleEg: FloorPlan = {
   frame: FELDSCHULE_FRAME,
   outline: [[[0, 0], [26.33, 0], [26.33, -14.53], [0, -14.53]]],
   rooms: [
-    { key: "050", name: "Unterrichtsraum 050", label: "Unterricht", number: "050", kind: "unterricht", poly: rect(0, -5.92, 6.83, 0), description: "Unterrichtsraum / Klassenraum 050, mit einer teilbaren Wand mit Raum 051 kombinierbar." },
-    { key: "051", name: "Unterrichtsraum 051", label: "Unterricht", number: "051", kind: "unterricht", poly: rect(6.83, -5.92, 13.2, 0), description: "Unterrichtsraum / Klassenraum 051, mit einer teilbaren Wand mit Raum 050 kombinierbar." },
-    { key: "065", name: "WC Jungen", label: "WC-Ju", number: "065", kind: "wc", poly: rect(13.2, -5.17, 15.15, 0) },
-    { key: "063", name: "WC Mädchen", label: "WC-Mä", number: "063", kind: "wc", poly: rect(15.15, -5.17, 17.5, 0) },
-    { key: "062", name: "WC Lehrer (barrierefrei)", label: "WC-Le", number: "062", kind: "wc", poly: rect(17.5, -5.17, 18.74, -3.28) },
+    { key: "050", poly: rect(0, -5.92, 6.83, 0) },
+    { key: "051", poly: rect(6.83, -5.92, 13.2, 0) },
+    { key: "065", poly: rect(13.2, -5.17, 15.15, 0) },
+    { key: "063", poly: rect(15.15, -5.17, 17.5, 0) },
+    { key: "062", poly: rect(17.5, -5.17, 18.74, -3.28) },
     // 12/2026: zwei Fenster wie in der Vektorgrafik und auf dem Fluchtplan (vorher 1)
-    { key: "061", name: "Hausmeister / Haustechnik", label: "HA-Technik", number: "061", kind: "technik", windows: 2, poly: [[17.5, -3.28], [18.74, -3.28], [18.74, -5.17], [19.91, -5.17], [19.91, 0], [17.5, 0]] },
-    { key: "052", name: "Unterrichtsraum 052", label: "Unterricht", number: "052", kind: "unterricht", poly: rect(19.91, -5.92, 26.33, 0) },
-    { key: "056", name: "Vorbereitungsraum", label: "Vorbereitung", number: "056", kind: "lager", poly: rect(0, -8.63, 4.67, -5.92) },
-    { key: "058", name: "Lehrerzimmer", number: "058", kind: "buero", poly: rect(22.12, -8.63, 26.33, -5.92) },
+    { key: "061", windows: 2, poly: [[17.5, -3.28], [18.74, -3.28], [18.74, -5.17], [19.91, -5.17], [19.91, 0], [17.5, 0]] },
+    { key: "052", poly: rect(19.91, -5.92, 26.33, 0) },
+    { key: "056", poly: rect(0, -8.63, 4.67, -5.92) },
+    { key: "058", poly: rect(22.12, -8.63, 26.33, -5.92) },
     // 12/2026 nach …_Fluchtplan_Ausschnitt.jpg und dem Gesamtfoto: Der Windfang liegt zwischen zwei Doppeltüren bei
     // y −12,83 (Außentür) und y −10,81 (Tür zum Flur); davor liegt eine Nische bis zur Fassade (auf dem Plan weiß, mit
     // dem Notausgangsschild). Vorher Windfang an der Fassade (y −14,53 … −13,2) und Flur bis y −13,2.
     // Nummern 059/060 aus der Raumliste des Nutzers in data.ts („Windfang (059)“, „Großer Flur (060)“).
-    { key: "flur", name: "Flur", number: "060", kind: "flur", poly: [[4.67, -5.92], [13.2, -5.92], [13.2, -5.17], [19.91, -5.17], [19.91, -5.92], [22.12, -5.92], [22.12, -8.63], [19.91, -8.63], [19.91, -10.81], [17.48, -10.81], [17.48, -8.63], [4.67, -8.63]] },
-    { key: "windfang", name: "Windfang (Eingang)", label: "Windfang", number: "059", kind: "foyer", poly: rect(17.48, -12.83, 19.91, -10.81) },
-    { key: "eingang", name: "Eingangsnische", label: "Eingang", kind: "foyer", outside: true, windows: false, poly: rect(17.48, -14.53, 19.91, -12.83), description: "Nische vor dem Windfang der Feldschule; die Außentür liegt nach dem Fluchtplan rund 1,7 m hinter der Fassade." },
-    { key: "053", name: "Unterrichtsraum 053", label: "Unterricht", number: "053", kind: "unterricht", poly: rect(19.91, -14.53, 26.33, -8.63) },
-    { key: "054", name: "Unterrichtsraum 054", label: "Unterricht", number: "054", kind: "unterricht", poly: rect(6.82, -14.53, 13.15, -8.63) },
-    { key: "055", name: "Unterrichtsraum 055", label: "Unterricht", number: "055", kind: "unterricht", poly: rect(0, -14.53, 6.82, -8.63) },
-    { key: "057", name: "Musikschule Barnim", label: "Musikschule", number: "057", kind: "sonstiges", poly: [[13.15, -14.53], [17.48, -14.53], [17.48, -8.63], [16.17, -8.63], [16.17, -9.96], [13.15, -9.96]] },
-    { key: "067", name: "Putzmittelraum", label: "Putzmittel", number: "067", kind: "lager", windows: false, poly: rect(13.15, -9.96, 16.17, -8.63) },
+    {
+      key: "flur",
+      poly: [[4.67, -5.92], [13.2, -5.92], [13.2, -5.17], [19.91, -5.17], [19.91, -5.92], [22.12, -5.92], [22.12, -8.63], [19.91, -8.63], [19.91, -10.81], [17.48, -10.81], [17.48, -8.63], [4.67, -8.63]],
+    },
+    { key: "windfang", poly: rect(17.48, -12.83, 19.91, -10.81) },
+    { key: "eingang", outside: true, windows: false, poly: rect(17.48, -14.53, 19.91, -12.83) },
+    { key: "053", poly: rect(19.91, -14.53, 26.33, -8.63) },
+    { key: "054", poly: rect(6.82, -14.53, 13.15, -8.63) },
+    { key: "055", poly: rect(0, -14.53, 6.82, -8.63) },
+    { key: "057", poly: [[13.15, -14.53], [17.48, -14.53], [17.48, -8.63], [16.17, -8.63], [16.17, -9.96], [13.15, -9.96]] },
+    { key: "067", windows: false, poly: rect(13.15, -9.96, 16.17, -8.63) },
   ],
   // mobile Trennwand zwischen 050 und 051
   partitions: [[[6.83, -0.15], [6.83, -5.86]]],

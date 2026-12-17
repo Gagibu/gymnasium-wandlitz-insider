@@ -101,15 +101,20 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `lib/school-map/plan/style.ts` – Design-Werte und Schwellen der Detailstufen (Pixel je Karteneinheit, seit 14).
 - `lib/school-map/plan/engine.ts` – erzeugt aus einem `FloorPlan` die klickbaren Räume (`BuildingData`)
   und die Detail-Geometrie (Wände, Fenster, Türen, Treppen, Beschriftung). Reine Funktionen.
-- `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`).
-- `lib/school-map/plan/index.ts` – Liste aller Grundrisse, fertige Räume und Detail-Ebenen je Etage.
+- `lib/school-map/plan/plans/*.ts` – je Gebäude und Ebene ein Grundriss (z. B. `haus1-og.ts`), seit 17.12.2026 nur
+  die Geometrie (`FloorPlanShape`: Räume mit Kennung und Form, Türen, Treppen, Schilder); `plans/index.ts` listet sie.
+- `lib/school-map/raeume.json` – Nummer, Name, Kurzname, Nutzung und Infotext jedes Raums nach seiner Kennung;
+  `plan/room-info.ts` liest die Datei und hängt die Angaben an die Grundrisse (`withRoomInfo`). Anleitung zum Ändern
+  ohne Programmieren: `docs/schulplan/RAEUME-AENDERN.md`.
+- `lib/school-map/plan/index.ts` – Liste aller Grundrisse (Geometrie + `raeume.json`), fertige Räume und
+  Detail-Ebenen je Etage.
 - `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen, außerdem die
   Außenanlagen (deckende Flächen, darüber deckende Dächer aller Gebäude- und Grundriss-Umrisse; klickbare Flächen,
   Beschriftung).
 - `lib/school-map/layers.tsx` – die Ebenen der Karte als gemerkte Komponenten (Außenanlage, Dächer,
   Außenbeschriftungen, Gebäudeformen, Pläne nach Detailstufe, Schilder + Auswahl).
-- `components/school-map.tsx` – Gesten setzen nur das `transform` der Kartenebene und die CSS-Variablen
-  `--map-zoom`/`--map-u` direkt am DOM (`applyView`); React rendert die Ansicht nur bei Drehung, neuer Detailstufe,
+- `components/school-map.tsx` – Gesten setzen nur das `transform` der Kartenebene, die CSS-Variablen
+  `--map-zoom` (in Stufen) und `--map-u` und die Deckkraft der Raumnamen (`fadePlanLabels`) direkt am DOM (`applyView`); React rendert die Ansicht nur bei Drehung, neuer Detailstufe,
   Wechsel der Standardansicht oder wenn die Geste ruht (`commitView`/`flushView`).
 - `lib/school-map/nav/` – Navigation: `graph.ts` (Räume, Ebenenwechsel, Außenraster), `route.ts` (A* über Räume und
   Raster), `streets.ts` (Wegenetz von Wandlitz, Dijkstra), `outside.ts` (`planRoute`: Schule und Wegenetz verbunden,
@@ -151,6 +156,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   bei allem anderen und Hinweis auf veraltete Ausnahmen.
 - `wege.ts <overpass.json>` – baut das Wegenetz `public/data/wandlitz-wege.json` aus einem OSM-Auszug (Abfrage im
   Kopf der Datei); `check-navigation.ts` plant damit auch Routen nach Wandlitz.
+- `check-raeume.ts` – prüft `lib/school-map/raeume.json` gegen die Grundrisse und erklärt Fehler ohne Fachsprache
+  (Zeile, Kennung, was fehlt); Teil von `npm run check:schulplan`.
 - `check-uebergaenge.ts` – Routen von drei Stellen der Schule in zwölf Richtungen nach Wandlitz: Jede muss an einem
   Tor über den Zaun gehen, ohne Sprung oder Kehrtwende zwischen dem Raster der Schule und dem OSM-Wegenetz (Teil von
   `npm run check:schulplan`).
@@ -179,6 +186,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
 - Nach jeder Änderung an Plänen, Umrissen oder Außenanlagen `npm run check:schulplan` laufen lassen; neue Befunde
   beheben oder – nur wenn gewollt – mit Begründung in `EXCEPTIONS` eintragen.
+- Namen, Nummern, Nutzung und Infotexte der Räume stehen in `lib/school-map/raeume.json` (seit 17.12.2026). Ein neuer
+  Raum braucht eine Form in `plans/*.ts` und eine Zeile in `raeume.json`; Kennungen nie umbenennen (Links, QR-Codes,
+  Infobildschirm). `check-raeume.ts` meldet fehlende, doppelte oder überzählige Zeilen.
 - Bei inhaltlichen Kartenänderungen `MAP_STAND` in `lib/school-map/constants.ts` nachziehen; meldet die Prüfung eine
   veraltete QR-Linkliste, `npx jiti tools/schulplan/qr-links.ts` ausführen (seit 10.12.2026).
 
@@ -1048,6 +1058,12 @@ Ablauf jeder Sitzung:
     - Die Strichstärke der Gebäude folgt dem Zoom in Stufen.
     - Außennamen werden über `transform` skaliert statt über die Schriftgröße.
     Idee F (Außenanlage als Canvas) ist damit nicht nötig.
+  - **Räume in eigener Datei (Punkt 13):** Nummer, Name, Kurzname, Nutzung und Infotext aller 218 Räume stehen jetzt
+    in `lib/school-map/raeume.json`, nach Haus und Ebene gruppiert, eine Zeile je Raum. Die Grundrisse enthalten nur
+    noch die Geometrie. Die Pläne sind vorher und nachher inhaltlich gleich (verglichen über alle 13 Pläne).
+    `check-raeume.ts` erklärt typische Fehler (fehlendes Komma, geänderte Kennung, leerer Name, doppelte Zeile) mit
+    Zeilennummer. Anleitung für die Schule: `docs/schulplan/RAEUME-AENDERN.md` (Änderung direkt im Browser auf
+    GitHub).
 
 ## 11. Offene Fragen
 
