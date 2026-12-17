@@ -1067,6 +1067,9 @@ Ablauf jeder Sitzung:
 
 ## 11. Offene Fragen
 
+Zum Abhaken beim Rundgang durch die Schule, nach Laufweg geordnet und ohne Koordinaten:
+[BEGEHUNG.md](BEGEHUNG.md) (seit 17.12.2026, bei neuen Fragen mitpflegen).
+
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
 - **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
 - **Haus 2:** Sind 223/224 die Räume der Schulsozialarbeiter (heute in der Karte Bodenzug 223 und Lehrmittel 224)?
