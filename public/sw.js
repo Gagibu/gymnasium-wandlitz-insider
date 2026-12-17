@@ -1,4 +1,8 @@
-const CACHE_NAME = 'gw-insider-v1';
+// v2 (10.12.2026): everything that can change is fetched network-first; the new name drops the old cache, which
+// served page data and /data/*.json from the cache forever
+const CACHE_NAME = 'gw-insider-v2';
+// most entries kept (oldest go first): hashed files of earlier deployments would otherwise pile up
+const MAX_ENTRIES = 300;
 
 // All assets to pre-cache on install
 const PRECACHE_ASSETS = [
@@ -37,7 +41,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: cache-first for navigation & same-origin assets, network-first for API calls
+// files whose name changes with their content (Next.js build output) and the icons never change: cache-first
+const isImmutable = (url) => url.pathname.startsWith('/_next/static/') || /^\/(icon|apple-icon)[^/]*$/.test(url.pathname);
+
+const trim = (cache) =>
+  cache.keys().then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES)).map((k) => cache.delete(k))));
+
+const store = (request, response) => {
+  // only complete same-origin answers (no errors, no partial content)
+  if (!response || response.status !== 200 || response.type !== 'basic') return;
+  const clone = response.clone();
+  caches.open(CACHE_NAME).then((cache) => cache.put(request, clone).then(() => trim(cache)));
+};
+
+// Fetch: pages, page data (RSC), /data/*.json and images network-first with the cache as offline fallback;
+// immutable files cache-first
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -46,33 +64,28 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
 
-  // For navigation requests (HTML pages): network-first, fall back to cache
-  if (request.mode === 'navigate') {
+  if (isImmutable(url)) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          // Clone and update cache with fresh version
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            store(request, response);
+            return response;
+          })
+      )
     );
     return;
   }
 
-  // For static assets: cache-first, fall back to network
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        // Only cache successful same-origin responses
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
+    fetch(request)
+      .then((response) => {
+        store(request, response);
         return response;
-      });
-    })
+      })
+      .catch(() =>
+        caches.match(request).then((cached) => cached || (request.mode === 'navigate' ? caches.match('/') : Response.error()))
+      )
   );
 });
