@@ -510,6 +510,7 @@ export function RouteStepBar({
       role="group"
       aria-label="Route Schritt für Schritt"
       data-map-control
+      data-route-bar
     >
       <button type="button" disabled={i <= 0} onClick={() => onStep(i - 1)} className={STEP_BUTTON} aria-label="Vorheriger Schritt">
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />

@@ -1016,7 +1016,10 @@ export function SchoolMap() {
         y1 = Math.max(y1, ry)
       }
       const rect = container.getBoundingClientRect()
-      const top = isFullscreen ? Math.max(rect.top, searchBottom) : rect.top
+      // die Leiste „Route folgen“ liegt oben über der Karte: der Schritt soll darunter zu sehen sein, nicht dahinter
+      const bar = document.querySelector<HTMLElement>("[data-route-bar]")
+      const barBottom = bar ? bar.getBoundingClientRect().bottom : -Infinity
+      const top = Math.max(isFullscreen ? Math.max(rect.top, searchBottom) : rect.top, barBottom)
       const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheetHeight) : rect.bottom
       const margin = Math.min(48, 0.12 * Math.min(rect.width, bottom - top))
       const w = Math.max(40, rect.width - 2 * margin)
