@@ -109,6 +109,18 @@ test("Infobildschirm zeigt den Standort und plant von dort", async ({ page }) =>
   expect(metres).toBeLessThan(150)
 })
 
+test("Druckansicht: Übersicht und je Gebäude eine Seite", async ({ page }) => {
+  await page.goto("/schulplan")
+  await expect(map(page)).toBeVisible()
+  await page.getByRole("link", { name: "Ebene 1 drucken" }).first().click()
+  await expect(page).toHaveURL(/\/schulplan\/drucken\?ebene=1/)
+  await expect(page.getByRole("heading", { name: "Ebene 1 · Übersicht" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(5)
+  await page.getByRole("link", { name: "Ebene 0" }).click()
+  await expect(page.getByRole("heading", { name: "Haus 3 · Ebene 0" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Drucken \(7 Seiten\)/ })).toBeVisible()
+})
+
 test("Breites Layout: Karte links, Suche und Details rechts", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "nur ab 1280 px Breite")
   await page.goto("/schulplan")

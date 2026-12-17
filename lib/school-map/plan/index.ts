@@ -93,6 +93,8 @@ export function planOutline(...ids: string[]): string {
 // buildings whose overall outline is replaced by a detailed plan on that floor
 // storey a level is called in most buildings; plans with their own name (`levelName`) say so
 const STOREY: Record<Floor, string> = { 1: "Untergeschoss", 2: "Erdgeschoss", 3: "Obergeschoss" }
+/** The storey a plan shows ("Erdgeschoss"), by its own name or the usual one of its level. */
+export const storeyOf = (p: FloorPlan) => p.levelName ?? STOREY[p.floor]
 
 /** What lies on each level, for the level picker – e.g. level 0: "Untergeschoss: Haus 1, Haus 2, Verbinder ·
  *  Erdgeschoss: Haus 3, Mensa, Sporthalle" (the buildings stand on a slope, so one level is a different storey). */
@@ -101,7 +103,7 @@ for (const floor of [1, 2, 3] as Floor[]) {
   const groups = new Map<string, string[]>([[STOREY[floor], []]])
   for (const p of FLOOR_PLANS) {
     if (p.floor !== floor) continue
-    const storey = p.levelName ?? STOREY[floor]
+    const storey = storeyOf(p)
     const names = groups.get(storey) ?? []
     if (!names.includes(p.buildingName)) names.push(p.buildingName)
     groups.set(storey, names)

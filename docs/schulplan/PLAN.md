@@ -1069,6 +1069,15 @@ Ablauf jeder Sitzung:
     hinaus, ins nächste Haus) und mit Abstand zu den Enden; Größe immer gleich, Abstand passt sich nach jeder Geste an
     (`routeArrows` in `school-map-route.tsx`). Noch offen von Punkt 5: Wege entlang der Flurachsen statt quer durch
     die Räume und Abbiegehinweise („am Ende des Flurs links“) – ein größerer Umbau der Wegsuche.
+  - **Druckansicht (Punkt 8):** `/schulplan/drucken?ebene=0|1|2` (`components/school-map-print.tsx`), erreichbar über
+    „Ebene … drucken“ neben dem Stand der Karte (nicht am Infobildschirm). Je Ebene eine Übersicht mit den
+    Gebäudenamen (im Flächenschwerpunkt, bei Haus 2 am nächsten Raumnamen) und eine Seite je Gebäude. Alles ist A4
+    quer, hell (`.plan-paper` in `globals.css` setzt die Farbvariablen) und ohne Hintergrundkarte. Jede Seite ist so
+    gedreht, dass ihr Gebäude das Blatt am besten füllt; bei Gleichstand gewinnt die Drehung mit Norden näher oben.
+    Dazu kommen Maßstabsleiste, Nordpfeil, Stand und der Hinweis „Orientierungsplan, kein Flucht- und
+    Rettungsplan“. Raumnamen, die gedruckt kleiner als 1,6 mm würden, fallen weg: auf der Übersicht alle, auf den
+    Gebäudeseiten bei Haus 2 einige. Ebene 0 hat 7 Seiten, Ebene 1 hat 5, Ebene 2 hat 4. Als PDF geprüft: A4 quer,
+    eine Seite je Blatt. Test „Druckansicht“ in `tests/e2e/schulplan.spec.ts`.
   - **Abbiegehinweise am Start- und Zielraum (Teil von Punkt 5):** Verlässt man einen Raum hinter einer Tür (nicht
     Flur, Foyer, Halle, Treppenhaus), sagt der nächste Schritt, wohin es danach geht: „nach links“, „halb links“,
     „geradeaus“, „halb rechts“ oder „nach rechts“. Ebenso endet der Zielschritt mit „rechts hinein“ usw. Gemessen wird

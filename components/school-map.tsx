@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { preconnect } from "react-dom"
+import Link from "next/link"
 import {
   ChevronDown,
   ChevronUp,
@@ -2064,6 +2065,7 @@ export function SchoolMap() {
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground/80">
                   Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
+                  {!kiosk && <PrintLink floor={floor} />}
                 </p>
               </>
             )}
@@ -2147,11 +2149,24 @@ export function SchoolMap() {
             </p>
             <p className="mt-2 text-xs text-muted-foreground/80">
               Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
+              {!kiosk && <PrintLink floor={floor} />}
             </p>
           </div>
         )}
         </div>
       )}
     </div>
+  )
+}
+
+// zur Druckansicht der gezeigten Ebene (Übersicht und je Gebäude eine Seite, A4 quer)
+function PrintLink({ floor }: { floor: Floor }) {
+  return (
+    <>
+      {" "}
+      <Link href={`/schulplan/drucken?ebene=${floor - 1}`} className="underline underline-offset-2 hover:text-foreground">
+        {floorLabels[floor]} drucken
+      </Link>
+    </>
   )
 }
