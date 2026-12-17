@@ -1102,6 +1102,8 @@ Ablauf jeder Sitzung:
 
 Zum Abhaken beim Rundgang durch die Schule, nach Laufweg geordnet und ohne Koordinaten:
 [BEGEHUNG.md](BEGEHUNG.md) (seit 17.12.2026, bei neuen Fragen mitpflegen).
+Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die Schulleitung):
+[SICHERHEIT.md](SICHERHEIT.md).
 
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
 - **Ein- und Ausgänge:** Welche Ein- und Ausgänge sind in Benutzung (rosa/gelbe Eingänge aus der Legende der Skizze)?
