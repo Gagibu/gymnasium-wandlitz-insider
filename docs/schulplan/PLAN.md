@@ -1086,6 +1086,10 @@ Ablauf jeder Sitzung:
     statt „halb rechts“ heraus. Unter 30° gilt „geradeaus“, unter 60° „halb“. Über 92 Räume × 4 Ziele: 254-mal
     links/rechts, 31-mal halb, 41-mal geradeaus. Stichproben auf der Karte (104 → 117, 052, 155, 210) stimmen.
     Von Raum zu Nachbarraum (Physik → Vorbereitung) gibt es keinen Hinweis.
+    Dasselbe nach dem Betreten eines Gebäudes („drinnen nach rechts“, gemessen ab der Richtung durch die Außentür)
+    und beim Verlassen von Treppenhaus oder Aufzug am Ende einer Treppe oder Aufzugsfahrt („oben nach links“, „unten
+    geradeaus“, „aus dem Aufzug nach rechts“). Liegt die Treppe offen in Flur oder Foyer, gibt es dort keinen
+    Hinweis; geprüft am Haupteingang von Haus 2 (052 → Aula: „drinnen nach rechts“).
   - **Meinem Standort folgen (Punkt 6):** neuer Knopf in der Leiste „Route folgen“ (nicht am Infobildschirm). Er
     startet die Schrittfolge, zeigt den eigenen Standort als blauen Punkt mit einem Kreis so groß wie die Ungenauigkeit
     und schaltet weiter, sobald einer der nächsten drei Schritte auf 12 m erreicht ist (`reachedStep`,

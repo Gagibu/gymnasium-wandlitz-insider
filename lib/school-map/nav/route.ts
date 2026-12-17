@@ -481,6 +481,8 @@ function describe(
     seen = new Set()
   }
   const via = () => (through.length ? `über ${through.join(", ")}` : undefined)
+  // where a step arrives inside (entrance, end of stairs or lift ride): the walk from there starts with a turn hint
+  const arrivals = new Map<number, { node: number; after: keyof typeof ARRIVAL_WORDS }>()
   // previous raster cell of an outdoor stretch, to see where the route passes a gate in the school fence
   let prevCell: Vec | null = null
   for (let k = 0; k < chain.length; k++) {
@@ -512,6 +514,7 @@ function describe(
         const room = g.rooms[g.nodes[next].room]
         track(g.nodes[next].pos)
         push({ kind: "eingang", title: `Eingang ${room.building}`, detail: via(), level: room.floor, at: g.nodes[next].doorMid ?? g.nodes[next].pos })
+        arrivals.set(steps.length - 1, { node: next, after: "drinnen" })
         lastLevel = room.floor
         lastBuilding = room.building
         resetThrough()
@@ -562,6 +565,7 @@ function describe(
         toLevel: finalLevel,
         toAt: g.nodes[chain[e]].pos,
       })
+      arrivals.set(steps.length - 1, { node: chain[e], after: lift ? "aufzug" : up ? "oben" : "unten" })
       lastLevel = finalLevel
       resetThrough()
       lastAt = g.nodes[chain[e]].pos
@@ -596,6 +600,25 @@ function describe(
     const last = steps[steps.length - 1]
     steps[steps.length - 1] = { ...last, detail: [last.detail, `${enter} hinein`].filter(Boolean).join(", ") }
   }
+  // after an entrance: from the door's direction; after stairs or a lift: on leaving the stairwell or the lift
+  for (const [s, { node: n, after }] of arrivals) {
+    if (s + 1 >= steps.length) continue
+    const node = g.nodes[n]
+    const room = g.rooms[node.room]
+    const leg = legs.find((l) => l.level === room.floor && dist(l.points[0], node.pos) < 1e-6)
+    if (!leg) continue
+    let turn: Turn | null = null
+    if (after === "drinnen") {
+      const ahead = node.doorMid ? pointAlong(leg.points, TURN_LOOK) : null
+      turn = ahead && node.doorMid ? turnAt(node.doorMid, node.pos, ahead) : null
+    } else if (room.kind === "treppe" || room.kind === "aufzug") {
+      turn = leaveTurn(leg.points, room.poly, endRoom >= 0 ? g.rooms[endRoom].poly : null)
+    }
+    if (turn) {
+      const step = steps[s + 1]
+      steps[s + 1] = { ...step, detail: [`${ARRIVAL_WORDS[after]} ${LEAVE_WORDS[turn]}`, step.detail].filter(Boolean).join(" ") }
+    }
+  }
 
   const units = legs.reduce((s, l) => s + pathLength(l.points), 0)
   const metres = Math.round(units * METRES_PER_UNIT)
@@ -608,6 +631,7 @@ function describe(
 type Turn = "links" | "halb links" | "geradeaus" | "halb rechts" | "rechts"
 // rooms one leaves or enters through a door; in a corridor, foyer, hall or stairwell there is no "out of the door"
 const BEHIND_DOOR = (kind: string) => !["flur", "foyer", "halle", "treppe", "aufzug"].includes(kind)
+const ARRIVAL_WORDS = { drinnen: "drinnen", oben: "oben", unten: "unten", aufzug: "aus dem Aufzug" } as const
 const LEAVE_WORDS: Record<Turn, string> = {
   links: "nach links",
   "halb links": "halb links",
