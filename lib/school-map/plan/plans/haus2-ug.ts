@@ -43,13 +43,18 @@ export const haus2Ug: FloorPlan = {
     { hinge: [53.45, -17.1], close: [54.85, -17.1], into: [0, 1] }, // Flur → Windfang
     { hinge: [53.6, -15.2], close: [54.85, -15.2], into: [0, 1] }, // Ausgang (nach außen)
   ],
-  // Windfang ↔ Treppenhaus: der erste Lauf beginnt direkt an der Wand zum Windfang, also offen angenommen
-  // (Navigation 12/2026; ohne den Durchgang war die Treppe im UG von nirgends erreichbar – bitte vor Ort prüfen)
+  // Windfang ↔ Treppenhaus: der grüne Fluchtweg geht ohne Wand vom Windfang in den Gang vor dem ersten Lauf über, also
+  // offen angenommen (Navigation 12/2026; ohne den Durchgang war die Treppe im UG von nirgends erreichbar – bitte vor
+  // Ort prüfen)
   openings: [[[55.25, -16.3], [55.25, -15.28]]],
-  // zweiläufige Treppe am Ostende (Lage aus dem Foto, grob)
+  // L-Treppe am Ostende hinauf ins EG (dieselbe Treppe wie "Treppenhaus Ost" in haus2-eg.ts). 12/2026 nachgemessen:
+  // die Stufen an der Nordwand beginnen erst bei py 800 (x 57,65), davor liegt ein ebener Gang (vorher ab x 55,5 als
+  // Treppe gezeichnet); Eckpodest im Nordosten, der Ostlauf steigt nach Süden. Ende des Nordlaufs und der Ostlauf wie im
+  // Plan von 2026 (EG), damit beide Ebenen dieselbe Treppe zeigen (UG-Foto: Ostlauf 0,35 m weiter westlich, im Rahmen
+  // der Messgenauigkeit).
   stairs: [
-    { rect: [55.5, -16.3, 61.1, -15.4], up: "x" },
-    { rect: [59.4, -19.1, 61.1, -16.4], up: "y" },
+    { rect: [57.65, -16.3, 59.96, -15.4], up: "x" },
+    { rect: [60.2, -19.04, 61.1, -16.6], up: "-y" },
   ],
   safety: [
     { icon: "feuerloescher", at: [51.9, -18.2] },

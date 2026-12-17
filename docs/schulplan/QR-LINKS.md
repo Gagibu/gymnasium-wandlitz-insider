@@ -14,7 +14,7 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 
 | Ort | Gebäude | Ebene | Link | Hinweis |
 | --- | --- | --- | --- | --- |
-| Windfang (Eingang) | Feldschule | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=fs-eg-windfang | 2 Außentüren |
+| Eingangsnische | Feldschule | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=fs-eg-eingang |  |
 | 002 Cafeteria | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-cafeteria | 2 Außentüren |
 | 012 Vorbereitung/Sammlung | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-vorb-sammlung |  |
 | Flur Ost | Haus 1 | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h1-ug-flur-ost |  |

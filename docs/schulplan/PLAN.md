@@ -151,6 +151,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   bei allem anderen und Hinweis auf veraltete Ausnahmen.
 - `wege.ts <overpass.json>` – baut das Wegenetz `public/data/wandlitz-wege.json` aus einem OSM-Auszug (Abfrage im
   Kopf der Datei); `check-navigation.ts` plant damit auch Routen nach Wandlitz.
+- `check-uebergaenge.ts` – Routen von drei Stellen der Schule in zwölf Richtungen nach Wandlitz: Jede muss an einem
+  Tor über den Zaun gehen, ohne Sprung oder Kehrtwende zwischen dem Raster der Schule und dem OSM-Wegenetz (Teil von
+  `npm run check:schulplan`).
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -1009,6 +1012,30 @@ Ablauf jeder Sitzung:
     gehen höchstens 2,5 Einheiten neben einem Tor über den Zaun, ohne Sprung oder Kehrtwende zwischen dem Raster der
     Schule und dem Wegenetz aus OSM. Das prüft jetzt `tools/schulplan/check-uebergaenge.ts` (Teil von
     `npm run check:schulplan`, 36 Routen in etwa 3 s).
+  - **Verbinder UG und Haus 2 UG nachgemessen** (Agent nach Order B, Fotos des Fluchtplans 2011 und der neue Plan
+    Haus 2 EG):
+    - Die Fluchttreppe zwischen Heizung und Vorraum ist ein durchgehender Lauf nach Süden hinauf ins EG (Antritt am
+      Nordende, Pfeil am Südende; vorher zwei kurze Stufengruppen mit ebenem Mittelteil). Sie liegt unter dem linken
+      Lauf des Treppenraums im EG.
+    - Trennwand Technikraum/BMZ von x 23,55 auf 22,75; die Tür dazwischen schlägt in die BMZ. Die Tür BMZ → Vorraum
+      hatte Band und Schließkante vertauscht.
+    - Südostecke des Sporttrakts (Umriss und BMZ) von x 27,94 auf 26,33: dort steht die Wand auf dem Foto und im neuen
+      EG-Plan; der Streifen bis 27,94 ist der überdachte Gang, nicht unterkellert.
+    - Zwischen Technikraum und Heizung Stufen in einer Wandöffnung, quer zur Wand. Abwärts in die Heizung, weil die
+      Heizung tiefer liegt (Treppe am Podest); der Agent hatte aufwärts gesetzt.
+    - Zwei Feuerlöscher an ihre Standorte nach dem Foto (Reihenfolge unverändert).
+    - Haus 2 UG, L-Treppe Ost: Der Nordlauf beginnt erst bei x 57,65 (davor ein ebener Gang). Ende des Nordlaufs und
+      Ostlauf (nach Süden hinauf) wie im EG-Plan, damit beide Ebenen dieselbe Treppe zeigen.
+  - **Feldschule EG und Sporthalle nachgemessen** (Agent, Vektorgrafik des Nutzers, Fluchtplan und Fotos):
+    - Feldschule: Tür 051 und Tür zum Vorbereitungsraum hatten Band und Schließkante vertauscht.
+    - Der Windfang liegt zwischen zwei Doppeltüren bei y −12,83 (außen) und −10,81 (Flur). Davor liegt eine
+      Eingangsnische bis zur Fassade, neuer Raum `fs-eg-eingang` (außen, offen zur Fassade wie die Lücke im Umriss).
+    - Feuerlöscher und Brandmelder am Eingang an der Wand zur Musikschule. HA-Technik mit 2 Fenstern. Nummern 059
+      (Windfang) und 060 (Flur) aus der Raumliste des Nutzers.
+    - Sporthalle, Mittelblock am Foyer: Südwand bei y 15,0 (vorher 14,62), Wand WC 3 / WC barrierefrei bei 18,87
+      (vorher 18,53).
+    - QR-Liste neu erzeugt: Der Feldschul-Eingang ist jetzt die Nische (`fs-eg-eingang`). Alte Links mit
+      `fs-eg-windfang` gehen weiter.
 
 ## 11. Offene Fragen
 
@@ -1034,6 +1061,20 @@ Ablauf jeder Sitzung:
   stufenloser Weg hinein (vier Stufen vom Flur hinunter zum Podest vor der Aula).
 
 ### Weitere offene Punkte
+- **Verbinder UG (17.12.2026):**
+  - Ist der Gang zwischen Heizung und Vorraum wirklich eine durchgehende Treppe ins EG?
+  - Gibt es zwischen Technikraum und Heizung einen offenen Durchgang mit Stufen, und geht es dort hinunter?
+  - Ist unter dem überdachten Gang neben dem Sporttrakt (x 26,33–27,94) kein Keller?
+- **Haus 2 UG (17.12.2026):**
+  - Schlägt die Außentür des Windfangs nach außen auf? Auf dem Foto verdeckt das Schild die Stelle.
+  - Reicht der WC-Block direkt an den Ostlauf der Treppe?
+- **Feldschule (17.12.2026):**
+  - Liegt die Außentür wirklich rund 1,7 m hinter der Fassade, mit einer Nische davor? Gibt es dort Stufen oder eine
+    Rampe?
+  - Haben die WC-Vorräume eigene Nummern (064 und 066 fehlen in der Liste)? Sollen Vorraum und WC getrennt gezeichnet
+    werden?
+- **Sporthalle (17.12.2026):** Sind die beiden Räume mit eigener Außentür (oben links und unten links auf dem Plan)
+  Technikräume? Nach innen haben sie keine Tür.
 - **Haus 5:** Wie tief ist die Bühne im Theaterraum (geschätzt rund 2,1 m = 1,6 Einheiten)?
 - **Lage von Haus 3:** Drei Quellen sprechen dafür, dass Haus 3 rund 0,7–1,0 m weiter von Haus 1 entfernt liegt (im
   Luftbild liegen alle Traufen versetzt; der Gang zu Haus 1 ist im Plan von 2014 12,1 m lang, im SSB-Plan 11,3–11,9 m, in

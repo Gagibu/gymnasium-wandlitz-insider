@@ -37,6 +37,6 @@ export const mapScale = (pxPerUnit: number): MapScale =>
 // Stand der Karte (in der Leiste ohne Auswahl angezeigt): bei jeder inhaltlichen Änderung an Räumen oder Außenanlagen
 // nachziehen (Regel in docs/schulplan/PLAN.md, §7)
 export const MAP_STAND = {
-  date: "10.12.2026",
+  date: "17.12.2026",
   sources: "Flucht- und Raumplänen, Fotos, dem Luftbild (DOP20) und der Skizze der Schule",
 } as const
