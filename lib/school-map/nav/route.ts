@@ -579,10 +579,91 @@ function describe(
   })()
   push({ kind: "ziel", title: `Ziel: ${to.label}`, detail: via(), level: endLevel, at: endPoint })
 
+  // which way to turn on leaving the start room and on entering the destination room (rooms behind a door, not corridors)
+  const endRoom = !to.wholeBuilding && to.rooms.length === 1 ? to.rooms[0] : -1
+  const startLeg = legs[0]
+  const endLeg = legs[legs.length - 1]
+  const leave =
+    startRoom >= 0 && startRoom !== endRoom && BEHIND_DOOR(g.rooms[startRoom].kind) && startLeg.level !== "aussen"
+      ? leaveTurn(startLeg.points, g.rooms[startRoom].poly, endRoom >= 0 ? g.rooms[endRoom].poly : null)
+      : null
+  const enter =
+    endRoom >= 0 && endRoom !== startRoom && BEHIND_DOOR(g.rooms[endRoom].kind) && endLeg.level !== "aussen"
+      ? enterTurn(endLeg.points, g.rooms[endRoom].poly, startRoom >= 0 ? g.rooms[startRoom].poly : null)
+      : null
+  if (leave) steps[1] = { ...steps[1], detail: [LEAVE_WORDS[leave], steps[1].detail].filter(Boolean).join(" ") }
+  if (enter) {
+    const last = steps[steps.length - 1]
+    steps[steps.length - 1] = { ...last, detail: [last.detail, `${enter} hinein`].filter(Boolean).join(", ") }
+  }
+
   const units = legs.reduce((s, l) => s + pathLength(l.points), 0)
   const metres = Math.round(units * METRES_PER_UNIT)
   const seconds = Math.round(metres / WALK_SPEED + ridden.stairs * STAIR_SECONDS + ridden.lifts * LIFT_SECONDS)
   return { from: fromId, to: toId, accessible, legs, steps, metres, seconds, startLevel }
+}
+
+// ---------- turns at the start and destination room ----------
+
+type Turn = "links" | "halb links" | "geradeaus" | "halb rechts" | "rechts"
+// rooms one leaves or enters through a door; in a corridor, foyer, hall or stairwell there is no "out of the door"
+const BEHIND_DOOR = (kind: string) => !["flur", "foyer", "halle", "treppe", "aufzug"].includes(kind)
+const LEAVE_WORDS: Record<Turn, string> = {
+  links: "nach links",
+  "halb links": "halb links",
+  geradeaus: "geradeaus",
+  "halb rechts": "halb rechts",
+  rechts: "nach rechts",
+}
+// the direction after (before) a door is the chord to the point this many units further along the walk – about 5 m:
+// right behind the door the line often bends around a corner first, which says little about where it heads
+const TURN_LOOK = 4
+// up to 30° from the door's direction counts as straight on, up to 60° as half left or right
+const STRAIGHT_DEG = 30
+const HALF_DEG = 60
+
+// turn from the direction a→b to b→c; in map coordinates y points down, so a positive cross product is a right turn
+function turnAt(a: Vec, b: Vec, c: Vec): Turn | null {
+  const ux = b[0] - a[0]
+  const uy = b[1] - a[1]
+  const vx = c[0] - b[0]
+  const vy = c[1] - b[1]
+  if (Math.hypot(ux, uy) < 1e-6 || Math.hypot(vx, vy) < 1e-6) return null
+  const deg = (Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180) / Math.PI
+  const side = deg > 0 ? "rechts" : "links"
+  return Math.abs(deg) < STRAIGHT_DEG ? "geradeaus" : Math.abs(deg) < HALF_DEG ? `halb ${side}` : side
+}
+
+// the point `length` units along the line from pts[0]; null if the line is shorter than one unit
+function pointAlong(pts: Vec[], length: number): Vec | null {
+  let left = length
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const d = dist(pts[k], pts[k + 1])
+    if (d >= left) {
+      const t = left / d
+      return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]
+    }
+    left -= d
+  }
+  return length - left >= 1 ? pts[pts.length - 1] : null
+}
+
+// leaving the start room: the line crosses its wall from pts[i-1] (inside) to pts[i]; none if it leads straight into
+// the destination room
+function leaveTurn(pts: Vec[], room: Vec[], target: Vec[] | null): Turn | null {
+  const i = pts.findIndex((p) => !pointInPolygon(p, room))
+  if (i < 1 || (target && pointInPolygon(pts[i], target))) return null
+  const ahead = pointAlong(pts.slice(i), TURN_LOOK)
+  return ahead ? turnAt(pts[i - 1], pts[i], ahead) : null
+}
+
+// entering the destination room: the line crosses its wall from pts[j] (outside) to pts[j+1]
+function enterTurn(pts: Vec[], room: Vec[], start: Vec[] | null): Turn | null {
+  let j = pts.length - 1
+  while (j >= 0 && pointInPolygon(pts[j], room)) j--
+  if (j < 0 || j === pts.length - 1 || (start && pointInPolygon(pts[j], start))) return null
+  const behind = pointAlong(pts.slice(0, j + 1).reverse(), TURN_LOOK)
+  return behind ? turnAt(behind, pts[j], pts[j + 1]) : null
 }
 
 // whether the step from p to q crosses the gate a–b (the fence elsewhere is blocked in the raster)

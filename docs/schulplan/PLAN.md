@@ -1069,6 +1069,14 @@ Ablauf jeder Sitzung:
     hinaus, ins nächste Haus) und mit Abstand zu den Enden; Größe immer gleich, Abstand passt sich nach jeder Geste an
     (`routeArrows` in `school-map-route.tsx`). Noch offen von Punkt 5: Wege entlang der Flurachsen statt quer durch
     die Räume und Abbiegehinweise („am Ende des Flurs links“) – ein größerer Umbau der Wegsuche.
+  - **Abbiegehinweise am Start- und Zielraum (Teil von Punkt 5):** Verlässt man einen Raum hinter einer Tür (nicht
+    Flur, Foyer, Halle, Treppenhaus), sagt der nächste Schritt, wohin es danach geht: „nach links“, „halb links“,
+    „geradeaus“, „halb rechts“ oder „nach rechts“. Ebenso endet der Zielschritt mit „rechts hinein“ usw. Gemessen wird
+    zwischen der Richtung durch die Tür und der Sehne zum Punkt etwa 5 m weiter auf dem Weg (`leaveTurn`/`enterTurn`
+    in `nav/route.ts`). Direkt dahinter biegt die Linie oft erst um eine Ecke; mit 3 m kam bei 052 deshalb „rechts“
+    statt „halb rechts“ heraus. Unter 30° gilt „geradeaus“, unter 60° „halb“. Über 92 Räume × 4 Ziele: 254-mal
+    links/rechts, 31-mal halb, 41-mal geradeaus. Stichproben auf der Karte (104 → 117, 052, 155, 210) stimmen.
+    Von Raum zu Nachbarraum (Physik → Vorbereitung) gibt es keinen Hinweis.
   - **Meinem Standort folgen (Punkt 6):** neuer Knopf in der Leiste „Route folgen“ (nicht am Infobildschirm). Er
     startet die Schrittfolge, zeigt den eigenen Standort als blauen Punkt mit einem Kreis so groß wie die Ungenauigkeit
     und schaltet weiter, sobald einer der nächsten drei Schritte auf 12 m erreicht ist (`reachedStep`,
