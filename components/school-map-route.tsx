@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   Accessibility,
   ArrowDown,
@@ -13,6 +13,7 @@ import {
   CircleDot,
   Crosshair,
   Fence,
+  LocateFixed,
   LogIn,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils"
 import { floorLabels } from "@/lib/school-map/constants"
 import { buildingsById } from "@/lib/school-map/data"
 import { MAP_UNIT_VAR } from "@/lib/school-map/render"
+import { GROUND_METRES_PER_UNIT, WANDLITZ_BOUNDS, latLonToMap } from "@/lib/school-map/geo"
 import { normalize, searchBuildings } from "@/lib/school-map/search"
 import { searchPlaces, type PlaceIndex } from "@/lib/school-map/places"
 import { outsideLabel, parsePoint, placePointId, positionPointId } from "@/lib/school-map/route-points"
@@ -484,11 +486,18 @@ export function RouteStepBar({
   route,
   activeStep,
   onStep,
+  tracking = false,
+  onTracking,
+  trackingNote = null,
   className,
 }: {
   route: Route
   activeStep: number | null
   onStep: (index: number) => void
+  // following the own position (useLivePosition); without onTracking there is no button (info screen)
+  tracking?: boolean
+  onTracking?: () => void
+  trackingNote?: string | null
   className?: string
 }) {
   const n = route.steps.length
@@ -511,8 +520,12 @@ export function RouteStepBar({
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{step.title}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {i + 1}/{n}
-              {next ? (next.metres > 0 ? ` · dann ${next.metres} m${next.detail ? ` ${next.detail}` : ""}` : ` · dann: ${next.title}`) : " · angekommen"}
+              {trackingNote ?? (
+                <>
+                  {i + 1}/{n}
+                  {next ? (next.metres > 0 ? ` · dann ${next.metres} m${next.detail ? ` ${next.detail}` : ""}` : ` · dann: ${next.title}`) : " · angekommen"}
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -528,10 +541,101 @@ export function RouteStepBar({
           </span>
         </button>
       )}
+      {onTracking && (
+        <button
+          type="button"
+          onClick={onTracking}
+          className={cn(STEP_BUTTON, tracking && "bg-primary/10 text-primary hover:bg-primary/15")}
+          aria-pressed={tracking}
+          aria-label="Meinem Standort folgen"
+          title={tracking ? "Standort nicht mehr verfolgen" : "Meinem Standort folgen: der nächste Schritt kommt von selbst"}
+        >
+          <LocateFixed className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
       <button type="button" disabled={i >= n - 1} onClick={() => onStep(i + 1)} className={STEP_BUTTON} aria-label="Nächster Schritt">
         <ChevronRight className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
+  )
+}
+
+// ---------- own position while following the route ----------
+
+export interface LivePosition {
+  at: Vec
+  // radius of the position's uncertainty in metres
+  accuracy: number
+}
+
+// A step counts as reached within ARRIVE_M of its point, but only with a fix better than GOOD_FIX_M – that is GPS
+// outdoors; indoors the position is too coarse, there the steps stay manual.
+const ARRIVE_M = 12
+const GOOD_FIX_M = 25
+
+// how many steps ahead a fix may jump (the first good fix after leaving a building can come late)
+const LOOK_AHEAD = 3
+
+/** The furthest of the next few steps that the position has reached, or null. */
+export function reachedStep(route: Route, activeStep: number, p: LivePosition): number | null {
+  if (p.accuracy > GOOD_FIX_M) return null
+  let reached: number | null = null
+  for (let k = activeStep + 1; k <= Math.min(activeStep + LOOK_AHEAD, route.steps.length - 1); k++) {
+    const at = route.steps[k].at
+    if (Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) * GROUND_METRES_PER_UNIT <= Math.max(ARRIVE_M, p.accuracy)) reached = k
+  }
+  return reached
+}
+
+const insideMap = ([x, y]: Vec) =>
+  x >= WANDLITZ_BOUNDS.minX && x <= WANDLITZ_BOUNDS.maxX && y >= WANDLITZ_BOUNDS.minY && y <= WANDLITZ_BOUNDS.maxY
+
+/** Follows the device position while `active` (the browser asks once); every fix also goes to onPosition. The
+ * position stays in the browser. */
+export function useLivePosition(active: boolean, onPosition: (p: LivePosition) => void) {
+  const [state, setState] = useState<{ position: LivePosition | null; note: string | null }>({ position: null, note: null })
+  const onPositionRef = useRef(onPosition)
+  useEffect(() => {
+    onPositionRef.current = onPosition
+  })
+  useEffect(() => {
+    if (!active || !navigator.geolocation) return
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const p = { at: latLonToMap([pos.coords.latitude, pos.coords.longitude]), accuracy: pos.coords.accuracy }
+        const inside = insideMap(p.at)
+        setState({ position: inside ? p : null, note: inside ? null : "Dein Standort liegt außerhalb der Karte." })
+        if (inside) onPositionRef.current(p)
+      },
+      (err) =>
+        setState((s) => ({
+          position: s.position,
+          note:
+            err.code === err.PERMISSION_DENIED
+              ? "Der Standort ist nicht freigegeben – erlaube ihn in den Browser-Einstellungen."
+              : "Der Standort ließ sich gerade nicht bestimmen.",
+        })),
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    )
+    return () => {
+      navigator.geolocation.clearWatch(id)
+      setState({ position: null, note: null })
+    }
+  }, [active])
+  if (!active) return { position: null, note: null }
+  if (typeof navigator !== "undefined" && !navigator.geolocation) return { position: null, note: "Dein Browser kann den Standort nicht bestimmen." }
+  return { position: state.position, note: state.note ?? (state.position ? null : "Standort wird gesucht …") }
+}
+
+/** The own position on the map: a dot of constant size and a faint circle as large as the uncertainty. */
+export function LivePositionPin({ at, accuracy }: LivePosition) {
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <circle cx={at[0]} cy={at[1]} r={accuracy / GROUND_METRES_PER_UNIT} fill={ROUTE_BLUE} fillOpacity={0.12} stroke={ROUTE_BLUE} strokeOpacity={0.4} style={{ strokeWidth: px(1) }} />
+      <g style={{ transform: `translate(${at[0]}px, ${at[1]}px) scale(var(${MAP_UNIT_VAR}, 0))` }}>
+        <circle r={8} fill={ROUTE_BLUE} stroke="white" strokeWidth={3} />
+      </g>
+    </g>
   )
 }
 

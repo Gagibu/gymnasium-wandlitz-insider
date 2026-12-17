@@ -1069,6 +1069,13 @@ Ablauf jeder Sitzung:
     hinaus, ins nächste Haus) und mit Abstand zu den Enden; Größe immer gleich, Abstand passt sich nach jeder Geste an
     (`routeArrows` in `school-map-route.tsx`). Noch offen von Punkt 5: Wege entlang der Flurachsen statt quer durch
     die Räume und Abbiegehinweise („am Ende des Flurs links“) – ein größerer Umbau der Wegsuche.
+  - **Meinem Standort folgen (Punkt 6):** neuer Knopf in der Leiste „Route folgen“ (nicht am Infobildschirm). Er
+    startet die Schrittfolge, zeigt den eigenen Standort als blauen Punkt mit einem Kreis so groß wie die Ungenauigkeit
+    und schaltet weiter, sobald einer der nächsten drei Schritte auf 12 m erreicht ist (`reachedStep`,
+    `useLivePosition` in `school-map-route.tsx`). Das geschieht nur bei einer Ortung besser als 25 m, also praktisch
+    nur draußen; drinnen bleiben die Schritte von Hand. Liegt der Standort außerhalb der Karte oder ist er nicht
+    freigegeben, steht ein Hinweis in der Leiste. Der Standort bleibt im Browser. Getestet mit simuliertem GPS
+    (Playwright): Einschalten, Sprung auf Schritt 4, Hinweis außerhalb der Karte, Ausschalten; keine Konsolenfehler.
 
 ## 11. Offene Fragen
 

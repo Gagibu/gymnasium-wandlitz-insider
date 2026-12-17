@@ -54,7 +54,18 @@ import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
 import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
-import { RouteLayer, RoutePlanner, RouteStepBar, formatDuration, routeKey, type RouteState } from "@/components/school-map-route"
+import {
+  LivePositionPin,
+  RouteLayer,
+  RoutePlanner,
+  RouteStepBar,
+  formatDuration,
+  reachedStep,
+  routeKey,
+  useLivePosition,
+  type LivePosition,
+  type RouteState,
+} from "@/components/school-map-route"
 import type { Vec } from "@/lib/school-map/plan/types"
 import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
@@ -151,6 +162,7 @@ export function SchoolMap() {
   const [stepFree, setStepFree] = useState(false)
   const [routeState, setRouteState] = useState<RouteState>(null)
   const [activeStep, setActiveStep] = useState<number | null>(null)
+  const [tracking, setTracking] = useState(false)
   const floorRef = useRef(floor)
   useEffect(() => {
     floorRef.current = floor
@@ -1254,6 +1266,7 @@ export function SchoolMap() {
     setRouteFrom(null)
     setRouteTo(null)
     setActiveStep(null)
+    setTracking(false)
   }, [])
 
   // Infobildschirm: nach KIOSK_IDLE_MS ohne Berührung alles zurück auf Anfang
@@ -1302,6 +1315,21 @@ export function SchoolMap() {
     },
     [route, showLevel, fitPoints, isFullscreen]
   )
+
+  // Meinem Standort folgen: der Punkt wandert mit, ist der nächste Schritt erreicht, kommt er von selbst (draußen)
+  const followPosition = useCallback(
+    (p: LivePosition) => {
+      if (!route || activeStep === null) return
+      const reached = reachedStep(route, activeStep, p)
+      if (reached !== null) handleStep(reached)
+    },
+    [route, activeStep, handleStep]
+  )
+  const live = useLivePosition(tracking && route !== null, followPosition)
+  const toggleTracking = useCallback(() => {
+    if (!tracking && activeStep === null) handleStep(0)
+    setTracking(!tracking)
+  }, [tracking, activeStep, handleStep])
 
   // Im Vollbild wandern die unteren Bedienelemente mit dem Sheet nach oben.
   // über dem Sheet bleibt eine Zeile frei für den Quellenvermerk der Hintergrundkarte
@@ -1612,6 +1640,7 @@ export function SchoolMap() {
                   {scale === 0 && <SchoolPin rotation={rotation} onActivate={resetView} />}
                   {kiosk && <HerePin at={kiosk.at} rotation={rotation} faint={floor !== kiosk.floor} />}
                   {place && <PlacePin at={place.at} name={place.name} rotation={rotation} />}
+                  {live.position && <LivePositionPin {...live.position} />}
                 </g>
               </svg>
             </div>
@@ -1757,6 +1786,9 @@ export function SchoolMap() {
               route={route}
               activeStep={activeStep}
               onStep={handleStep}
+              tracking={tracking}
+              onTracking={kiosk ? undefined : toggleTracking}
+              trackingNote={live.note}
               className={cn(
                 "absolute z-20",
                 isFullscreen ? "left-3 right-14 top-[4.25rem] md:left-4 md:right-16 md:top-[4.75rem] md:max-w-md" : "left-1 right-11 top-1 md:left-5 md:right-14 md:top-5 md:max-w-md"
