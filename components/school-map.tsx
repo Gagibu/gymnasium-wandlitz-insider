@@ -45,9 +45,9 @@ import {
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
-import { MAP_PPU_VAR, planLod } from "@/lib/school-map/plan/style"
+import { planLod } from "@/lib/school-map/plan/style"
 import { levelContents } from "@/lib/school-map/plan"
-import { HerePin, MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin } from "@/lib/school-map/render"
+import { HerePin, MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin, fadePlanLabels } from "@/lib/school-map/render"
 import { KIOSK_IDLE_MS, LARGE_UI_FONT_SIZE, readKiosk, wantsLargeUi, type Kiosk } from "@/lib/school-map/kiosk"
 import { PLACES_ATTRIBUTION, loadPlaces, searchPlaces, type Place, type PlaceIndex, type PlaceKind } from "@/lib/school-map/places"
 import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
@@ -464,11 +464,14 @@ export function SchoolMap() {
       if (layer) layer.style.transform = `translate(${v.pan.x}px, ${v.pan.y}px) rotate(${v.rotation}deg) scale(${v.zoom})`
       const tileGeometry = tileLayerRef.current && getTileGeometry()
       if (tileGeometry) tileLayerRef.current?.setView(v, tileGeometry)
-      shapesRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
-      overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, String(v.zoom))
+      // Strichstärke der Gebäude in Stufen von 2^(1/4): höchstens ±9 % daneben fällt bei 1–2 px nicht auf, erspart dem
+      // Browser aber bei den meisten Zoomschritten, alle Umrisse neu zu berechnen (17.12.2026, perf-handy.ts)
+      const strokeZoom = String(2 ** (Math.round(Math.log2(v.zoom) * 4) / 4))
+      shapesRef.current?.style.setProperty(MAP_ZOOM_VAR, strokeZoom)
+      overlayRef.current?.style.setProperty(MAP_ZOOM_VAR, strokeZoom)
       const unit = getUnit()
       labelsRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
-      planRef.current?.style.setProperty(MAP_PPU_VAR, unit > 0 ? (v.zoom * unit).toFixed(2) : "0")
+      fadePlanLabels(planRef.current, unit > 0 ? v.zoom * unit : 0)
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       markersRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },

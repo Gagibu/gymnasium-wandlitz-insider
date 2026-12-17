@@ -30,9 +30,8 @@ export const PLAN_LOD = {
   labels: 4.9,
 } as const
 // a room name fades in while its text grows from 4.5 to 6 px on the screen: big rooms are named first, small ones later
+// (fadePlanLabels in render.tsx, called by the map on every view without a React render)
 export const LABEL_FADE_PX = [4.5, 6] as const
-// CSS variable with the current px per map unit (set by the map without a React render, see applyView)
-export const MAP_PPU_VAR = "--map-ppu"
 
 // level of detail of the floor plans: 0 walls only, 1 with doors, windows and stairs, 2 also with room names
 export type PlanLod = 0 | 1 | 2

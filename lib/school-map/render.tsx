@@ -6,7 +6,7 @@ import { FENCE, OUTDOOR_ID_PREFIX, STREETS, fenceShape, outdoorShapes, type Outd
 import { GraduationCap } from "lucide-react"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
-import { LABEL_FADE_PX, MAP_PPU_VAR, OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
+import { LABEL_FADE_PX, OUTDOOR_STYLE, PLAN_STYLE, type PlanLod } from "./plan/style"
 import { SAFETY_ICONS } from "./safety-icons"
 
 // colour behind the map (set as --map-bg on the map's svg: card inline, page background in fullscreen)
@@ -20,7 +20,9 @@ const perZoom = (px: number) => `calc(${px}px / var(${MAP_ZOOM_VAR}, 1))`
 // Map units per screen pixel at the current zoom, set on the group of outdoor labels: they keep their size on
 // screen while zooming. Without the variable they stay hidden (size 0).
 export const MAP_UNIT_VAR = "--map-u"
-const perPx = (px: number) => `calc(${px}px * var(${MAP_UNIT_VAR}, 0))`
+// scales something drawn in screen pixels (signs, outdoor names) to map units. A transform and not a font size: a font
+// size that changes with every zoom step makes the browser set the text anew each time (17.12.2026, perf-handy.ts)
+const PX_SCALE = `scale(var(${MAP_UNIT_VAR}, 0))`
 
 type Args = {
   building: BuildingData
@@ -94,11 +96,9 @@ export function renderPlanGeometry(geo: PlanGeometry, lod: PlanLod, rotation = 0
             transform={`rotate(${uprightAngle(l.angle, rotation)} ${l.x} ${l.y})`}
             textAnchor="middle"
             className="fill-muted-foreground font-medium"
-            style={{
-              fontSize: l.size,
-              // fades in with the size of the text on the screen (without the variable: fully visible)
-              opacity: `clamp(0, calc((var(${MAP_PPU_VAR}, 100) * ${l.size} - ${LABEL_FADE_PX[0]}) / ${LABEL_FADE_PX[1] - LABEL_FADE_PX[0]}), 1)`,
-            }}
+            // fades in with its size on the screen (fadePlanLabels)
+            data-label-size={l.size}
+            style={{ fontSize: l.size }}
           >
             {l.lines.map((line, j) => (
               <tspan
@@ -114,6 +114,18 @@ export function renderPlanGeometry(geo: PlanGeometry, lod: PlanLod, rotation = 0
         ))}
     </g>
   )
+}
+
+// Room names fade in with their size on the screen. The opacity is set per name and only where it changes: as a CSS
+// variable on the whole plan it made the browser recompute every element of the plan on each zoom step (17.12.2026).
+export function fadePlanLabels(root: Element | null, pxPerUnit: number) {
+  if (!root) return
+  const [from, to] = LABEL_FADE_PX
+  for (const label of root.querySelectorAll<SVGTextElement>("text[data-label-size]")) {
+    const shown = Math.min(1, Math.max(0, (pxPerUnit * Number(label.dataset.labelSize) - from) / (to - from)))
+    const opacity = String(Math.round(shown * 50) / 50)
+    if (label.style.opacity !== opacity) label.style.opacity = opacity
+  }
 }
 
 const shouldRenderShapeInMode = (building: BuildingData, floor: Floor, selected: BuildingId | null, mode: RenderMode) => {
@@ -405,7 +417,7 @@ function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], ro
   const size = OUTDOOR_STYLE.signPx
   return (
     <g key={key} transform={`translate(${x} ${y}) rotate(${-rotation})`}>
-      <g style={{ transform: `scale(var(${MAP_UNIT_VAR}, 0))` }}>
+      <g style={{ transform: PX_SCALE }}>
         <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={size * 0.2} className={sign.className} />
         <text y={size * 0.04} textAnchor="middle" dominantBaseline="central" className={`font-bold ${sign.textClassName}`} style={{ fontSize: size * 0.78 }}>
           {sign.text}
@@ -431,36 +443,33 @@ export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArg
           if (shape.kind === "strasse") {
             if (!kept[i]) return null
             return (
-              <text
-                key={key}
-                x={x}
-                y={y}
-                transform={`rotate(${uprightAngle(shape.angle ?? 0, rotation)} ${x} ${y})`}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="fill-muted-foreground font-medium"
-                style={{ fontSize: perPx(OUTDOOR_STYLE.streetLabelPx) }}
-              >
-                {shape.label}
-              </text>
+              <g key={key} transform={`translate(${x} ${y}) rotate(${uprightAngle(shape.angle ?? 0, rotation)})`}>
+                <text
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="fill-muted-foreground font-medium"
+                  style={{ fontSize: OUTDOOR_STYLE.streetLabelPx, transform: PX_SCALE }}
+                >
+                  {shape.label}
+                </text>
+              </g>
             )
           }
           // area names only where they fit into the area
           const size = OUTDOOR_STYLE.areaLabelPx * u
           if (!shape.label || shape.label.length * size * 0.6 > shape.span * 0.95) return null
+          const angle = shape.angle === undefined ? -rotation : uprightAngle(shape.angle, rotation)
           return (
-            <text
-              key={key}
-              x={x}
-              y={y}
-              transform={`rotate(${shape.angle === undefined ? -rotation : uprightAngle(shape.angle, rotation)} ${x} ${y})`}
-              textAnchor="middle"
-              dominantBaseline="central"
-              className="fill-muted-foreground/80 italic"
-              style={{ fontSize: perPx(OUTDOOR_STYLE.areaLabelPx) }}
-            >
-              {shape.label}
-            </text>
+            <g key={key} transform={`translate(${x} ${y}) rotate(${angle})`}>
+              <text
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-muted-foreground/80 italic"
+                style={{ fontSize: OUTDOOR_STYLE.areaLabelPx, transform: PX_SCALE }}
+              >
+                {shape.label}
+              </text>
+            </g>
           )
         })
       })}

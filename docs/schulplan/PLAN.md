@@ -154,6 +154,10 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `check-uebergaenge.ts` – Routen von drei Stellen der Schule in zwölf Richtungen nach Wandlitz: Jede muss an einem
   Tor über den Zaun gehen, ohne Sprung oder Kehrtwende zwischen dem Raster der Schule und dem OSM-Wegenetz (Teil von
   `npm run check:schulplan`).
+- `perf-handy.ts [URL] [Faktoren]` – misst am Produktions-Build (`npx next build && npx next start -p 3001`), wie
+  flüssig die Karte im Handy-Format (Pixel 7, Touch) mit gebremster CPU läuft: Ladezeit, blockierte Zeit und je Geste
+  (Pinch, Wischen) die Bildabstände. Die Gesten sind echte Touch-Ereignisse; die fertigen CDP-Gesten blieben im
+  Headless-Browser hängen.
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -1036,6 +1040,14 @@ Ablauf jeder Sitzung:
       (vorher 18,53).
     - QR-Liste neu erzeugt: Der Feldschul-Eingang ist jetzt die Nische (`fs-eg-eingang`). Alte Links mit
       `fs-eg-windfang` gehen weiter.
+  - **Flüssiger auf alten Handys (Punkt 12):** gemessen mit `tools/schulplan/perf-handy.ts` am Produktions-Build
+    (Handy-Format, echte Touch-Gesten, CPU 1-, 4- und 6-fach gebremst). Auf einem normalen Handy war alles flüssig;
+    gebremst ruckelte vor allem das Zoomen. Ursache war nicht die Außenanlage, sondern die Stilberechnung bei jedem
+    Zoomschritt. Drei Änderungen, Ergebnis in §12.6:
+    - Raumnamen blenden je Name ein (`fadePlanLabels`), nicht mehr über eine CSS-Variable am ganzen Plan.
+    - Die Strichstärke der Gebäude folgt dem Zoom in Stufen.
+    - Außennamen werden über `transform` skaliert statt über die Schriftgröße.
+    Idee F (Außenanlage als Canvas) ist damit nicht nötig.
 
 ## 11. Offene Fragen
 
@@ -1255,6 +1267,43 @@ Während einer Geste rendert React nicht mehr (nur bei Drehung, Wechsel der Deta
 das Zeichnen ohne Masken ließ sich im verdeckten Browserbereich nicht messen. Neu: `npm run check:schulplan` nach
 jeder Kartenänderung; Gesamtumrisse von Haus 3, Haus 5, Feldschule, Mensa und der graue Umriss Haus 3 + Mensa kommen
 aus den Plänen. Nicht umgesetzt (nicht nötig): F (Canvas/Kacheln).
+
+### 12.6 Messung auf dem Handy (17.12.2026, Punkt 12)
+
+`npx jiti tools/schulplan/perf-handy.ts http://localhost:3001/schulplan 1,4,6` am Produktions-Build
+(`npx next build`, `npx next start -p 3001`). Pixel 7 in Edge, Touch-Gesten über CDP. Angegeben sind der Anteil der
+Bilder über 50 ms und die blockierte Zeit, jeweils vorher → nachher. Die Werte schwanken zwischen zwei Läufen um bis
+zu 30 %.
+
+| Geste | CPU ×4 | CPU ×6 |
+|---|---|---|
+| Hineinzoomen ×3 (Schule) | 16 % / 1637 ms → 11 % / 664 ms | 21 % / 6125 ms → 24 % / 3235 ms |
+| Wischen (Schule, nah) | 0 % / 15 ms → 0 % / 54 ms | 21 % / 1302 ms → 1 % / 118 ms |
+| Herauszoomen bis Wandlitz | 10 % / 2319 ms → 2 % / 110 ms | 25 % / 12876 ms → 15 % / 2139 ms |
+| Wischen (Wandlitz, Kacheln) | 0 % / 0 ms → 0 % / 0 ms | 1 % / 110 ms → 1 % / 69 ms |
+| Zurück zur Schule hinein | 10 % / 665 ms → 0 % / 17 ms | 26 % / 4554 ms → 2 % / 193 ms |
+
+Ohne Bremse (×1) war es vorher und nachher flüssig: höchstens 3 % der Bilder über 50 ms, höchstens 19 ms blockiert.
+
+**Ursache.** Mit `Performance.getMetrics` aufgeteilt: Beim Zoomen gingen 40–50 % der Zeit in die Stilberechnung,
+15–20 % ins Layout und 25–40 % ins Malen; das Skript brauchte nur 5–7 %. Je Änderung einer Zoom-Variablen in der
+Schulansicht (Desktop-CPU):
+- `--map-ppu` (Einblenden der Raumnamen) am ganzen Plan: 6–8 ms. Alle 213 Elemente wurden neu berechnet, obwohl sich
+  nur wenige Namen ändern.
+- `--map-zoom` (Strichstärke der Gebäude): 4–6 ms.
+- `--map-u` als Schriftgröße der Außennamen: etwa 3 ms. Der Text wurde jedes Mal neu gesetzt.
+
+**Änderungen.**
+- Raumnamen: Die Deckkraft wird je Name gesetzt und nur dort, wo sie sich ändert (`fadePlanLabels` in `render.tsx`).
+- Strichstärke: `--map-zoom` in Stufen von 2^(1/4). Höchstens ±9 % daneben fällt bei 1–2 px nicht auf.
+- Außennamen: feste Schriftgröße, skaliert mit `transform: scale(var(--map-u))` wie die Schilder.
+
+Die Masken an den Enden der Plan-Straßen (17.12.) machten im Hauptthread keinen messbaren Unterschied: mit und ohne
+je zwei Läufe, die Unterschiede lagen im Rauschen.
+
+**Rest.** Beim ersten Hineinzoomen baut React die Details des Plans auf einmal auf. Gebremst gibt es dabei einen langen
+Schritt: bei ×4 bis 0,33 s, bei ×6 bis 1,25 s. Falls nötig: die Details in Stücken bauen, während der Browser
+nichts zu tun hat, oder sie vorab verborgen im DOM halten.
 
 ## 13. Navigation, Umgebungskarte, Stabilität, Tore (Auftrag vom 09.12.2026, 23:26 Uhr)
 
