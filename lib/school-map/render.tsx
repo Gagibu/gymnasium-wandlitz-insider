@@ -2,7 +2,7 @@ import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
 import { buildingFootprints, floorFootprints } from "./data"
-import { FENCE, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
+import { FENCE, OUTDOOR_ID_PREFIX, STREETS, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
 import { GraduationCap } from "lucide-react"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
@@ -246,6 +246,46 @@ const outdoorPaths = outdoorShapes.filter((shape) => shape.kind === "weg")
 // areas lie on top of the paths and cover their ends
 const outdoorAreasOverPaths = outdoorShapes.filter((shape) => shape.kind !== "weg" && shape.kind !== "strasse")
 
+// The plan's streets run out over their last STREET_FADE units: the same street goes on in the background map, often
+// narrower and in its own colour, and a hard end looked like a break in the road (17.12.2026). A mask with a gradient
+// along the centre line fades fill and edge alike.
+const STREET_FADE = 24
+const streetFadeId = (id: string) => `strasse-auslauf-${id}`
+const streetFades = outdoorStreets.flatMap((shape) => {
+  const street = STREETS.find((s) => OUTDOOR_ID_PREFIX + s.id === shape.id)
+  if (!street) return []
+  const [[x1, y1], [x2, y2]] = street.line
+  const fade = Math.min(0.45, STREET_FADE / Math.hypot(x2 - x1, y2 - y1))
+  const pad = street.width + 2
+  const box = {
+    x: Math.min(x1, x2) - pad,
+    y: Math.min(y1, y2) - pad,
+    width: Math.abs(x2 - x1) + 2 * pad,
+    height: Math.abs(y2 - y1) + 2 * pad,
+  }
+  return [{ id: shape.id, line: { x1, y1, x2, y2 }, fade, box }]
+})
+
+function StreetFadeDefs() {
+  return (
+    <defs>
+      {streetFades.map(({ id, line, fade, box }) => (
+        <g key={id}>
+          <linearGradient id={`${streetFadeId(id)}-verlauf`} gradientUnits="userSpaceOnUse" {...line}>
+            <stop offset={0} stopColor="#fff" stopOpacity={0} />
+            <stop offset={fade} stopColor="#fff" />
+            <stop offset={1 - fade} stopColor="#fff" />
+            <stop offset={1} stopColor="#fff" stopOpacity={0} />
+          </linearGradient>
+          <mask id={streetFadeId(id)} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" {...box}>
+            <rect {...box} fill={`url(#${streetFadeId(id)}-verlauf)`} />
+          </mask>
+        </g>
+      ))}
+    </defs>
+  )
+}
+
 const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id: BuildingId) => void) => ({
   d: shape.d,
   role: "button",
@@ -266,10 +306,12 @@ const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id:
 export function renderOutdoorAreas({ onSelect }: OutdoorArgs) {
   return (
     <g>
+      <StreetFadeDefs />
       {outdoorStreets.map((shape) => (
         <path
           key={shape.id}
           {...outdoorShapeProps(shape, onSelect)}
+          mask={streetFades.some((f) => f.id === shape.id) ? `url(#${streetFadeId(shape.id)})` : undefined}
           className={cn(
             "cursor-pointer outline-none transition-colors duration-200",
             OUTDOOR_STYLE.fill.strasse,

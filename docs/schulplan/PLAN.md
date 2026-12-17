@@ -1000,6 +1000,15 @@ Ablauf jeder Sitzung:
     Mensa, Sporthalle“; aus den Plänen berechnet, `levelContents` in `plan/index.ts`, auch für Screenreader als
     Status). Ebenen, über die die gezeigte Route führt, tragen einen Punkt. Pfeil hoch/runter wechselt die Ebene und
     nimmt den Fokus mit; mit Tab erreicht man nur die gezeigte Ebene.
+  - **Übergänge Schulplan ↔ Kartendaten:** Mit und ohne Plan über der Hintergrundkarte verglichen (Übersicht und
+    Nahaufnahmen an allen Seiten des Zauns). Die Straßen des Plans (Langer Grund, Prenzlauer Chaussee) liegen auf den
+    Straßen der Hintergrundkarte, sind aber breiter und endeten mit einer harten Kante, wo die Hintergrundkarte die
+    Straße schmal weiterzeichnet – jetzt laufen sie über die letzten 24 Einheiten weich aus (Maske mit Verlauf,
+    `render.tsx`). Flächen außerhalb des Zauns gibt es nur, wo sie wirklich liegen (Schulparkplatz an der Sporthalle,
+    Bushaltestelle, Zufahrten). Routen: von drei Stellen der Schule in zwölf Richtungen nach Wandlitz geplant; alle
+    gehen höchstens 2,5 Einheiten neben einem Tor über den Zaun, ohne Sprung oder Kehrtwende zwischen dem Raster der
+    Schule und dem Wegenetz aus OSM. Das prüft jetzt `tools/schulplan/check-uebergaenge.ts` (Teil von
+    `npm run check:schulplan`, 36 Routen in etwa 3 s).
 
 ## 11. Offene Fragen
 
