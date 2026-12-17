@@ -1,5 +1,6 @@
 import { outdoorBuildings } from "./outdoor"
 import { planBuildings, planFootprintsByFloor, planOutline, plannedFloors } from "./plan"
+import { floorLabels } from "./constants"
 import type { BuildingData, Floor } from "./types"
 
 const baseBuildings: BuildingData[] = [
@@ -23,7 +24,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "building2",
-    name: "Feldschule – ???",
+    name: "Feldschule",
+    levelInName: true,
     shortName: "Feldschule",
     description:
       "Hier liegen die Fachräume für Gesellschaftswissenschaften mit den dazugehörigen Fluren und Nebenräumen. (Geschichts-Fachräume, Politische Bildung, Erdkunde, Toiletten)",
@@ -57,7 +59,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "haus2",
-    name: "Haus 2 – ???",
+    name: "Haus 2",
+    levelInName: true,
     shortName: "Haus 2",
     description:
       "Sprachenbereich und zugehörige Unterrichtsräume. Hier werden die Sprachen Deutsch, Englisch, Französisch, Spanisch und selten auch (Latein) unterrichtet. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
@@ -87,7 +90,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "haus3",
-    name: "Haus 3 - ???",
+    name: "Haus 3",
+    levelInName: true,
     shortName: "Haus 3",
     description: "Neben- und Fachbereich im Campusplan. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
@@ -104,7 +108,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "haus5",
-    name: "Haus 5 - ???",
+    name: "Haus 5",
+    levelInName: true,
     shortName: "Haus 5",
     description: "Weitere Unterrichts- und Funktionsräume. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
@@ -133,7 +138,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "foyer",
-    name: "Foyer - ???",
+    name: "Foyer",
+    levelInName: true,
     shortName: "Foyer",
     description: "Zentraler Übergangsbereich.",
     rooms: [],
@@ -150,7 +156,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "essenraum",
-    name: "Essenraum - ???",
+    name: "Essenraum",
+    levelInName: true,
     shortName: "Essenraum",
     description: "Speisebereich und Aufenthaltszone.",
     rooms: [],
@@ -167,7 +174,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "haus1",
-    name: "Haus 1 - ???",
+    name: "Haus 1",
+    levelInName: true,
     shortName: "Haus 1",
     description: "Verbindungs- und Unterrichtsbereich. Haus 1, 2, 3 und 5 bilden zusammen die Bergschule.",
     rooms: [],
@@ -201,7 +209,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "Archiv",
-    name: "Archiv - ???",
+    name: "Archiv",
+    levelInName: true,
     shortName: "Archiv",
     description: "Archivbereich der Schule.",
     rooms: [],
@@ -235,7 +244,8 @@ const baseBuildings: BuildingData[] = [
   },
   {
     id: "Bibliothek",
-    name: "Bibliothek - ???",
+    name: "Bibliothek",
+    levelInName: true,
     shortName: "Bibliothek",
     description: "Bibliotheksbereich.",
     rooms: [],
@@ -331,3 +341,8 @@ export const buildingsById = Object.fromEntries(buildings.map((b) => [b.id, b]))
   BuildingData["id"],
   BuildingData
 >
+
+/** Name of a building as shown on one level: overall outlines get the level ("Haus 2 – Ebene 1"), all others keep
+ *  their name. */
+export const buildingName = (building: BuildingData, floor: Floor) =>
+  building.levelInName ? `${building.name} – ${floorLabels[floor]}` : building.name

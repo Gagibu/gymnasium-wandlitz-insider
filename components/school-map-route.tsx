@@ -29,7 +29,6 @@ import { outsideLabel, parsePoint, placePointId, positionPointId } from "@/lib/s
 import type { Route, RouteResult, RouteStep } from "@/lib/school-map/nav"
 import type { Vec } from "@/lib/school-map/plan/types"
 import type { BuildingId, Floor } from "@/lib/school-map/types"
-import { selectionTitle } from "@/components/school-map-details"
 
 // Route planner of the school map: start and destination (searchable, or taken from the selection on the map),
 // step-free option, the result as distance, time and steps; plus the route drawn on the map (RouteLayer).
@@ -58,7 +57,8 @@ export function placeLabel(id: string) {
       : b.planRoom
         ? [b.planRoom.number ? `Raum ${b.planRoom.number}` : null, b.planRoom.building, floor ? floorLabels[floor] : null].filter(Boolean).join(" · ")
         : "Gebäude"
-  return { title: selectionTitle(b), sub }
+  // a whole building as start or destination: its name without a level (the route leads to the building)
+  return { title: b.planRoom?.name ?? b.name, sub }
 }
 
 export const formatDuration = (seconds: number) => (seconds < 45 ? "unter 1 min" : `${Math.max(1, Math.round(seconds / 60))} min`)

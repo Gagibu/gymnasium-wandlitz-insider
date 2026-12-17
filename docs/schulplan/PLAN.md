@@ -990,6 +990,17 @@ Ablauf jeder Sitzung:
     Ost steht bei y −17,1 statt −17,86 (vermessen an der orangen Linie des Nutzers in Bild 034 vom 07.12.). Schilder nach
     den Plänen von 2011, zwei Brandmelder ergänzt; Tür 228 nach dem Plan von 2026.
 
+- 17.12.2026 (Auftrag: „mach erstmal weiter, was … noch offen ist“; „statt ??? einfach die Ebene hinschreiben“;
+  „Grenzen zwischen dem Plan und den Kartendaten checken, also die Übergänge“; „Ebenen-Auswahl überarbeiten“):
+  - **Gebäudenamen:** Die Gesamtumrisse heißen „Haus 2“, „Feldschule“ usw. mit `levelInName`; gezeigt werden sie mit
+    der Ebene, auf der man sie sieht („Haus 2 – Ebene 1“: Titel, Suchergebnisse; `buildingName` in `data.ts`). Als
+    Start oder Ziel einer Route steht nur der Name.
+  - **Ebenen-Auswahl:** senkrecht wie im Aufzug (oben Ebene 2), Überschrift „Ebene“. Nach jedem Wechsel steht
+    4,5 s daneben, was auf der Ebene liegt („Ebene 0 · Untergeschoss: Haus 1, Haus 2, Verbinder · Erdgeschoss: Haus 3,
+    Mensa, Sporthalle“; aus den Plänen berechnet, `levelContents` in `plan/index.ts`, auch für Screenreader als
+    Status). Ebenen, über die die gezeigte Route führt, tragen einen Punkt. Pfeil hoch/runter wechselt die Ebene und
+    nimmt den Fokus mit; mit Tab erreicht man nur die gezeigte Ebene.
+
 ## 11. Offene Fragen
 
 ### Später klären – der Nutzer hat darum gebeten, noch einmal nachzufragen
@@ -1047,10 +1058,6 @@ Ablauf jeder Sitzung:
   an der Prenzlauer Chaussee zum Parkplatz); der Rest des Streifens bleibt offen.
 - **Tor am Langen Grund (Nordost):** Es folgt seit N1 genau der Einfahrt des Wirtschaftshofs (7,9 Einheiten breit) –
   stimmt die Breite vor Ort?
-- **Gebäudenamen mit „???“ (seit 08/2026 in `lib/school-map/data.ts`):** Die Gesamtumrisse heißen z. B.
-  „Haus 2 – ???“, „Feldschule – ???“, „Foyer - ???“, „Archiv - ???“ – so stehen sie auch in der Suche (z. B. bei
-  „aula“, „sekretariat“) und als Titel, wenn man ein ganzes Gebäude antippt. Sind das Platzhalter für Beinamen
-  (welche?) oder soll „– ???“ weg? Unverändert gelassen.
 - **Wege außerhalb der Schule (seit 14):** Die Karte plant Fußwege nach Wandlitz selbst über das OSM-Wegenetz
   (Stand 10.12.2026); Wege mit `access=private/no` ohne Fußgängerfreigabe sind ausgelassen, Feldwege kosten etwas mehr
   als Straßen. Welches Tor Besucher nehmen sollen, ergibt sich aus dem kürzesten Weg – gibt es Tore, die außerhalb der
@@ -1070,6 +1077,9 @@ Ablauf jeder Sitzung:
     im UG nicht stufenlos. (Im Verbindungsgang Haus 5 EG gibt es keinen Höhenversatz, siehe Protokoll 13.12.2026.)
   - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus. Ist dort eine Tür,
     die verschlossen ist? (Haus 5 Flur ↔ Verbindungsgang ist nach allen Plänen offen.)
+
+### Geklärt (Antworten des Nutzers vom 17.12.2026)
+- Gebäudenamen mit „???“: statt „???“ die Ebene, z. B. „Haus 2 – Ebene 1“ (erledigt 17.12.2026).
 
 ### Geklärt (Antworten des Nutzers vom 09.12.2026)
 - Sporttrakt: Der überdachte Gang auf Ebene 1 als Dachfläche und der Sporttrakt im OG in der Größe von `haus25` passen.

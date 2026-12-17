@@ -26,6 +26,8 @@ export type SafetyIcon = "brandmelder" | "feuerloescher"
 export interface BuildingData {
   id: BuildingId
   name: string
+  // overall outlines that span several levels: the level is part of the shown name ("Haus 2 – Ebene 1", `buildingName`)
+  levelInName?: true
   shortName: string
   description: string
   rooms: string[]

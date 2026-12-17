@@ -3,7 +3,7 @@
 import { ChevronRight, CircleDot, MapPin } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { floorLabels } from "@/lib/school-map/constants"
-import { buildingsById } from "@/lib/school-map/data"
+import { buildingName, buildingsById } from "@/lib/school-map/data"
 import { planRoomsOf } from "@/lib/school-map/plan"
 import type { BuildingData, BuildingId, Floor, FloorDetails } from "@/lib/school-map/types"
 
@@ -11,8 +11,9 @@ import type { BuildingData, BuildingId, Floor, FloorDetails } from "@/lib/school
 // of the fullscreen map. Rooms show floor, building and room number before their description; buildings list their
 // rooms on the shown floor, and a tap on one selects it.
 
-/** Heading: a room by its own name (the building is in the line below), everything else by its full name. */
-export const selectionTitle = (building: BuildingData) => building.planRoom?.name ?? building.name
+/** Heading: a room by its own name (the building is in the line below), everything else by its full name on the
+ *  shown level ("Haus 2 – Ebene 1"). */
+export const selectionTitle = (building: BuildingData, floor: Floor) => building.planRoom?.name ?? buildingName(building, floor)
 
 /** Short line under the heading. */
 export function selectionSubtitle(building: BuildingData, floor: Floor, details: FloorDetails) {

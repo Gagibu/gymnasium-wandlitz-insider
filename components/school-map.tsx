@@ -28,7 +28,7 @@ import {
   floorNumbers,
   mapScale,
 } from "@/lib/school-map/constants"
-import { buildingsById } from "@/lib/school-map/data"
+import { buildingName, buildingsById } from "@/lib/school-map/data"
 import { getFloorDetails, searchBuildings } from "@/lib/school-map/search"
 import type { BuildingId, Floor, SearchResult } from "@/lib/school-map/types"
 import {
@@ -46,6 +46,7 @@ import {
   type MapView,
 } from "@/lib/school-map/zoom"
 import { MAP_PPU_VAR, planLod } from "@/lib/school-map/plan/style"
+import { levelContents } from "@/lib/school-map/plan"
 import { HerePin, MAP_UNIT_VAR, MAP_ZOOM_VAR, PlacePin, SchoolPin } from "@/lib/school-map/render"
 import { KIOSK_IDLE_MS, LARGE_UI_FONT_SIZE, readKiosk, wantsLargeUi, type Kiosk } from "@/lib/school-map/kiosk"
 import { PLACES_ATTRIBUTION, loadPlaces, searchPlaces, type Place, type PlaceIndex, type PlaceKind } from "@/lib/school-map/places"
@@ -112,6 +113,17 @@ export function SchoolMap() {
   preconnect(TILE_ORIGIN)
   const [selected, setSelected] = useState<BuildingId | null>(null)
   const [floor, setFloor] = useState<Floor>(DEFAULT_FLOOR)
+  // after a level change: a short note what lies on the new level (the buildings stand on a slope, so level 0 is the
+  // basement of Haus 1/2 but the ground floor of Haus 3, the Mensa and the sports hall)
+  const [levelHint, setLevelHint] = useState<Floor | null>(null)
+  const hintFloorRef = useRef(floor)
+  useEffect(() => {
+    if (hintFloorRef.current === floor) return
+    hintFloorRef.current = floor
+    setLevelHint(floor)
+    const timer = window.setTimeout(() => setLevelHint(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [floor])
 
   const [query, setQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -1149,6 +1161,8 @@ export function SchoolMap() {
   }, [isRouteOpen, routeFrom, routeTo, stepFree, showLevel])
   const routeResult = isRouteOpen && routeState?.key === currentRouteKey ? routeState.result : null
   const route = routeResult?.ok ? routeResult.route : null
+  // levels the shown route passes: a dot on their level buttons
+  const routeLevels = useMemo(() => new Set(route?.steps.map((s) => s.level) ?? []), [route])
   useEffect(() => {
     shownRouteRef.current = route ? route.legs.flatMap((l) => l.points) : null
   }, [route])
@@ -1420,7 +1434,7 @@ export function SchoolMap() {
                     >
                       <span className="flex items-center justify-between gap-3">
                         <span className="text-sm font-medium text-foreground">
-                          {result.building.name}
+                          {buildingName(result.building, result.floor)}
                         </span>
                         <span className="shrink-0 rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
                           {result.building.style === "outdoor" ? "Außen" : floorLabels[result.floor]}
@@ -1743,32 +1757,68 @@ export function SchoolMap() {
 
           <div
             className={cn(
-              "absolute z-20 flex gap-1 border border-border bg-card/90 p-1 shadow-md backdrop-blur-sm",
-              isFullscreen
-                ? "left-3 rounded-xl md:left-4"
-                : "bottom-1 left-1 rounded-lg md:bottom-5 md:left-5"
+              "pointer-events-none absolute z-20 flex items-end gap-2",
+              isFullscreen ? "left-3 md:left-4" : "bottom-1 left-1 md:bottom-5 md:left-5"
             )}
             style={controlsStyle}
-            role="group"
-            aria-label="Ebenenauswahl"
-            data-map-control
           >
-            {([1, 2, 3] as Floor[]).map((f) => (
-              <button
-                key={f}
-                onClick={() => handleFloorChange(f)}
-                className={cn(
-                  "h-9 w-9 rounded-md text-sm font-medium transition-all duration-200",
-                  floor === f
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                )}
-                aria-pressed={floor === f}
-                aria-label={floorLabels[f]}
-              >
-                {floorNumbers[f]}
-              </button>
-            ))}
+            {/* Ebenen wie im Aufzug: oben die höchste; Pfeil hoch/runter wechselt, Tab erreicht nur die gezeigte */}
+            <div
+              className="pointer-events-auto flex flex-col gap-0.5 rounded-xl border border-border bg-card/90 p-1 shadow-md backdrop-blur-sm"
+              role="group"
+              aria-label="Ebenenauswahl"
+              data-map-control
+              onKeyDown={(e) => {
+                const step = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0
+                if (!step) return
+                e.preventDefault()
+                e.stopPropagation()
+                const next = Math.min(3, Math.max(1, floor + step)) as Floor
+                handleFloorChange(next)
+                e.currentTarget.querySelector<HTMLButtonElement>(`[data-level="${next}"]`)?.focus()
+              }}
+            >
+              <span aria-hidden className="pt-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Ebene
+              </span>
+              {([3, 2, 1] as Floor[]).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  data-level={f}
+                  onClick={() => handleFloorChange(f)}
+                  className={cn(
+                    "relative h-9 w-9 rounded-lg text-sm font-semibold transition-all duration-200",
+                    floor === f
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                  aria-pressed={floor === f}
+                  aria-label={floorLabels[f]}
+                  title={`${floorLabels[f]} – ${levelContents[f]}${routeLevels.has(f) ? " (die Route führt hier entlang)" : ""}`}
+                  tabIndex={floor === f ? 0 : -1}
+                >
+                  {floorNumbers[f]}
+                  {routeLevels.has(f) && floor !== f && (
+                    <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary" />
+                  )}
+                </button>
+              ))}
+            </div>
+            <p
+              role="status"
+              className={cn(
+                levelHint
+                  ? "mb-0.5 max-w-[min(18rem,calc(100vw-6rem))] rounded-lg border border-border bg-card/95 px-2.5 py-1.5 text-xs leading-snug text-foreground shadow-md backdrop-blur-sm animate-in fade-in slide-in-from-left-1"
+                  : "sr-only"
+              )}
+            >
+              {levelHint && (
+                <>
+                  <span className="font-semibold">{floorLabels[levelHint]}</span> · {levelContents[levelHint]}
+                </>
+              )}
+            </p>
           </div>
 
           {!isDefaultView(view) && (
@@ -1847,7 +1897,7 @@ export function SchoolMap() {
                   "items-center justify-center rounded-t-xl border border-b-0 border-border bg-card text-muted-foreground",
                   "shadow-[0_-4px_12px_rgba(0,0,0,0.2)] transition-colors hover:text-foreground"
                 )}
-                aria-label={selected ? `Details zu ${selectionTitle(buildingsById[selected])} einblenden` : "Details einblenden"}
+                aria-label={selected ? `Details zu ${selectionTitle(buildingsById[selected], floor)} einblenden` : "Details einblenden"}
               >
                 <ChevronUp className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1875,7 +1925,7 @@ export function SchoolMap() {
                     : place
                       ? place.name
                       : selected
-                        ? selectionTitle(buildingsById[selected])
+                        ? selectionTitle(buildingsById[selected], floor)
                         : "Schulplan Gymnasium Wandlitz"}
                 </h2>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
@@ -2030,7 +2080,7 @@ export function SchoolMap() {
           <div className="animate-in fade-in rounded-xl border border-border bg-card p-6 duration-300">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-bold text-primary md:text-2xl">
-                {selectionTitle(buildingsById[selected])}
+                {selectionTitle(buildingsById[selected], floor)}
               </h2>
               {!buildingsById[selected].planRoom && (
                 <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
