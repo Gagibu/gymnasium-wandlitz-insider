@@ -548,8 +548,46 @@ function Marker({ at, rotation, children }: { at: Vec; rotation: number; childre
   )
 }
 
+// Direction arrows along the solid part of the route: about every ARROW_GAP_PX on the screen, evenly spread and kept
+// clear of the ends (17.12.2026). The spacing follows the zoom when the map renders (after a gesture), the size always.
+const ARROW_GAP_PX = 90
+const ARROW_END_PX = 26
+const MAX_ARROWS = 60
+export function routeArrows(points: Vec[], unitsPerPx: number): { at: Vec; angle: number }[] {
+  if (!(unitsPerPx > 0) || points.length < 2) return []
+  const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]))
+  const clear = ARROW_END_PX * unitsPerPx
+  const free = lengths.reduce((a, b) => a + b, 0) - 2 * clear
+  const count = Math.min(MAX_ARROWS, Math.floor(free / (ARROW_GAP_PX * unitsPerPx)))
+  if (count < 1) return []
+  const arrows: { at: Vec; angle: number }[] = []
+  let seg = 0
+  let start = 0
+  for (let k = 0; k < count; k++) {
+    const d = clear + (free / count) * (k + 0.5)
+    while (seg < lengths.length - 1 && start + lengths[seg] < d) start += lengths[seg++]
+    const [a, b] = [points[seg], points[seg + 1]]
+    const t = lengths[seg] > 0 ? (d - start) / lengths[seg] : 0
+    arrows.push({ at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], angle: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI })
+  }
+  return arrows
+}
+
 /** The route on the map: the current level and outdoor stretches solid, the other levels faint. */
-export function RouteLayer({ route, floor, rotation, activeStep = null }: { route: Route; floor: Floor; rotation: number; activeStep?: number | null }) {
+export function RouteLayer({
+  route,
+  floor,
+  rotation,
+  activeStep = null,
+  unitsPerPx = 0,
+}: {
+  route: Route
+  floor: Floor
+  rotation: number
+  activeStep?: number | null
+  // map units per screen pixel when the map last rendered (for the spacing of the direction arrows)
+  unitsPerPx?: number
+}) {
   const current = activeStep !== null ? route.steps[activeStep] : null
   // the current step: on its level, or (stairs and lifts) on the level they lead to
   const currentAt = current ? (current.level === floor ? current.at : current.toLevel === floor ? (current.toAt ?? current.at) : null) : null
@@ -558,6 +596,14 @@ export function RouteLayer({ route, floor, rotation, activeStep = null }: { rout
   const last = route.steps[route.steps.length - 1]
   const startOutside = route.legs[0]?.level === "aussen"
   const endOutside = route.legs[route.legs.length - 1]?.level === "aussen"
+  // solid stretches in one piece (inside, out of the door, into the next house) for the direction arrows
+  const runs: Vec[][] = []
+  let run: Vec[] | null = null
+  for (const l of route.legs) {
+    if (!shown(l.level)) run = null
+    else if (run) run.push(...l.points)
+    else runs.push((run = [...l.points]))
+  }
   return (
     <g pointerEvents="none" aria-hidden="true">
       {route.legs
@@ -582,6 +628,16 @@ export function RouteLayer({ route, floor, rotation, activeStep = null }: { rout
             <polyline points={pts(l.points)} fill="none" stroke={ROUTE_BLUE} strokeLinecap="round" strokeLinejoin="round" style={{ strokeWidth: px(4.5) }} />
           </g>
         ))}
+      {runs.flatMap((points, i) =>
+        routeArrows(points, unitsPerPx).map((a, j) => (
+          <g
+            key={`p${i}-${j}`}
+            style={{ transform: `translate(${a.at[0]}px, ${a.at[1]}px) rotate(${a.angle}deg) scale(var(${MAP_UNIT_VAR}, 0))` }}
+          >
+            <path d="M -5.5 -6.5 L 6 0 L -5.5 6.5 L -2.5 0 Z" fill={ROUTE_BLUE} stroke="white" strokeWidth={1.75} strokeLinejoin="round" />
+          </g>
+        ))
+      )}
       {route.steps.map((s, i) => {
         if (s.kind !== "treppe" && s.kind !== "aufzug") return null
         const here = s.level === floor

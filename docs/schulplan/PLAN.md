@@ -1064,6 +1064,11 @@ Ablauf jeder Sitzung:
     `check-raeume.ts` erklärt typische Fehler (fehlendes Komma, geänderte Kennung, leerer Name, doppelte Zeile) mit
     Zeilennummer. Anleitung für die Schule: `docs/schulplan/RAEUME-AENDERN.md` (Änderung direkt im Browser auf
     GitHub).
+  - **Richtungspfeile auf der Route (Teil von Punkt 5):** Auf dem durchgezogenen Teil der Route stehen Pfeile in
+    Laufrichtung, etwa alle 90 px, gleichmäßig über jede zusammenhängende Strecke verteilt (drinnen, durch die Tür
+    hinaus, ins nächste Haus) und mit Abstand zu den Enden; Größe immer gleich, Abstand passt sich nach jeder Geste an
+    (`routeArrows` in `school-map-route.tsx`). Noch offen von Punkt 5: Wege entlang der Flurachsen statt quer durch
+    die Räume und Abbiegehinweise („am Ende des Flurs links“) – ein größerer Umbau der Wegsuche.
 
 ## 11. Offene Fragen
 

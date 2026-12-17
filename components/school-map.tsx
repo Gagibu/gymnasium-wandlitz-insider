@@ -1599,7 +1599,13 @@ export function SchoolMap() {
                 )}
                 {route && (
                   <g ref={routeRef}>
-                    <RouteLayer route={route} floor={floor} rotation={rotation} activeStep={activeStep} />
+                    <RouteLayer
+                      route={route}
+                      floor={floor}
+                      rotation={rotation}
+                      activeStep={activeStep}
+                      unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0}
+                    />
                   </g>
                 )}
                 <g ref={markersRef}>
