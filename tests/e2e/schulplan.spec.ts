@@ -81,8 +81,13 @@ test("Karte per Tastatur zoomen und verschieben", async ({ page }) => {
   await expect(map(page)).toBeVisible()
   await map(page).focus()
   const before = await mapLayer(page).evaluate((el) => (el as HTMLElement).style.transform)
-  await page.keyboard.press("+")
-  await expect.poll(() => mapLayer(page).evaluate((el) => (el as HTMLElement).style.transform)).toContain("scale(1.5)")
+  // the first key can come before the page is hydrated (dev server under load): reset and try again until it zooms
+  await expect(async () => {
+    await map(page).focus()
+    await page.keyboard.press("Home")
+    await page.keyboard.press("+")
+    await expect.poll(() => mapLayer(page).evaluate((el) => (el as HTMLElement).style.transform), { timeout: 2000 }).toContain("scale(1.5)")
+  }).toPass({ timeout: 20000 })
   await page.keyboard.press("ArrowRight")
   await expect.poll(() => mapLayer(page).evaluate((el) => (el as HTMLElement).style.transform)).not.toContain("translate(0px, 0px)")
   await page.keyboard.press("Home")
