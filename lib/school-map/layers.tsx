@@ -17,9 +17,10 @@ import {
 
 type Select = (id: BuildingId) => void
 
-// courtyards, sports grounds, paths and streets below the buildings (static apart from the click handler)
-export const OutdoorLayer = memo(function OutdoorLayer({ onSelect }: { onSelect: Select }) {
-  return renderOutdoorAreas({ onSelect })
+// courtyards, sports grounds, paths and streets below the buildings (static apart from the click handler); basemap: the
+// background map lies under the plan, so the streets are its job
+export const OutdoorLayer = memo(function OutdoorLayer({ onSelect, basemap }: { onSelect: Select; basemap: boolean }) {
+  return renderOutdoorAreas({ onSelect, basemap })
 })
 
 // faint roofs of all buildings (they cover the outdoor areas), covered by the buildings of the shown floor
@@ -28,8 +29,16 @@ export const FootprintLayer = memo(function FootprintLayer({ floor }: { floor: F
 })
 
 // street and area names, parking and fire-brigade signs; unitsPerPx only decides which labels have room
-export const OutdoorLabelLayer = memo(function OutdoorLabelLayer({ rotation, unitsPerPx }: { rotation: number; unitsPerPx: number }) {
-  return renderOutdoorLabels({ rotation, unitsPerPx })
+export const OutdoorLabelLayer = memo(function OutdoorLabelLayer({
+  rotation,
+  unitsPerPx,
+  basemap,
+}: {
+  rotation: number
+  unitsPerPx: number
+  basemap: boolean
+}) {
+  return renderOutdoorLabels({ rotation, unitsPerPx, basemap })
 })
 
 // clickable building and room shapes of the floor (the selected one is drawn on top, see OverlayLayer)

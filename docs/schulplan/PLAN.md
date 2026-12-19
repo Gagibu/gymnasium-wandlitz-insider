@@ -151,7 +151,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   `jiti`). Rastert alle Formen (20 Zellen je Einheit) und meldet Überlappungen von Räumen (A), Räume außerhalb des
   Umrisses (B), Flächen ohne Raum (G), Überlappungen der Umrisse einer Ebene (C), Hilfsumrisse aus `data.ts` durch
   Gebäude mit Plan (D), überlappende Außenflächen (E, ausgeschnittene Flächen zählen nicht), Wege unter Flächen (F),
-  Straßen über Flächen (S) und Doppelwände – Umrisskanten einer Ebene, die bis 0,9 nebeneinander laufen (N). Listet
+  Straßen über Flächen (S), Doppelwände – Umrisskanten einer Ebene, die bis 0,9 nebeneinander laufen (N) –, Tore neben
+  ihrem Weg oder neben dem Zaun (T) und Wege, die außerhalb des Zauns nicht genau am Straßenrand enden (Z). Listet
   die gemeinsamen Wände (werden dünn gezeichnet). Gewollte Fälle stehen mit Begründung in `EXCEPTIONS`; Exit-Code 1
   bei allem anderen und Hinweis auf veraltete Ausnahmen.
 - `wege.ts <overpass.json>` – baut das Wegenetz `public/data/wandlitz-wege.json` aus einem OSM-Auszug (Abfrage im
@@ -1098,6 +1099,33 @@ Ablauf jeder Sitzung:
     freigegeben, steht ein Hinweis in der Leiste. Der Standort bleibt im Browser. Getestet mit simuliertem GPS
     (Playwright): Einschalten, Sprung auf Schritt 4, Hinweis außerhalb der Karte, Ausschalten; keine Konsolenfehler.
 
+- 19.12.2026 (Auftrag: „schau dir bitte erneut ganz genau die Übergänge von dem Schulplan und der restlichen Karte an,
+  das passt an einigen Stellen noch nicht ganz“). Alle Seiten des Geländes vergrößert mit Hintergrundkarte, Luftbild
+  (DOP20) und Liegenschaftskarte (ALKIS, beide LGB, nur angesehen) verglichen:
+  - **Straßen:** Der Plan zeichnete Langer Grund und Prenzlauer Chaussee selbst, breiter und bis 3,4 Einheiten neben
+    denen der Hintergrundkarte und leicht verdreht; an den Enden schien sich die Straße zu gabeln. Jetzt zeichnet sie
+    allein die Hintergrundkarte. Der Plan legt nur noch eine durchsichtige, anklickbare Fläche genau darüber (Achse und
+    Breite an den Kacheln gemessen, gleich mit OSM) und beschriftet sie dort, wo die Karte es nicht tut (`overMap` in
+    `STREETS`). Im Druck und wenn keine Kachel lädt (`onAvailable` in `tiles.ts`), zeichnet er sie selbst. Der weiche
+    Auslauf vom 17.12. ist damit weggefallen.
+  - **Zaun** auf der Grundstücksgrenze (vorher bis 3 Einheiten daneben). Genau dort wechselt die Hintergrundkarte ihre
+    Farbe, also bleibt kein Streifen mehr dazwischen.
+  - **Zufahrten, Wege und Bushaltestelle** enden genau am Rand der Straße (neue Regel Z in `check-geometry.ts`), ohne
+    Querlinie am Ende.
+  - **Parkplatz an der Sporthalle** nach dem Pflaster im Luftbild statt als Rechteck, mit Zufahrt und dem Grün drumherum
+    bis zur Grundstücksgrenze. Parkplatz Süd, Wirtschaftshof, Tore, Wege und Fahrradständer am Rand nachgezeichnet.
+  - **Boden im Gelände:** Unter allen Flächen liegt jetzt eine geschlossene Pflasterfläche. Vorher schien zwischen ihnen
+    die Farbe der Hintergrundkarte durch.
+  - **Sprintbahn und Anlaufbahn** lagen bis 1 m daneben, die Bahn war um den gepflasterten Streifen zu breit. Hof 2 reicht
+    bis an die Hecke vor der Sporthalle; zwischen Hof 3 und dem Basketballplatz liegt Pflaster, kein Rasen.
+  - **Hintergrundkarte ohne Stufen:** Die Kacheln waren um einen halben Kachelpixel gestreckt, um Haarlinien zu
+    verdecken. Stark vergrößert sprang die Straße deshalb an jeder Kachelgrenze um bis zu 5 Pixel. Jetzt hat das Bild
+    seine genaue Größe, nur eine Kopie dahinter reicht 1–2 Bildschirmpixel unter die Nachbarn (`tileOverlap`). Mit einem
+    aus den Originalkacheln zusammengesetzten Bild verglichen: gleich. Haarlinien an 49 Grenzen bei 14 Zoomstufen und
+    drei Pixeldichten gesucht: keine. Gesten kosten gleich viel Rechenzeit.
+  - **Quellen:** Die LGB (Luftbild, Liegenschaftskarte) steht jetzt mit Lizenz beim Stand der Karte und auf den
+    Druckseiten.
+
 ## 11. Offene Fragen
 
 Zum Abhaken beim Rundgang durch die Schule, nach Laufweg geordnet und ohne Koordinaten:
@@ -1162,18 +1190,20 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
 - **Haus 1 UG, Raumnummern:** Stimmen 004 und 005 (Vorbereitung Kunst), 006 (Server), 008 (Hausmeister), 012
   (Vorb./Sammlung), 014 (Küche) und 015 (Speiseraum)? Gehören 007 zum HAR-Elektro, 017 zum WC, 019 zur Umkleide und 020
   zum Kiosk (aus der Übersicht nicht sicher, darum nicht eingetragen)?
-- **Außenanlagen:** Lage der Tore, Wege und des Müllplatzes nach dem Luftbild geschätzt; die Grenze zwischen
-  Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
+- **Außenanlagen:** Tore, Wege und Müllplatz nach dem Luftbild, der Zaun seit 19.12.2026 auf der Grundstücksgrenze; die
+  Grenze zwischen Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
+- **Tore an der Prenzlauer Chaussee (19.12.2026):**
+  - Ist das südliche Tor nur für Fußgänger? Im Luftbild führt von dort nur ein rund 3 m breiter Weg zum Parkplatz; Autos
+    fahren offenbar durch das Tor am Ende der Sprintbahn (so gezeichnet).
+  - Im Luftbild steht das südliche Tor rund 2,5 m weiter innen als der Zaun. Stimmt das, und läuft der Zaun dort nach
+    innen?
+  - Nördliches Tor: Das Pflaster ist im Luftbild nur rund 2,6 m breit. Fährt die Feuerwehr wirklich hier nach Hof 3?
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
-- **Außenanlagen ohne Fläche (seit M20d):** Die gepflasterte Fläche zwischen Hof 2, Feldschule und
-  Beachvolleyballfeld und der Streifen zwischen Sprintbahn und Parkplatz Süd gehören zu keiner Außenfläche (zusammen
-  rund 380 m², kaum Bewuchs). Gehört die Pflasterfläche zu Hof 2 oder ist sie ein eigener Platz, und ist der Streifen
-  ein Weg?
+- **Pflaster ohne Namen:** Die Fläche zwischen Hof 2, Feldschule und Beachvolleyballfeld ist als Pflaster gezeichnet, aber
+  nicht anklickbar. Gehört sie zu Hof 2 oder ist sie ein eigener Platz?
 - **Rasenstück an der Feldschule:** Im Luftbild liegen darauf etwa fünf runde helle Gebilde – Sitzsteine, Beete, Kunst?
-- Zum Streifen zwischen Sprintbahn und Parkplatz Süd (oben): Seit N1 liegt dort die „Zufahrt an der Sprintbahn“ (vom Tor
-  an der Prenzlauer Chaussee zum Parkplatz); der Rest des Streifens bleibt offen.
-- **Tor am Langen Grund (Nordost):** Es folgt seit N1 genau der Einfahrt des Wirtschaftshofs (7,9 Einheiten breit) –
-  stimmt die Breite vor Ort?
+- **Tor am Langen Grund (Nordost):** Es folgt genau der Einfahrt des Wirtschaftshofs, seit 19.12.2026 nach dem Luftbild
+  5,7 Einheiten (7,4 m) breit – stimmt das vor Ort?
 - **Wege außerhalb der Schule (seit 14):** Die Karte plant Fußwege nach Wandlitz selbst über das OSM-Wegenetz
   (Stand 10.12.2026); Wege mit `access=private/no` ohne Fußgängerfreigabe sind ausgelassen, Feldwege kosten etwas mehr
   als Straßen. Welches Tor Besucher nehmen sollen, ergibt sich aus dem kürzesten Weg – gibt es Tore, die außerhalb der
@@ -1193,6 +1223,9 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
     im UG nicht stufenlos. (Im Verbindungsgang Haus 5 EG gibt es keinen Höhenversatz, siehe Protokoll 13.12.2026.)
   - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus. Ist dort eine Tür,
     die verschlossen ist? (Haus 5 Flur ↔ Verbindungsgang ist nach allen Plänen offen.)
+
+### Geklärt am Luftbild (19.12.2026)
+- Streifen zwischen Sprintbahn und Parkplatz Süd: eine Hecke, davor an der Bahn ein schmaler Pflasterstreifen.
 
 ### Geklärt (Antworten des Nutzers vom 17.12.2026)
 - Gebäudenamen mit „???“: statt „???“ die Ebene, z. B. „Haus 2 – Ebene 1“ (erledigt 17.12.2026).

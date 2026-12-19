@@ -121,6 +121,15 @@ export function visibleTiles(z: number, view: MapView, g: TileGeometry) {
   }
 }
 
+// Every tile runs on for one to two device pixels under its right and lower neighbour; without that, hairline seams show
+// between the tiles at fractional scales. The image itself keeps its exact size, and what runs on is a copy behind it,
+// stretched by the overlap (see fill): stretching the image made streets jump by several pixels at each tile border at
+// full zoom (until 19.12.2026). In tile pixels; `scale`: device pixels per tile pixel, taken in powers of two so the value
+// rarely changes.
+const OVERLAP_VAR = "--kachel-rand"
+const tileOverlap = (scale: number) => 1 / 2 ** Math.floor(Math.log2(scale))
+const deviceScale = () => (typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)
+
 const matrixCss = (m: Affine) => `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})`
 
 interface Level {
@@ -128,6 +137,8 @@ interface Level {
   anchor: { x: number; y: number }
   el: HTMLDivElement
   tiles: Map<string, HTMLImageElement>
+  // see tileOverlap
+  overlap: number
 }
 
 type Range = ReturnType<typeof visibleTiles>
@@ -143,6 +154,8 @@ class LevelStack {
     // extra tiles around the visible ones, and the loading priority of the images
     private pad: number,
     private priority: "high" | "low" | "auto",
+    // called for every tile that arrived or failed
+    private onTile: (ok: boolean) => void,
     // called when all tiles of the top level have arrived
     private onLoaded?: () => void
   ) {}
@@ -164,6 +177,11 @@ class LevelStack {
       y1: Math.min(n, range.y1 + this.pad),
     }
     const level = this.top?.z === z ? this.top : this.addLevel(z, padded, view, g)
+    const overlap = tileOverlap(tileScale(z, view, g) * deviceScale())
+    if (overlap !== level.overlap) {
+      level.overlap = overlap
+      level.el.style.setProperty(OVERLAP_VAR, `${overlap}px`)
+    }
     this.fill(level, padded)
     if (level !== this.levels[0]) this.scheduleDrop(level)
   }
@@ -188,7 +206,7 @@ class LevelStack {
     const anchor = { x: range.x0 * TILE_SOURCE.size, y: range.y0 * TILE_SOURCE.size }
     el.style.transform = matrixCss(levelMatrix(z, anchor, view, g))
     this.host.appendChild(el)
-    const level: Level = { z, anchor, el, tiles: new Map() }
+    const level: Level = { z, anchor, el, tiles: new Map(), overlap: 0 }
     this.levels.push(level)
     // at most two levels: the one shown and the one it covers while loading
     while (this.levels.length > 2) this.levels.shift()!.el.remove()
@@ -220,15 +238,21 @@ class LevelStack {
       img.decoding = "async"
       img.draggable = false
       img.fetchPriority = this.priority
-      // half a pixel of overlap hides the hairline seams between tiles at fractional scales
       img.style.cssText =
         `position:absolute;left:${x * size - level.anchor.x}px;top:${y * size - level.anchor.y}px;` +
-        `width:${size + 0.5}px;height:${size + 0.5}px;max-width:none;opacity:0;transition:opacity 160ms;`
+        `box-sizing:content-box;width:${size}px;height:${size}px;max-width:none;` +
+        `padding:0 var(${OVERLAP_VAR}) var(${OVERLAP_VAR}) 0;background-size:100% 100%;` +
+        // right and lower neighbours lie on top, so the overlap only shows through their soft edge
+        `z-index:${x + y - (level.anchor.x + level.anchor.y) / size};opacity:0;transition:opacity 160ms;`
       img.onload = () => {
+        this.onTile(true)
+        // the copy for the overlap (by now from the browser's cache)
+        img.style.backgroundImage = `url("${img.src}")`
         img.style.opacity = "1"
         if (level === this.top) this.scheduleDrop(level)
       }
       img.onerror = () => {
+        this.onTile(false)
         this.failed.add(`${level.z}/${key}`)
         img.remove()
         level.tiles.delete(key)
@@ -268,9 +292,17 @@ export class TileLayer {
   private backdropOn = false
   private backdropTimer: number | null = null
   private prefetched = new Set<string>()
+  // whether the map is there: true from the first tile on, false when tiles only failed so far
+  private available: boolean | null = null
 
-  constructor(host: HTMLElement) {
+  /** onAvailable: called with false when no tile could be loaded (offline, server down), with true once one arrives */
+  constructor(host: HTMLElement, onAvailable: (ok: boolean) => void = () => {}) {
     const failed = new Set<string>()
+    const onTile = (ok: boolean) => {
+      if (this.available === true || this.available === ok) return
+      this.available = ok
+      onAvailable(ok)
+    }
     const layer = () => {
       const el = document.createElement("div")
       el.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;"
@@ -278,8 +310,8 @@ export class TileLayer {
       return el
     }
     // backdrop first: it lies under the main tiles
-    this.back = new LevelStack(layer(), failed, 0, "low")
-    this.main = new LevelStack(layer(), failed, 0, "high", () => {
+    this.back = new LevelStack(layer(), failed, 0, "low", onTile)
+    this.main = new LevelStack(layer(), failed, 0, "high", onTile, () => {
       if (this.backdropOn || this.backdropTimer !== null) return
       this.backdropTimer = window.setTimeout(() => {
         this.backdropOn = true
@@ -304,8 +336,7 @@ export class TileLayer {
   /** a flight is about to end at `view`: fetch its tiles now, so they are there on arrival (the browser keeps them) */
   prefetch(view: MapView, geometry: TileGeometry) {
     if (!(geometry.unit > 0)) return
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
-    let z = idealLevel(view, geometry, dpr)
+    let z = idealLevel(view, geometry, deviceScale())
     let range = visibleTiles(z, view, geometry)
     while ((range.x1 - range.x0 + 1) * (range.y1 - range.y0 + 1) > MAX_TILES && z > TILE_SOURCE.minZoom) {
       z -= 1
@@ -340,8 +371,7 @@ export class TileLayer {
     const g = this.geometry
     if (!view || !g || !(g.unit > 0)) return
     this.lastRefresh = performance.now()
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
-    let z = idealLevel(view, g, dpr)
+    let z = idealLevel(view, g, deviceScale())
     const top = this.main.top
     if (!settled && top) {
       // during a gesture keep the level while its tiles are still drawn at a sensible size

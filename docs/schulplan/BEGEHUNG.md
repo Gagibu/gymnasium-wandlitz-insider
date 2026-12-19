@@ -1,6 +1,6 @@
 # Rundgang zum Abhaken: offene Fragen zum Schulplan
 
-Stand: 17.12.2026. Die Liste fasst alles zusammen, was sich nur vor Ort klären lässt. Sie folgt einem Weg durch die
+Stand: 19.12.2026. Die Liste fasst alles zusammen, was sich nur vor Ort klären lässt. Sie folgt einem Weg durch die
 Schule: vom Foyer durch Haus 2 und Haus 5, über Keller und Haus 1 zu Haus 3 und zur Mensa, dann nach draußen. Hinter
 jedem Punkt steht in Klammern, was die Karte heute annimmt.
 
@@ -84,7 +84,6 @@ kann man auch selbst ändern, siehe [RAEUME-AENDERN.md](RAEUME-AENDERN.md).
 - [ ] Rasenstück an der Feldschule: Was sind die etwa fünf runden hellen Gebilde, Sitzsteine, Beete oder Kunst?
 - [ ] Gepflasterte Fläche zwischen Hof 2, Feldschule und Beachvolleyballfeld: Gehört sie zu Hof 2 oder ist sie ein
   eigener Platz?
-- [ ] Streifen zwischen Sprintbahn und Parkplatz Süd: Ist er außer der Zufahrt ein Weg?
 - [ ] Was bedeutet das Kästchen „RIP“ an der Sprintbahn auf der Skizze?
 - [ ] Sporthalle: Sind die beiden Nebenräume mit eigener Außentür an den Enden der Eingangsseite Technikräume?
   Nach innen haben sie keine Tür. (Lager)
@@ -92,7 +91,12 @@ kann man auch selbst ändern, siehe [RAEUME-AENDERN.md](RAEUME-AENDERN.md).
 ## 9. Tore und Zaun
 
 - [ ] Sind Tore außerhalb der Schulzeit geschlossen? Welche? (Dann bräuchte die Route eine Uhrzeit.)
-- [ ] Tor am Langen Grund im Nordosten: Ist die Einfahrt zum Wirtschaftshof etwa 10 m breit?
+- [ ] Tor am Langen Grund im Nordosten: Ist die Einfahrt zum Wirtschaftshof etwa 7,4 m breit?
+- [ ] Südliches Tor an der Prenzlauer Chaussee (bei den Fahrradständern): Ist es nur für Fußgänger, und fahren Autos durch
+  das Tor am Ende der Sprintbahn auf den Parkplatz? (ja)
+- [ ] Steht dieses südliche Tor auf einer Linie mit dem Zaun oder etwa 2,5 m weiter innen? (auf einer Linie)
+- [ ] Nördliches Tor an der Prenzlauer Chaussee (an Haus 5): Fährt die Feuerwehr wirklich hier nach Hof 3? Das Pflaster ist
+  im Luftbild nur rund 2,6 m breit. (ja)
 - [ ] Wo genau verläuft der Zaun zwischen Wirtschaftshof und Schulgelände? Stimmen die Lage der Tore, der Wege und des
-  Müllplatzes? (aus dem Luftbild geschätzt)
+  Müllplatzes? (aus dem Luftbild; der Zaun außen liegt auf der Grundstücksgrenze)
 - [ ] Gehwege ohne Namen tragen auf der Karte den Namen der Straße daneben. Stimmt die Zuordnung?

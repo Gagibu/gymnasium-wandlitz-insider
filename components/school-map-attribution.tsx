@@ -1,8 +1,24 @@
 import type { CSSProperties } from "react"
 import { cn } from "@/lib/utils"
+import { MAP_STAND } from "@/lib/school-map/constants"
 import { TILE_ATTRIBUTION } from "@/lib/school-map/tiles"
 
 const LINK = "underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
+
+// Stand und Quellen des Schulplans selbst. Grundstück, Zaun und Außenanlagen sind nach Luftbild und Liegenschaftskarte der
+// LGB Brandenburg gezeichnet; deren Datenlizenz verlangt den Vermerk mit Link und den Hinweis auf die Änderung.
+export function MapSources() {
+  const { date, sources, survey } = MAP_STAND
+  return (
+    <>
+      Stand der Karte: {date}, nach {sources}. Luftbild und Liegenschaftskarte: {survey.owner},{" "}
+      <a href={survey.licence.href} target="_blank" rel="noreferrer" className={LINK}>
+        {survey.licence.label}
+      </a>{" "}
+      ({survey.note}).
+    </>
+  )
+}
 
 // Quellenvermerk der Hintergrundkarte, wie ihn die Nutzungsbedingungen von basemap.de verlangen: „© GeoBasis-DE / BKG
 // (Jahr des letzten Datenbezugs) CC BY 4.0“, BKG und Lizenz verlinkt, dazu der Hinweis auf die Veränderung (die

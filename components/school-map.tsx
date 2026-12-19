@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils"
 
 import {
   DEFAULT_VIEWPORT_HEIGHT,
-  MAP_STAND,
   MAX_ZOOM,
   MIN_ZOOM,
   NORTH_UP_ROTATION,
@@ -72,7 +71,7 @@ import type { RouteResult } from "@/lib/school-map/nav"
 import { DESIGN_EVENT } from "@/lib/design"
 import { TILE_ORIGIN, TileLayer, type TileGeometry } from "@/lib/school-map/tiles"
 import { isOutsidePoint, placePointId } from "@/lib/school-map/route-points"
-import { MapAttribution } from "@/components/school-map-attribution"
+import { MapAttribution, MapSources } from "@/components/school-map-attribution"
 
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
 const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
@@ -458,6 +457,8 @@ export function SchoolMap() {
   // Hintergrundkarte (basemap.de) unter dem Plan: eigene Ebene, folgt jeder Ansicht (lib/school-map/tiles.ts)
   const tilesRef = useRef<HTMLDivElement>(null)
   const tileLayerRef = useRef<TileLayer | null>(null)
+  // ohne Kacheln (offline, Server nicht erreichbar) zeichnet der Plan die Straßen an der Schule selbst
+  const [basemap, setBasemap] = useState(true)
   // Lage der Planebene in den Koordinaten der Kachel-Ebene (beide liegen im selben verschobenen Rahmen)
   const getTileGeometry = useCallback((): TileGeometry | null => {
     const container = containerRef.current
@@ -494,7 +495,7 @@ export function SchoolMap() {
   useEffect(() => {
     const host = tilesRef.current
     if (!host) return
-    const tiles = new TileLayer(host)
+    const tiles = new TileLayer(host, setBasemap)
     tileLayerRef.current = tiles
     applyView(viewRef.current)
     return () => {
@@ -1605,10 +1606,12 @@ export function SchoolMap() {
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
-                <OutdoorLayer onSelect={handleSelect} />
+                <OutdoorLayer onSelect={handleSelect} basemap={basemap} />
                 <FootprintLayer floor={floor} />
                 <g ref={labelsRef}>
-                  {scale >= 2 && <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} />}
+                  {scale >= 2 && (
+                    <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} basemap={basemap} />
+                  )}
                 </g>
                 {scale >= 1 && (
                   <g ref={shapesRef}>
@@ -2064,7 +2067,7 @@ export function SchoolMap() {
                     " Ziehe diese Leiste nach oben, um mehr Platz für die Beschreibung zu bekommen, oder ganz nach unten, bis nur noch eine kleine Lasche bleibt."}
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground/80">
-                  Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
+                  <MapSources />
                   {!kiosk && <PrintLink floor={floor} />}
                 </p>
               </>
@@ -2148,7 +2151,7 @@ export function SchoolMap() {
               Noch kein Gebäude oder Bereich ausgewählt. Wähle ein Gebäude im Plan aus, um Details anzuzeigen.
             </p>
             <p className="mt-2 text-xs text-muted-foreground/80">
-              Stand der Karte: {MAP_STAND.date}, nach {MAP_STAND.sources}.
+              <MapSources />
               {!kiosk && <PrintLink floor={floor} />}
             </p>
           </div>

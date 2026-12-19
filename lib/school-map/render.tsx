@@ -2,7 +2,7 @@ import type { BuildingData, Floor, RenderMode, BuildingId } from "./types"
 import { cn } from "@/lib/utils"
 import { STROKE_WIDTH } from "./constants"
 import { buildingFootprints, floorFootprints } from "./data"
-import { FENCE, OUTDOOR_ID_PREFIX, STREETS, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
+import { FENCE, fenceShape, outdoorShapes, type OutdoorSign } from "./outdoor"
 import { GraduationCap } from "lucide-react"
 import { planFootprints } from "./plan"
 import type { PlanGeometry } from "./plan/engine"
@@ -251,52 +251,14 @@ export function renderFootprints(floor: Floor) {
 
 type OutdoorArgs = {
   onSelect: (id: BuildingId) => void
+  // the background map lies under the plan and shows the streets
+  basemap: boolean
 }
 
 const outdoorStreets = outdoorShapes.filter((shape) => shape.kind === "strasse")
 const outdoorPaths = outdoorShapes.filter((shape) => shape.kind === "weg")
 // areas lie on top of the paths and cover their ends
 const outdoorAreasOverPaths = outdoorShapes.filter((shape) => shape.kind !== "weg" && shape.kind !== "strasse")
-
-// The plan's streets run out over their last STREET_FADE units: the same street goes on in the background map, often
-// narrower and in its own colour, and a hard end looked like a break in the road (17.12.2026). A mask with a gradient
-// along the centre line fades fill and edge alike.
-const STREET_FADE = 24
-const streetFadeId = (id: string) => `strasse-auslauf-${id}`
-const streetFades = outdoorStreets.flatMap((shape) => {
-  const street = STREETS.find((s) => OUTDOOR_ID_PREFIX + s.id === shape.id)
-  if (!street) return []
-  const [[x1, y1], [x2, y2]] = street.line
-  const fade = Math.min(0.45, STREET_FADE / Math.hypot(x2 - x1, y2 - y1))
-  const pad = street.width + 2
-  const box = {
-    x: Math.min(x1, x2) - pad,
-    y: Math.min(y1, y2) - pad,
-    width: Math.abs(x2 - x1) + 2 * pad,
-    height: Math.abs(y2 - y1) + 2 * pad,
-  }
-  return [{ id: shape.id, line: { x1, y1, x2, y2 }, fade, box }]
-})
-
-function StreetFadeDefs() {
-  return (
-    <defs>
-      {streetFades.map(({ id, line, fade, box }) => (
-        <g key={id}>
-          <linearGradient id={`${streetFadeId(id)}-verlauf`} gradientUnits="userSpaceOnUse" {...line}>
-            <stop offset={0} stopColor="#fff" stopOpacity={0} />
-            <stop offset={fade} stopColor="#fff" />
-            <stop offset={1 - fade} stopColor="#fff" />
-            <stop offset={1} stopColor="#fff" stopOpacity={0} />
-          </linearGradient>
-          <mask id={streetFadeId(id)} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" {...box}>
-            <rect {...box} fill={`url(#${streetFadeId(id)}-verlauf)`} />
-          </mask>
-        </g>
-      ))}
-    </defs>
-  )
-}
 
 const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id: BuildingId) => void) => ({
   d: shape.d,
@@ -313,22 +275,23 @@ const outdoorShapeProps = (shape: (typeof outdoorShapes)[number], onSelect: (id:
 })
 
 // Clickable outdoor areas below the buildings, plus the stairs' steps, the school fence and its gates. All fills are
-// opaque (see OUTDOOR_STYLE), so the order alone decides what lies on top: streets, the paths' joint edge, the paths,
-// the areas, steps, fence and gates. The roofs (renderFootprints) cover all of it under the buildings.
-export function renderOutdoorAreas({ onSelect }: OutdoorArgs) {
+// opaque (see OUTDOOR_STYLE), so the order alone decides what lies on top: streets, the paths' joint edge, the paths on
+// the ground of the school, the areas, steps, fence and gates. The roofs (renderFootprints) cover all of it under the
+// buildings.
+export function renderOutdoorAreas({ onSelect, basemap }: OutdoorArgs) {
   return (
     <g>
-      <StreetFadeDefs />
+      {/* over the background map only something to click: the streets are the map's own, so they run on without a break
+          past the plan (two drawings of the same street never quite matched) */}
       {outdoorStreets.map((shape) => (
         <path
           key={shape.id}
           {...outdoorShapeProps(shape, onSelect)}
-          mask={streetFades.some((f) => f.id === shape.id) ? `url(#${streetFadeId(shape.id)})` : undefined}
           className={cn(
             "cursor-pointer outline-none transition-colors duration-200",
-            OUTDOOR_STYLE.fill.strasse,
-            OUTDOOR_STYLE.edge,
-            OUTDOOR_STYLE.hover
+            basemap
+              ? ["fill-transparent", OUTDOOR_STYLE.pathHover]
+              : [OUTDOOR_STYLE.fill.strasse, OUTDOOR_STYLE.edge, OUTDOOR_STYLE.hover]
           )}
           style={{ strokeWidth: OUTDOOR_STYLE.edgeWidth }}
         />
@@ -336,10 +299,13 @@ export function renderOutdoorAreas({ onSelect }: OutdoorArgs) {
       {/* all paths as one surface: a twice as wide edge first, its inner half disappears under the path fills */}
       <g className={cn("pointer-events-none fill-none", OUTDOOR_STYLE.pathEdge)} style={{ strokeWidth: 2 * OUTDOOR_STYLE.edgeWidth }} aria-hidden="true">
         {outdoorPaths.map((shape) => (
-          <path key={shape.id} d={shape.d} />
+          <path key={shape.id} d={shape.sides ?? shape.d} />
         ))}
       </g>
       <g className={cn("pointer-events-none", OUTDOOR_STYLE.pathFill)} aria-hidden="true">
+        {/* the ground inside the fence: paved wherever no other area lies (aerial photo), and it keeps the background map
+            from showing through between the areas */}
+        <path d={fenceShape.d} />
         {outdoorPaths.map((shape) => (
           <path key={shape.id} d={shape.d} />
         ))}
@@ -398,7 +364,12 @@ type OutdoorLabelArgs = {
   rotation: number
   // map units per screen pixel at the current zoom
   unitsPerPx: number
+  // the background map lies under the plan and names the streets, too
+  basemap: boolean
 }
+
+// a street name is repeated along the street only with this many text lengths from one name to the next
+const STREET_LABEL_GAP = 3
 
 // greedy choice of street labels in one pass: a label is kept when it is far enough from every kept label before it
 const keptStreetLabels = (labels: [number, number][], room: number): boolean[] => {
@@ -429,15 +400,15 @@ function renderSign(key: string, kind: OutdoorSign, [x, y]: [number, number], ro
 
 // Names of streets and areas plus parking and fire-brigade signs – constant size on screen, always upright.
 // Their size comes from the CSS variable (follows every zoom step); unitsPerPx only decides which labels fit.
-export function renderOutdoorLabels({ rotation, unitsPerPx: u }: OutdoorLabelArgs) {
+export function renderOutdoorLabels({ rotation, unitsPerPx: u, basemap }: OutdoorLabelArgs) {
   if (!(u > 0) || !Number.isFinite(u)) return null
   return (
     <g className="pointer-events-none select-none" aria-hidden="true">
       {outdoorShapes.flatMap((shape) => {
-        // a repeat of a street name needs room for the text plus a gap to every name shown before it
         const streetSize = OUTDOOR_STYLE.streetLabelPx * u
-        const kept = shape.kind === "strasse" ? keptStreetLabels(shape.labels, shape.label.length * streetSize * 0.6 * 1.6) : []
-        return shape.labels.map(([x, y], i) => {
+        const labels = basemap && shape.overMap ? (1 / u >= shape.overMap.from ? shape.overMap.labels : []) : shape.labels
+        const kept = shape.kind === "strasse" ? keptStreetLabels(labels, shape.label.length * streetSize * 0.6 * STREET_LABEL_GAP) : []
+        return labels.map(([x, y], i) => {
           const key = `${shape.id}-${i}`
           if (shape.kind === "parkplatz") return renderSign(key, "parkplatz", [x, y], rotation)
           if (shape.kind === "strasse") {
