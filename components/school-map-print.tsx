@@ -283,8 +283,9 @@ export function SchoolMapPrint({ floor }: { floor: Floor }) {
       </div>
       <h1 className="sr-only">Schulplan zum Drucken: {floorLabels[floor]}</h1>
       <div className="flex flex-col gap-8 print:block">
+        {/* key with the level: otherwise a sheet of the same scale would not hide the small names of the new level */}
         {sheets.map((s) => (
-          <SheetPage key={s.key} sheet={s} floor={floor} />
+          <SheetPage key={`${floor}-${s.key}`} sheet={s} floor={floor} />
         ))}
       </div>
     </main>
