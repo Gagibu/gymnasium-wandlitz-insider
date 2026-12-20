@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 // Rauchtests für /schulplan: Seite lädt ohne Fehler, Suche, Routen in der Schule und nach Wandlitz, Tastatur,
 // Infobildschirm, breites Layout. Jeder Test sammelt Skriptfehler und Serverfehler (5xx) und schlägt dann fehl.
@@ -22,6 +22,20 @@ const map = (page: Page) => page.getByRole("region", { name: "Schulplan" })
 const mapLayer = (page: Page) => page.locator('svg[aria-label="Interaktiver Schulplan"]').locator("xpath=..")
 const stepBar = (page: Page) => page.getByRole("group", { name: "Route Schritt für Schritt" })
 
+/** Tippt einen Suchtext mit echten Tasten ein und wählt den ersten passenden Treffer. `fill` geht nicht: Im installierten
+ *  Firefox setzt es den Wert per Skript, React bemerkt das nicht und leert das Feld wieder. */
+async function pick(field: Locator, text: string, name: RegExp) {
+  const option = field.page().getByRole("option", { name }).first()
+  // the first keys can come before the page is hydrated (dev server under load): type again until the list opens
+  await expect(async () => {
+    await field.click()
+    await field.press("ControlOrMeta+a")
+    await field.pressSequentially(text)
+    await expect(option).toBeVisible({ timeout: 10_000 })
+  }).toPass({ timeout: 45_000 })
+  await option.click()
+}
+
 /** Länge der angezeigten Route in Metern (aus „Route folgen · … · 942 m“). */
 async function routeMetres(page: Page): Promise<number> {
   const button = stepBar(page).getByRole("button", { name: /Route folgen/ })
@@ -44,11 +58,7 @@ test("Seite lädt mit Karte, Ebenen und Suche", async ({ page }) => {
 
 test("Suche findet die Aula und zeigt sie an", async ({ page }) => {
   await page.goto("/schulplan")
-  const search = page.getByRole("combobox", { name: /Schulplan und Orte/ })
-  await search.fill("aula")
-  const option = page.getByRole("option", { name: /Aula/ }).first()
-  await expect(option).toBeVisible()
-  await option.click()
+  await pick(page.getByRole("combobox", { name: /Schulplan und Orte/ }), "aula", /Aula/)
   await expect(page.getByRole("heading", { name: /Aula/ }).first()).toBeVisible()
 })
 
@@ -66,11 +76,7 @@ test("Route in der Schule aus dem Link", async ({ page }) => {
 
 test("Route von der Informatik zum Bahnhof Wandlitz", async ({ page }) => {
   await page.goto("/schulplan?von=h1-og-informatik")
-  const to = page.getByRole("combobox", { name: /^Nach:/ })
-  await to.fill("bahnhof wandlitz")
-  const option = page.getByRole("option", { name: /Bahnhof Wandlitz(?!see)/ }).first()
-  await expect(option).toBeVisible()
-  await option.click()
+  await pick(page.getByRole("combobox", { name: /^Nach:/ }), "bahnhof wandlitz", /Bahnhof Wandlitz(?!see)/)
   const metres = await routeMetres(page)
   expect(metres).toBeGreaterThan(800)
   expect(metres).toBeLessThan(1100)
@@ -100,9 +106,7 @@ test("Karte per Tastatur zoomen und verschieben", async ({ page }) => {
 test("Infobildschirm zeigt den Standort und plant von dort", async ({ page }) => {
   await page.goto("/schulplan?kiosk=1")
   await expect(page.getByText("Sie sind hier")).toBeVisible()
-  const search = page.getByRole("combobox", { name: /Schulplan und Orte/ })
-  await search.fill("aula")
-  await page.getByRole("option", { name: /Aula/ }).first().click()
+  await pick(page.getByRole("combobox", { name: /Schulplan und Orte/ }), "aula", /Aula/)
   await page.getByRole("button", { name: /Route hierher/ }).click()
   const metres = await routeMetres(page)
   expect(metres).toBeGreaterThan(5)

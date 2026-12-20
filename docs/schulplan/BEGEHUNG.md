@@ -92,11 +92,8 @@ kann man auch selbst ändern, siehe [RAEUME-AENDERN.md](RAEUME-AENDERN.md).
 
 - [ ] Sind Tore außerhalb der Schulzeit geschlossen? Welche? (Dann bräuchte die Route eine Uhrzeit.)
 - [ ] Tor am Langen Grund im Nordosten: Ist die Einfahrt zum Wirtschaftshof etwa 7,4 m breit?
-- [ ] Südliches Tor an der Prenzlauer Chaussee (bei den Fahrradständern): Ist es nur für Fußgänger, und fahren Autos durch
-  das Tor am Ende der Sprintbahn auf den Parkplatz? (ja)
-- [ ] Steht dieses südliche Tor auf einer Linie mit dem Zaun oder etwa 2,5 m weiter innen? (auf einer Linie)
-- [ ] Nördliches Tor an der Prenzlauer Chaussee (an Haus 5): Fährt die Feuerwehr wirklich hier nach Hof 3? Das Pflaster ist
-  im Luftbild nur rund 2,6 m breit. (ja)
+- [ ] Südliches Tor an der Prenzlauer Chaussee (bei den Fahrradständern): Steht es auf einer Linie mit dem Zaun oder etwa
+  2,5 m weiter innen? (auf einer Linie)
 - [ ] Wo genau verläuft der Zaun zwischen Wirtschaftshof und Schulgelände? Stimmen die Lage der Tore, der Wege und des
   Müllplatzes? (aus dem Luftbild; der Zaun außen liegt auf der Grundstücksgrenze)
 - [ ] Gehwege ohne Namen tragen auf der Karte den Namen der Straße daneben. Stimmt die Zuordnung?

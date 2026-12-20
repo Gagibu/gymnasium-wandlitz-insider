@@ -53,7 +53,7 @@ const EXCEPTIONS: Exception[] = [
   { code: "F", ids: ["weg-hof1-prenzlauer", "schulhof"], near: [101.8, 72.5], reason: "Wegende unter dem Schulhof" },
   { code: "F", ids: ["weg-fahrrad-wirtschaftshof", "wirtschaftshof"], near: [102.4, -11.7], reason: "Wegende im Wirtschaftshof" },
   { code: "F", ids: ["weg-parkplatz-sporthalle", "parkplatz-nw"], near: [12.4, 16.8], reason: "der Weg beginnt im Parkplatz (Anschluss am Tor)" },
-  { code: "F", ids: ["zufahrt-feuerwehr", "innenhof"], near: [131.4, 60.5], reason: "die Feuerwehrzufahrt endet in Hof 3" },
+  { code: "F", ids: ["zufahrt-feuerwehr", "innenhof"], near: [131.4, 60.5], reason: "der Weg vom nördlichen Tor endet in Hof 3" },
 ]
 
 // ---------- raster masks ----------

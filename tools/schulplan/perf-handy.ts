@@ -7,14 +7,16 @@
 // 6 ≈ altes Handy – wie Lighthouse) und spielt echte Pinch- und Wischgesten im Vollbild ab. Gemessen: Ladezeit bis
 // zur gezeichneten Karte, blockierte Zeit (lange Aufgaben über 50 ms) beim Laden, und je Geste die Bildabstände:
 // Median, Anteil der Bilder über 50 ms (sichtbares Ruckeln), längstes Bild, blockierte Zeit inkl. Nachzeichnen.
-// Unter Windows nimmt das Skript Microsoft Edge (PW_CHANNEL wie in playwright.config.ts). Die Gesten sind echte
+// Das Skript braucht einen Chromium-Browser (CPU-Bremse und Touch über CDP, das kann Firefox nicht): PW_EXECUTABLE oder
+// PW_CHANNEL wie in playwright.config.ts, unter Windows sonst Microsoft Edge. Die Gesten sind echte
 // Touch-Ereignisse (CDP Input.dispatchTouchEvent, ein Schritt je 16 ms); die fertigen CDP-Gesten
 // (Input.synthesize…Gesture) blieben im Headless-Browser hängen. Jede Geste hat eine Zeitgrenze.
 import { chromium, devices, type CDPSession, type Page } from "@playwright/test"
 
 const url = process.argv[2] ?? "http://localhost:3001/schulplan"
 const rates = (process.argv[3] ?? "1,4,6").split(",").map(Number)
-const channel = process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "")
+const executablePath = process.env.PW_EXECUTABLE || undefined
+const channel = executablePath ? "" : (process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : ""))
 
 interface Stats {
   frames: number
@@ -93,7 +95,7 @@ async function touchMove(cdp: CDPSession, from: Point[], to: Point[], steps = 20
 }
 
 async function measure(rate: number) {
-  const browser = await chromium.launch({ channel: channel || undefined })
+  const browser = await chromium.launch({ channel: channel || undefined, executablePath })
   const context = await browser.newContext({ ...devices["Pixel 7"], locale: "de-DE", serviceWorkers: "block" })
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)

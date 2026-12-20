@@ -165,7 +165,11 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `perf-handy.ts [URL] [Faktoren]` – misst am Produktions-Build (`npx next build && npx next start -p 3001`), wie
   flüssig die Karte im Handy-Format (Pixel 7, Touch) mit gebremster CPU läuft: Ladezeit, blockierte Zeit und je Geste
   (Pinch, Wischen) die Bildabstände. Die Gesten sind echte Touch-Ereignisse; die fertigen CDP-Gesten blieben im
-  Headless-Browser hängen.
+  Headless-Browser hängen. Braucht einen Chromium-Browser (Firefox kann die CPU nicht bremsen).
+- `npm run test:e2e` – Browser-Tests (`tests/e2e/schulplan.spec.ts`, Einstellungen in `playwright.config.ts`). Unter Windows
+  laufen sie seit 19.12.2026 im installierten Firefox. Firefox kann kein Handy nachahmen, „handy“ prüft dort nur das
+  schmale Layout. Nach größeren Änderungen deshalb ein zweiter Durchlauf in Chromium, mit Touch und mobiler Seite:
+  `PW_CHANNEL=chrome` oder `PW_EXECUTABLE=<Programmdatei>`.
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -185,6 +189,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   seit 09.12.2026 nur in Produktion; im Dev-Modus meldet die Seite ihn ab und löscht seine Caches selbst.
 - Nach Code-Änderungen `npx eslint` auf die geänderten Dateien (Konfiguration `eslint.config.mjs`, seit 09.12.2026).
 - Unsicheres (Fensterzahl, nicht fotografierte Bereiche, angenommene Türen) im Protokoll vermerken.
+- Außenflächen mit wenigen geraden Kanten und rechten Winkeln zeichnen, in der Achse des Gebäudes oder der Straße daneben.
+  Das Luftbild gibt nur Lage und Größe vor; Pflasterkanten nicht Punkt für Punkt nachzeichnen (Nutzer, 19.12.2026).
 - Nach jeder Änderung an Plänen, Umrissen oder Außenanlagen `npm run check:schulplan` laufen lassen; neue Befunde
   beheben oder – nur wenn gewollt – mit Begründung in `EXCEPTIONS` eintragen.
 - Namen, Nummern, Nutzung und Infotexte der Räume stehen in `lib/school-map/raeume.json` (seit 17.12.2026). Ein neuer
@@ -1125,6 +1131,17 @@ Ablauf jeder Sitzung:
     drei Pixeldichten gesucht: keine. Gesten kosten gleich viel Rechenzeit.
   - **Quellen:** Die LGB (Luftbild, Liegenschaftskarte) steht jetzt mit Lizenz beim Stand der Karte und auf den
     Druckseiten.
+- 19.12.2026, später Abend (Antworten des Nutzers zu den Toren, Wunsch zu den Parkplätzen, Tests in Firefox):
+  - **Parkplätze gerade:** Seit der Überarbeitung vom selben Tag folgten ihre Ränder dem Pflaster im Luftbild Punkt für
+    Punkt und sahen „krüppelig“ aus. Jetzt haben alle drei gerade Kanten und rechte Winkel: an der Sporthalle in der
+    Achse des Langen Grunds (−14,1°), an der Prenzlauer Chaussee und auf dem Wirtschaftshof in der Achse der Feldschule
+    (−39,3°). Die Fahrspur zum Tor läuft parallel zur Sprintbahn. Schmale Beete zwischen den Stellplätzen sind
+    weggelassen. Der Rand des Wirtschaftshofs, der Müllplatz und die Grünflächen daneben sind angepasst.
+  - **Tore:** Das Tor am Ende der Sprintbahn steht jetzt als Hauptzufahrt für Autos in den Texten (gezeichnet war es so).
+  - **Feuerwehr:** Ob sie durch das nördliche Tor fährt, sagt der Plan nicht mehr. Der Weg dort heißt „Weg vom nördlichen
+    Tor zu Hof 3“ (Kennung `zufahrt-feuerwehr` unverändert), Hof 3 bleibt Feuerwehrstellplatz.
+  - **Browser-Tests** laufen unter Windows jetzt im installierten Firefox statt in Edge, dessen Programmdatei auf dem
+    Entwicklungsrechner fehlt. Sie tippen Suchtexte mit echten Tasten ein, weil `fill` dort das Feld leer lässt.
 
 ## 11. Offene Fragen
 
@@ -1192,12 +1209,8 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
   zum Kiosk (aus der Übersicht nicht sicher, darum nicht eingetragen)?
 - **Außenanlagen:** Tore, Wege und Müllplatz nach dem Luftbild, der Zaun seit 19.12.2026 auf der Grundstücksgrenze; die
   Grenze zwischen Wirtschaftshof und Schulgelände (Zaun) bitte vor Ort prüfen.
-- **Tore an der Prenzlauer Chaussee (19.12.2026):**
-  - Ist das südliche Tor nur für Fußgänger? Im Luftbild führt von dort nur ein rund 3 m breiter Weg zum Parkplatz; Autos
-    fahren offenbar durch das Tor am Ende der Sprintbahn (so gezeichnet).
-  - Im Luftbild steht das südliche Tor rund 2,5 m weiter innen als der Zaun. Stimmt das, und läuft der Zaun dort nach
-    innen?
-  - Nördliches Tor: Das Pflaster ist im Luftbild nur rund 2,6 m breit. Fährt die Feuerwehr wirklich hier nach Hof 3?
+- **Südliches Tor an der Prenzlauer Chaussee (19.12.2026):** Im Luftbild steht es rund 2,5 m weiter innen als der Zaun.
+  Stimmt das, und läuft der Zaun dort nach innen?
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
 - **Pflaster ohne Namen:** Die Fläche zwischen Hof 2, Feldschule und Beachvolleyballfeld ist als Pflaster gezeichnet, aber
   nicht anklickbar. Gehört sie zu Hof 2 oder ist sie ein eigener Platz?
@@ -1223,6 +1236,12 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
     im UG nicht stufenlos. (Im Verbindungsgang Haus 5 EG gibt es keinen Höhenversatz, siehe Protokoll 13.12.2026.)
   - Angenommen offen (seit 14, sonst liefen Routen außen herum): Haus 2 UG Windfang ↔ Treppenhaus. Ist dort eine Tür,
     die verschlossen ist? (Haus 5 Flur ↔ Verbindungsgang ist nach allen Plänen offen.)
+
+### Geklärt (Antworten des Nutzers vom 19.12.2026)
+- Tor am Ende der Sprintbahn: „hauptsächlich zufahrt für autos“. Das südliche Tor bei den Fahrradständern bleibt als
+  Eingang zu Fuß gezeichnet.
+- Feuerwehr durch das nördliche Tor zu Hof 3: „jaein, das ist kompliziert, erstmal weglassen“. Der Plan sagt dazu nichts;
+  erst wieder ansprechen, wenn der Nutzer darauf zurückkommt.
 
 ### Geklärt am Luftbild (19.12.2026)
 - Streifen zwischen Sprintbahn und Parkplatz Süd: eine Hecke, davor an der Bahn ein schmaler Pflasterstreifen.
