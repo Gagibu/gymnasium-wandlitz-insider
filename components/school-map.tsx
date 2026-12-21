@@ -90,6 +90,9 @@ const MAP_BUTTON_FACE = cn(
 const NORTH_TOLERANCE = 0.6
 // a zoom or pan gesture counts as finished after this pause (ms); only then React renders the new view
 const VIEW_SETTLE_MS = 150
+// after this pause (ms) the browser draws the resting plan again, now sharply. Firefox treats a layer as moving for up to
+// 400 ms and would draw it coarsely before (150 ms was too early, 300 ms worked)
+const REDRAW_REST_MS = 500
 // keyboard zoom: factor per key press and length of its short animation (ms)
 const KEY_ZOOM_FACTOR = 1.5
 const KEY_ZOOM_MS = 180
@@ -472,10 +475,37 @@ export function SchoolMap() {
     }
   }, [getUnit])
 
+  // `will-change: transform` hält Bewegungen flüssig, macht den ruhenden Plan aber unscharf: Chrome vergrößert nach dem
+  // Zoomen nur das alte Bild. Ruht die Karte, fällt der Hinweis darum für ein Bild weg, das zeichnet neu. Dann kommt er
+  // wieder, sonst stockt auf langsamen Geräten der Anfang jeder Bewegung (perf-handy.ts, 20.12.2026). Firefox zeichnet
+  // mit dem Hinweis immer gröber, dort bleibt er in Ruhe weg.
+  const movedViewRef = useRef<MapView>(DEFAULT_VIEW)
+  const drawnZoomRef = useRef(DEFAULT_VIEW.zoom)
+  const restTimerRef = useRef<number | undefined>(undefined)
+  const moveLayer = useCallback((layer: HTMLDivElement, v: MapView) => {
+    layer.style.transform = `translate(${v.pan.x}px, ${v.pan.y}px) rotate(${v.rotation}deg) scale(${v.zoom})`
+    if (movedViewRef.current === v) return
+    movedViewRef.current = v
+    layer.style.willChange = "transform"
+    window.clearTimeout(restTimerRef.current)
+    restTimerRef.current = window.setTimeout(() => {
+      const firefox = navigator.userAgent.includes("Firefox/")
+      if (!firefox && drawnZoomRef.current === v.zoom) return
+      drawnZoomRef.current = v.zoom
+      layer.style.willChange = "auto"
+      if (firefox) return
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          layer.style.willChange = "transform"
+        })
+      )
+    }, REDRAW_REST_MS)
+  }, [])
+  useEffect(() => () => window.clearTimeout(restTimerRef.current), [])
+
   const applyView = useCallback(
     (v: MapView) => {
-      const layer = layerRef.current
-      if (layer) layer.style.transform = `translate(${v.pan.x}px, ${v.pan.y}px) rotate(${v.rotation}deg) scale(${v.zoom})`
+      if (layerRef.current) moveLayer(layerRef.current, v)
       const tileGeometry = tileLayerRef.current && getTileGeometry()
       if (tileGeometry) tileLayerRef.current?.setView(v, tileGeometry)
       // Strichstärke der Gebäude in Stufen von 2^(1/4): höchstens ±9 % daneben fällt bei 1–2 px nicht auf, erspart dem
@@ -489,7 +519,7 @@ export function SchoolMap() {
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       markersRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
-    [getUnit, getTileGeometry]
+    [getUnit, getTileGeometry, moveLayer]
   )
 
   useEffect(() => {

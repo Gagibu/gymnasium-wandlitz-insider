@@ -103,6 +103,26 @@ test("Karte per Tastatur zoomen und verschieben", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Ebene 2", exact: true })).toHaveAttribute("aria-pressed", "true")
 })
 
+test("Nach dem Zoomen wird der Plan neu gezeichnet", async ({ page }) => {
+  await page.goto("/schulplan")
+  await expect(map(page)).toBeVisible()
+  // while the hint `will-change: transform` stays on, Chrome only enlarges the old picture and Firefox draws coarser: once
+  // the map rests, the hint must go (a screenshot cannot show the blur, taking one can redraw the page)
+  await mapLayer(page).evaluate((el) => {
+    const layer = el as HTMLElement
+    const hints: string[] = []
+    new MutationObserver(() => {
+      if (hints.at(-1) !== layer.style.willChange) hints.push(layer.style.willChange)
+      layer.dataset.hints = hints.join(" ")
+    }).observe(layer, { attributes: true, attributeFilter: ["style"] })
+  })
+  await expect(async () => {
+    await map(page).focus()
+    await page.keyboard.press("+")
+    await expect(mapLayer(page)).toHaveAttribute("data-hints", /\btransform auto\b/, { timeout: 2000 })
+  }).toPass({ timeout: 20000 })
+})
+
 test("Infobildschirm zeigt den Standort und plant von dort", async ({ page }) => {
   await page.goto("/schulplan?kiosk=1")
   await expect(page.getByText("Sie sind hier")).toBeVisible()

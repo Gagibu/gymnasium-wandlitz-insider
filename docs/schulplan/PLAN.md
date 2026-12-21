@@ -169,7 +169,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `npm run test:e2e` – Browser-Tests (`tests/e2e/schulplan.spec.ts`, Einstellungen in `playwright.config.ts`). Unter Windows
   laufen sie seit 19.12.2026 im installierten Firefox. Firefox kann kein Handy nachahmen, „handy“ prüft dort nur das
   schmale Layout. Nach größeren Änderungen deshalb ein zweiter Durchlauf in Chromium, mit Touch und mobiler Seite:
-  `PW_CHANNEL=chrome` oder `PW_EXECUTABLE=<Programmdatei>`.
+  `PW_CHANNEL=chrome` oder `PW_EXECUTABLE=<Programmdatei>`. Bei wenig freiem Arbeitsspeicher laufen die Tests am Dev-Server
+  in Zeitüberschreitungen; dann am Produktions-Build testen (`npx next start -p 3001`, dazu `PW_PORT=3001`).
 - Kontrolle der Darstellung im Browser-Panel (Etage wählen, auf 2–5 zoomen, Räume anklicken).
 - Ablauf je Gebäude: Umriss des Gebäudes in lokalen Metern bestimmen (`data.ts`-Umriss in den Frame
   umrechnen) → Foto rastern → Wand-/Türpositionen ablesen → über Anker in Meter umrechnen → Grundriss-
@@ -183,8 +184,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - **Committen und pushen ist erlaubt** (Freigabe des Nutzers vom 06.12.2026 für die Arbeit an diesem
   Projekt): nach jedem abgeschlossenen Meilenstein und am Ende jeder Sitzung committen und auf den Branch
   `feldschule-putzmittelraum-fix` (PR #28) pushen. Nur gezielt die Projektdateien stagen (nie
-  `tsconfig.tsbuildinfo`, keine Fotos, keine Geheimnisse). Commit-Nachricht endet mit
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Nicht force-pushen, nicht mergen.
+  `tsconfig.tsbuildinfo`, keine Fotos, keine Geheimnisse). Commit-Nachricht endet mit der Zeile
+  `Co-Authored-By: Claude …`, die die Sitzung vorgibt. Nicht force-pushen, nicht mergen.
 - Dev-Server über das Browser-Panel (`preview_start` mit Name `dev`), Seite `/schulplan`. Der Service Worker läuft
   seit 09.12.2026 nur in Produktion; im Dev-Modus meldet die Seite ihn ab und löscht seine Caches selbst.
 - Nach Code-Änderungen `npx eslint` auf die geänderten Dateien (Konfiguration `eslint.config.mjs`, seit 09.12.2026).
@@ -821,7 +822,7 @@ Ablauf jeder Sitzung:
     Trackpad-Pinch (Mausrad mit Strg) zoomt passend, ein Schritt höchstens Faktor e^0,5; Safaris Pinch-Gesten
     (`gesturestart/-change/-end`) zoomen die Karte statt der Seite; Fehlergrenze um die Karte
     (`components/school-map-boundary.tsx`); Fehler beim Rechnen der Route werden zur Meldung. Bei Zoom 5 ist die Schrift
-    in Chrome trotz `will-change: transform` scharf (geprüft).
+    in Chrome trotz `will-change: transform` scharf (geprüft; am 20.12.2026 widerlegt und behoben).
   - Danach aus 13.5: Knopf „Teilen“ in der Routenleiste; Suche mit Synonymen („Klo“ → WC, „Fahrstuhl“ → Aufzug,
     „Direktor“ → Schulleitung …), Tippfehler-Toleranz und besserer Reihenfolge (Gebäude „Sporthalle“ vor den Flächen
     „… an der Sporthalle“, Brandmelder hinten).
@@ -1142,6 +1143,29 @@ Ablauf jeder Sitzung:
     Tor zu Hof 3“ (Kennung `zufahrt-feuerwehr` unverändert), Hof 3 bleibt Feuerwehrstellplatz.
   - **Browser-Tests** laufen unter Windows jetzt im installierten Firefox statt in Edge, dessen Programmdatei auf dem
     Entwicklungsrechner fehlt. Sie tippen Suchtexte mit echten Tasten ein, weil `fill` dort das Feld leer lässt.
+- 20. und 21.12.2026 (Übergänge in Firefox geprüft, dabei eine Unschärfe in allen Browsern gefunden und behoben):
+  - **Übergänge in Firefox:** Zehn Stellen rund um das Gelände in Firefox und Chromium nebeneinander verglichen: keine
+    Lücke, kein Versatz. Haarlinien an den Kachelgrenzen im fertig gezeichneten Fenster bei 14 Zoomstufen gesucht:
+    keine. Nur in Bildschirmfotos über Playwright weicht in Firefox etwa jede zehnte Probe um 2–3 von 255 Stufen ab,
+    das ist nicht zu sehen.
+  - **Plan nach dem Zoomen unscharf (behoben):** Ursache war `will-change: transform` an der Planebene. Chromium 159
+    vergrößert die Ebene damit nur, statt sie neu zu zeichnen, Firefox 162 zeichnet sie gröber. In Ruhe blieben Wände
+    und Linien weich: in Chrome je nach Stelle bei 50–98 % der möglichen Kantenschärfe (PC und Handy-Format), in Firefox
+    weit hineingezoomt bei 76–89 %. Jetzt zeichnet der Browser den Plan neu, sobald die Karte eine halbe Sekunde ruht
+    (`moveLayer` in `school-map.tsx`): Der Hinweis fällt weg, in Chrome nur für ein Bild, in Firefox bis zur nächsten
+    Bewegung. Danach überall 100 %, nur die gedrehte Karte in Chrome 84–88 %; das ist selbst dreifach vergrößert kaum
+    zu sehen.
+  - **Eine halbe Sekunde**, weil Firefox eine Ebene nach der letzten Änderung noch kurz für bewegt hält: Nach 150 ms
+    zeichnete es wieder grob, ab 300 ms genau.
+  - **Geschwindigkeit:** Bliebe der Hinweis auch in Chrome in Ruhe weg, stockte der Anfang jedes Wischens
+    (`perf-handy.ts`, CPU ×4 und ×6, je drei Läufe: im Mittel 11 statt 2 Bilder über 50 ms). Deshalb kommt er dort gleich
+    wieder, der Unterschied beim Wischen liegt dann im Rauschen. Das Neuzeichnen nach dem Zoomen kostet auf einem sehr
+    langsamen Handy etwas (CPU ×6, alt und neu abwechselnd in einer Sitzung, Bilder über 50 ms: Hineinzoomen 16 → 21,
+    Herauszoomen 13 → 18). Ziehen in Firefox ist so flüssig wie vorher.
+  - **Warum es nicht auffiel:** Die Prüfung vom 10.12. („bei Zoom 5 scharf“) lief über ein Bildschirmfoto, und das lässt
+    die Seite oft selbst neu zeichnen. Schärfe deshalb am Bildstrom messen (Chromium: CDP `Page.startScreencast`) oder am
+    fertigen Fenster (Firefox: `drawWindow` mit `DRAWWINDOW_USE_WIDGET_LAYERS`), und immer gegen ein Bild, das erst nach
+    einer Pause neu gezeichnet wurde. Ein Browser-Test prüft jetzt, dass der Hinweis nach dem Zoomen wegfällt.
 
 ## 11. Offene Fragen
 
@@ -1519,11 +1543,10 @@ Bewertung: **hoch** = großer Nutzen bei kleinem Aufwand, **mittel**, **Idee** =
 
 **Stabilität**
 1. **Erst rendern, wenn die Ansicht ruht** (✓ seit M19b): genau das empfiehlt Felt für große Karten [7].
-2. **Unschärfe durch `will-change: transform`** (geprüft, kein Handlungsbedarf): Chrome rastert Ebenen mit
-   `will-change` beim Skalieren nicht neu, Inhalt kann unscharf werden; Abhilfe wäre `will-change` nur während der
-   Geste [8]. Bei Zoom 5 war die Schrift in Chrome scharf (nach der Ruhepause rendert React neu). Firefox kann nach
-   Transformationen in „niedriger Qualität“ hängen bleiben [9] – ✓ in Firefox 162 geprüft (U5): nach dem Zoomen
-   scharf.
+2. **Unschärfe durch `will-change: transform`** (✓ 21.12.2026): Chrome rastert Ebenen mit `will-change` beim Skalieren
+   nicht neu, Inhalt kann unscharf werden; Abhilfe wäre `will-change` nur während der Geste [8]. Firefox kann nach
+   Transformationen in „niedriger Qualität“ hängen bleiben [9]. Beides traf zu, die ersten Prüfungen (10.12., „scharf“)
+   waren falsch. Jetzt wird der ruhende Plan neu gezeichnet, siehe Protokoll vom 20. und 21.12.2026.
 3. **Mausrad-Einheiten** (✓ d48b2f6): Firefox liefert beim Mausrad teils Zeilen statt Pixel, Trackpad-Pinch kommt als
    Mausrad mit Strg [10][11]; jetzt umgerechnet und begrenzt.
 4. **Safari-Pinch** (✓ d48b2f6): Safari meldet Trackpad-Pinch als eigene Gesten und zoomt sonst die Seite [12]; jetzt
