@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { floorLabels } from "@/lib/school-map/constants"
 import { buildingName, buildingsById } from "@/lib/school-map/data"
 import { planRoomsOf } from "@/lib/school-map/plan"
-import type { BuildingData, BuildingId, Floor, FloorDetails } from "@/lib/school-map/types"
+import type { BuildingData, BuildingId, Floor, FloorDetails, OutdoorGround } from "@/lib/school-map/types"
 
 // Details of the selected building, room or outdoor area – shared by the card below the map and the bottom sheet
 // of the fullscreen map. Rooms show floor, building and room number before their description; buildings list their
@@ -15,9 +15,19 @@ import type { BuildingData, BuildingId, Floor, FloorDetails } from "@/lib/school
  *  shown level ("Haus 2 – Ebene 1"). */
 export const selectionTitle = (building: BuildingData, floor: Floor) => building.planRoom?.name ?? buildingName(building, floor)
 
+// the school stands on a slope: the level an outdoor area lies on
+const OUTDOOR_LEVEL: Record<OutdoorGround, string> = {
+  1: `Außenbereich · Höhe von ${floorLabels[1]}`,
+  2: `Außenbereich · Höhe von ${floorLabels[2]}`,
+  hang: `Außenbereich · zwischen ${floorLabels[1]} und ${floorLabels[2].replace(/^\D+/, "")}`,
+}
+/** Level shown with the selection; for outdoor areas the height they lie on. */
+export const levelText = (building: BuildingData, floor: Floor) =>
+  building.style !== "outdoor" ? floorLabels[floor] : building.ground ? OUTDOOR_LEVEL[building.ground] : "Außenbereich"
+
 /** Short line under the heading. */
 export function selectionSubtitle(building: BuildingData, floor: Floor, details: FloorDetails) {
-  if (building.style === "outdoor") return "Außenbereich"
+  if (building.style === "outdoor") return levelText(building, floor)
   const room = building.planRoom
   if (room) return [room.number ? `Raum ${room.number}` : null, room.building, floorLabels[floor]].filter(Boolean).join(" · ")
   const count = planRoomsOf(building.id, floor).length || details.rooms.length
@@ -45,7 +55,7 @@ export function SelectionDetails({ building, floor, details, onSelect, badge = f
       ) : (
         badge && (
           <span className="inline-flex rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-            {building.style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
+            {levelText(building, floor)}
           </span>
         )
       )}

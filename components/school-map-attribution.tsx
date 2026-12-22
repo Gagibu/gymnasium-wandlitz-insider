@@ -11,7 +11,7 @@ export function MapSources() {
   const { date, sources, survey } = MAP_STAND
   return (
     <>
-      Stand der Karte: {date}, nach {sources}. Luftbild und Liegenschaftskarte: {survey.owner},{" "}
+      Stand der Karte: {date}, nach {sources}. Luftbilder, Höhenmodell und Liegenschaftskarte: {survey.owner},{" "}
       <a href={survey.licence.href} target="_blank" rel="noreferrer" className={LINK}>
         {survey.licence.label}
       </a>{" "}

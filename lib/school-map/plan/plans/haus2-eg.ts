@@ -170,6 +170,8 @@ export const haus2Eg: FloorPlanShape = {
     // neben der Tür zum Verbindungsgang (Pläne 2026 und 2011). Im OG gibt es die Treppe laut Nutzer nicht mehr.
     { rect: [58.85, -16.53, 59.96, -15.35], up: "x" },
     { rect: [60.2, -19.04, 61.22, -16.6], up: "-y" },
+    // Außentreppe vom Notausgang der Aula, Antritt im Norden auf Hof 1 (Lauf und Podest wie in haus2-og.ts)
+    { rect: [17.6, -38.2, 18.6, -34.53], up: "-y" },
   ],
   walls: [
     // Brandabschnitte im Flur: Wandstummel auf beiden Seiten, dazwischen 1,4 m offen (alle Pläne; 2011 bei x 40,6 noch
@@ -206,9 +208,11 @@ export const haus2Eg: FloorPlanShape = {
     [[27.5, -41.99], [27.5, -43.14]],
   ],
   lines: [
-    [[22.24, -5.56], [20.39, -5.56], [20.39, -10.13], [22.24, -10.13]],
-    [[22.24, -5.79], [20.62, -5.79], [20.62, -9.9], [22.24, -9.9]],
-    [[22.24, -6.05], [20.98, -6.05], [20.98, -9.61], [22.24, -9.61]],
+    // Die Stufen rings um die Hofseite des Foyers (Pläne von 2011/2012) sind einem Podest mit Rampe gewichen, siehe
+    // rampe-foyer und treppe-foyer in outdoor.ts.
+    // Podest der Außentreppe der Aula (gleiche Lage wie im OG)
+    [[19.42, -40.01], [17.6, -40.01], [17.6, -38.2]],
+    [[18.6, -38.2], [18.6, -38.37], [19.42, -38.37]],
     // Treppenhaus Ost: Eckpodest und Lauflinie der L-Treppe
     [[59.96, -16.53], [60.2, -16.53], [60.2, -16.6]],
     [[59, -15.94], [60.71, -15.94], [60.71, -16.75]],

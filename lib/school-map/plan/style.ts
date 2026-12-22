@@ -44,36 +44,63 @@ export const planLod = (pxPerUnit: number): PlanLod =>
 // Die Flächen sind deckend: die Farbe zu x % mit dem Kartengrund (--map-bg) gemischt sieht genauso aus wie die Farbe mit
 // Deckkraft x über dem Grund, aber überlappende Flächen werden nicht dunkler – die spätere deckt die frühere einfach
 // ab. Dafür braucht es keine SVG-Masken und keine Gruppen-Deckkraft (beides kostet beim Zoomen viel Zeichenarbeit).
+// Die Schule liegt am Hang: Flächen auf der Höhe der gezeigten Ebene (`here`) haben die volle Farbe, Flächen ein Geschoss
+// höher oder tiefer (`away`) etwa die halbe – so sieht man, wohin man auf dieser Ebene hinausgehen kann. Die Klassen
+// stehen ausgeschrieben da, weil Tailwind nur vollständige Namen findet.
 export const OUTDOOR_STYLE = {
-  fill: {
-    strasse: "fill-[color-mix(in_srgb,var(--foreground)_13%,var(--map-bg))]",
-    parkplatz: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
-    hof: "fill-[color-mix(in_srgb,var(--color-amber-200)_8%,var(--map-bg))]",
-    gruen: "fill-[color-mix(in_srgb,var(--color-lime-400)_9%,var(--map-bg))]",
-    sport: "fill-[color-mix(in_srgb,var(--color-red-400)_22%,var(--map-bg))]",
-    sand: "fill-[color-mix(in_srgb,var(--color-amber-300)_30%,var(--map-bg))]",
-    fahrrad: "fill-[color-mix(in_srgb,var(--color-emerald-500)_16%,var(--map-bg))]",
-    treppe: "fill-[color-mix(in_srgb,var(--foreground)_10%,var(--map-bg))]",
-    // paths are drawn together as one surface with pathFill / pathEdge below; kept for completeness of the kinds
-    weg: "fill-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
-    wirtschaft: "fill-[color-mix(in_srgb,var(--color-orange-200)_7%,var(--map-bg))]",
-    muell: "fill-[color-mix(in_srgb,var(--color-zinc-400)_30%,var(--map-bg))]",
+  here: {
+    fill: {
+      strasse: "fill-[color-mix(in_srgb,var(--foreground)_13%,var(--map-bg))]",
+      parkplatz: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
+      hof: "fill-[color-mix(in_srgb,var(--color-amber-200)_8%,var(--map-bg))]",
+      gruen: "fill-[color-mix(in_srgb,var(--color-lime-400)_9%,var(--map-bg))]",
+      sport: "fill-[color-mix(in_srgb,var(--color-red-400)_22%,var(--map-bg))]",
+      sand: "fill-[color-mix(in_srgb,var(--color-amber-300)_30%,var(--map-bg))]",
+      fahrrad: "fill-[color-mix(in_srgb,var(--color-emerald-500)_16%,var(--map-bg))]",
+      treppe: "fill-[color-mix(in_srgb,var(--foreground)_10%,var(--map-bg))]",
+      weg: "fill-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
+      wirtschaft: "fill-[color-mix(in_srgb,var(--color-orange-200)_7%,var(--map-bg))]",
+      muell: "fill-[color-mix(in_srgb,var(--color-zinc-400)_30%,var(--map-bg))]",
+    },
+    edge: "stroke-foreground/15",
+    pathEdge: "stroke-[color-mix(in_srgb,var(--foreground)_15%,var(--map-bg))]",
+    // step lines of outdoor stairs, thin lines on a surface
+    steps: "stroke-foreground/40",
+    lines: "stroke-foreground/20",
   },
-  edge: "stroke-foreground/15",
+  away: {
+    fill: {
+      strasse: "fill-[color-mix(in_srgb,var(--foreground)_8%,var(--map-bg))]",
+      parkplatz: "fill-[color-mix(in_srgb,var(--foreground)_4%,var(--map-bg))]",
+      hof: "fill-[color-mix(in_srgb,var(--color-amber-200)_4%,var(--map-bg))]",
+      gruen: "fill-[color-mix(in_srgb,var(--color-lime-400)_4%,var(--map-bg))]",
+      sport: "fill-[color-mix(in_srgb,var(--color-red-400)_11%,var(--map-bg))]",
+      sand: "fill-[color-mix(in_srgb,var(--color-amber-300)_14%,var(--map-bg))]",
+      fahrrad: "fill-[color-mix(in_srgb,var(--color-emerald-500)_8%,var(--map-bg))]",
+      treppe: "fill-[color-mix(in_srgb,var(--foreground)_5%,var(--map-bg))]",
+      weg: "fill-[color-mix(in_srgb,var(--foreground)_4.5%,var(--map-bg))]",
+      wirtschaft: "fill-[color-mix(in_srgb,var(--color-orange-200)_3.5%,var(--map-bg))]",
+      muell: "fill-[color-mix(in_srgb,var(--color-zinc-400)_15%,var(--map-bg))]",
+    },
+    edge: "stroke-foreground/[0.08]",
+    pathEdge: "stroke-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
+    steps: "stroke-foreground/20",
+    lines: "stroke-foreground/10",
+  },
   edgeWidth: 0.12,
-  // paths: one joint surface – first a twice as wide edge under all paths, then all path fills on top, so only the
-  // outer half of the edge around the whole network remains; crossings show no inner edges; areas drawn later cover
-  // the path ends
-  pathFill: "fill-[color-mix(in_srgb,var(--foreground)_9%,var(--map-bg))]",
-  pathEdge: "stroke-[color-mix(in_srgb,var(--foreground)_15%,var(--map-bg))]",
   // hover on areas (opaque like the areas) and on paths (a tint over the path surface)
   hover: "hover:fill-[color-mix(in_srgb,var(--primary)_15%,var(--map-bg))]",
   pathHover: "hover:fill-primary/15",
-  // roofs of buildings that do not exist on the shown floor (opaque: they also cover the outdoor areas below)
-  roof: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
-  // step lines of outdoor stairs
-  steps: "stroke-foreground/40",
+  // buildings that do not exist on the shown floor (opaque: they also cover the outdoor areas below) with one edge
+  // around all of them; `roofSeam` closes hairline gaps between two neighbouring outlines
+  roof: "fill-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))] stroke-[color-mix(in_srgb,var(--foreground)_7%,var(--map-bg))]",
+  roofSeam: 0.1,
+  roofEdge: "stroke-[color-mix(in_srgb,var(--foreground)_32%,var(--map-bg))]",
+  roofEdgeWidth: 0.2,
   stepsWidth: 0.07,
+  // retaining walls and railings between two heights
+  wall: "stroke-foreground/45",
+  wallWidth: 0.22,
   // school fence (dashed) and the gates in it
   fence: "stroke-foreground/45",
   fenceWidth: 0.22,

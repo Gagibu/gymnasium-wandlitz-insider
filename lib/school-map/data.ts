@@ -1,5 +1,5 @@
 import { outdoorBuildings } from "./outdoor"
-import { planBuildings, planFootprintsByFloor, planOutline, plannedFloors } from "./plan"
+import { planBuildings, planFootprints, planFootprintsByFloor, planOutline, planRoofs, plannedFloors } from "./plan"
 import { floorLabels } from "./constants"
 import type { BuildingData, Floor } from "./types"
 
@@ -9,17 +9,17 @@ const baseBuildings: BuildingData[] = [
     name: "Sporthalle (Neubau)",
     shortName: "Sporthalle",
     description:
-      "Die neue Sporthalle (Fluchtplan von 2022) mit großer Halle, ausziehbaren Tribünen, vier Umkleiden mit Duschen, Toiletten, Sanitätsraum und zwei Geräteräumen. Hier wird vor allem das Fach Sport unterrichtet.",
+      "Die neue Sporthalle (Fluchtplan von 2022) mit großer Halle, die in der Mitte in gH1 und gH2 geteilt ist, ausziehbaren Tribünen, vier Umkleiden mit Duschen, Toiletten, Sanitätsraum und zwei Geräteräumen. Hier wird vor allem das Fach Sport unterrichtet.",
     rooms: ["Große Halle (gH1 / gH2)", "Umkleiden", "Toiletten"],
     ariaLabel: "Sporthalle (Neubau)",
     geometry: {
       kind: "path",
-      d: "m 20.758603,14.902796 8.333045,10.131956 2.187088,-1.79046 6.076279,7.422309 -2.187088,1.790461 8.017415,9.840493 -20.61788,16.878842 -22.426739,-27.39476 z",
+      d: planOutline("sh"),
     },
     floors: {
       1: { visual: "visible", clickable: true },
-      2: { visual: "disabled", clickable: false },
-      3: { visual: "disabled", clickable: false },
+      2: { visual: "hidden", clickable: false },
+      3: { visual: "hidden", clickable: false },
     },
   },
   {
@@ -52,9 +52,9 @@ const baseBuildings: BuildingData[] = [
       d: planOutline("fs-eg"),
     },
     floors: {
-      1: { visual: "disabled", clickable: false },
+      1: { visual: "hidden", clickable: false },
       2: { visual: "none", clickable: true },
-      3: { visual: "disabled", clickable: false },
+      3: { visual: "hidden", clickable: false },
     },
   },
   {
@@ -119,7 +119,7 @@ const baseBuildings: BuildingData[] = [
       d: planOutline("h5-eg"),
     },
     floors: {
-      1: { visual: "disabled", clickable: false },
+      1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: true },
       3: { visual: "hidden", clickable: true },
     },
@@ -151,7 +151,7 @@ const baseBuildings: BuildingData[] = [
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "none", clickable: true },
-      3: { visual: "disabled", clickable: false },
+      3: { visual: "hidden", clickable: false },
     },
   },
   {
@@ -272,12 +272,12 @@ const baseBuildings: BuildingData[] = [
       d: "m 110.330587,48.674508 8.50042,10.383439 0.65775,-0.474754 6.35514,7.762942 -15.81278,12.945078 -6.3551,-7.76291 8.58761,-7.030312 -8.53163,-10.421568 z",
     },
     floors: {
-      1: { visual: "disabled", clickable: false },
+      1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
       3: { visual: "hidden", clickable: false },
     },
   },
-  // grey outline of Haus 3 and the Mensa on the floors above them
+  // outline of Haus 3 and the Mensa; on the floors above them it is part of the joint roof edge (renderFootprints)
   {
     id: "nTal",
     name: "nTal",
@@ -291,8 +291,8 @@ const baseBuildings: BuildingData[] = [
     },
     floors: {
       1: { visual: "hidden", clickable: false },
-      2: { visual: "disabled", clickable: false },
-      3: { visual: "disabled", clickable: false },
+      2: { visual: "hidden", clickable: false },
+      3: { visual: "hidden", clickable: false },
     },
   },
   {
@@ -309,7 +309,7 @@ const baseBuildings: BuildingData[] = [
     floors: {
       1: { visual: "hidden", clickable: false },
       2: { visual: "hidden", clickable: false },
-      3: { visual: "visible", clickable: false },
+      3: { visual: "hidden", clickable: false },
     },
   },
 ]
@@ -324,9 +324,12 @@ for (const { building, floor } of plannedFloors) {
 
 export const buildings: BuildingData[] = [...baseBuildings, ...planBuildings, ...outdoorBuildings]
 
-// overall outlines of all buildings (map units, one path each – relative or absolute commands);
-// the outdoor layer is cut out under them
+// overall outlines of all buildings (map units, one path each – relative or absolute commands)
 export const buildingFootprints: string[] = baseBuildings.flatMap((b) => (b.geometry.kind === "path" ? [b.geometry.d] : []))
+
+// Outlines that cover the outdoor areas on each floor. On Ebene 0 these are all buildings; on the levels above, cellars
+// reaching under a courtyard are left out – the cellar at the west end of Haus 1 lies under the paving of Hof 1.
+export const roofFootprints: Record<Floor, string[]> = { 1: planFootprints, 2: planRoofs, 3: planRoofs }
 
 // outlines of the buildings that exist on each floor: detailed plans plus overall outlines drawn as present
 export const floorFootprints: Record<Floor, string[]> = { 1: [], 2: [], 3: [] }

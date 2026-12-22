@@ -53,7 +53,7 @@ import { PLACES_ATTRIBUTION, loadPlaces, searchPlaces, type Place, type PlaceInd
 import { PlaceDetails, placeSubtitle } from "@/components/school-map-place"
 import { FootprintLayer, OutdoorLabelLayer, OutdoorLayer, OverlayLayer, PlanLayer, ShapeLayer } from "@/lib/school-map/layers"
 import { useBottomSheet } from "@/lib/school-map/use-bottom-sheet"
-import { SelectionDetails, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
+import { SelectionDetails, levelText, selectionSubtitle, selectionTitle } from "@/components/school-map-details"
 import {
   LivePositionPin,
   RouteLayer,
@@ -1636,7 +1636,7 @@ export function SchoolMap() {
                 role="group"
                 aria-label="Interaktiver Schulplan"
               >
-                <OutdoorLayer onSelect={handleSelect} basemap={basemap} />
+                <OutdoorLayer floor={floor} onSelect={handleSelect} basemap={basemap} />
                 <FootprintLayer floor={floor} />
                 <g ref={labelsRef}>
                   {scale >= 2 && (
@@ -2163,7 +2163,7 @@ export function SchoolMap() {
               </h2>
               {!buildingsById[selected].planRoom && (
                 <span className="ml-auto shrink-0 rounded-lg bg-primary/15 px-3 py-1 text-sm font-semibold text-primary md:text-base">
-                  {buildingsById[selected].style === "outdoor" ? "Außenbereich" : floorLabels[floor]}
+                  {levelText(buildingsById[selected], floor)}
                 </span>
               )}
             </div>

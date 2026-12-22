@@ -62,6 +62,18 @@ test("Suche findet die Aula und zeigt sie an", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Aula/ }).first()).toBeVisible()
 })
 
+test("Große Halle in zwei Hälften, Außenflächen nennen ihre Höhe", async ({ page }) => {
+  await page.goto("/schulplan")
+  const search = page.getByRole("combobox", { name: /Schulplan und Orte/ })
+  await pick(search, "gH2", /Große Halle gH2/)
+  await expect(page.getByRole("heading", { name: /Große Halle gH2/ }).first()).toBeVisible()
+  // Hof 1 liegt ein Geschoss höher als der Vorplatz der Sporthalle
+  await pick(search, "Hof 1", /Hof 1 \(Schulhof\)/)
+  await expect(page.getByText("Höhe von Ebene 1").first()).toBeVisible()
+  await pick(search, "Vorplatz der Sporthalle", /Vorplatz der Sporthalle/)
+  await expect(page.getByText("Höhe von Ebene 0").first()).toBeVisible()
+})
+
 test("Route in der Schule aus dem Link", async ({ page }) => {
   await page.goto("/schulplan?von=h1-og-informatik&nach=h2-og-aula")
   const metres = await routeMetres(page)

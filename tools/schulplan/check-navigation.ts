@@ -2,7 +2,7 @@
 //   - every room can be reached from the foyer, every exit hangs on a free outdoor cell;
 //   - the level links join rooms on neighbouring levels that overlap;
 //   - no escape stair is part of the graph;
-//   - sample routes: found, plausible length, step-free ones without stairs, quick enough;
+//   - sample routes: found, plausible length, step-free ones without stairs, none through a hedge, quick enough;
 //   - routes to places in Wandlitz (school plus the walking network from public/data/wandlitz-wege.json).
 // Rooms without a step-free way are listed for information. Exit code 1 on any error.
 
@@ -12,6 +12,7 @@ import { pointInPolygon } from "../../lib/school-map/nav/geometry"
 import { LEVEL_LINKS } from "../../lib/school-map/nav/links"
 import { findRoute } from "../../lib/school-map/nav/route"
 import { planRoute } from "../../lib/school-map/nav/outside"
+import { OUTDOOR_AREAS } from "../../lib/school-map/outdoor"
 import { buildIndex, searchPlaces } from "../../lib/school-map/places"
 import { FLOOR_PLANS } from "../../lib/school-map/plan/index"
 import { placePointId } from "../../lib/school-map/route-points"
@@ -115,6 +116,13 @@ const SAMPLES: [string, string, boolean, number, number][] = [
   ["h2-og-unterricht-4", "h5-og-flur", false, 20, 70],
   // the staircase in the connecting corridor of Haus 5
   ["h5-eg-verbindungsgang", "h5-og-verbindungsgang", false, 2, 10],
+  // the two halves of the big hall, each with its own door to the foyer
+  ["sh-halle", "sh-halle-2", false, 20, 80],
+  // up the ramp at the foyer, and from the lower ground through the Mensa to the lift instead of up the slope
+  ["aussen-schulhof", "h2-eg-foyer", true, 20, 70],
+  ["aussen-parkplatz-nw", "h2-eg-foyer", true, 130, 230],
+  // around the hedge along Hof 2
+  ["h3-flur", "aussen-kleinspielfeld", false, 50, 110],
 ]
 // routes between outside and inside the fence name the gate they pass
 const GATE_SAMPLES: [string, string, string][] = [
@@ -142,6 +150,14 @@ for (const [from, to, accessible, lo, hi] of SAMPLES) {
   if (route.metres < lo || route.metres > hi) errors.push(`Route ${name}: ${route.metres} m, erwartet ${lo}–${hi} m`)
   if (accessible && route.steps.some((s) => s.kind === "treppe")) errors.push(`Route ${name} benutzt eine Treppe`)
   if (route.steps[0].kind !== "start" || route.steps[route.steps.length - 1].kind !== "ziel") errors.push(`Route ${name}: Schritte ohne Start/Ziel`)
+  for (const hedge of OUTDOOR_AREAS)
+    if (hedge.dense && route.steps.some((s) => s.detail?.includes(hedge.name))) errors.push(`Route ${name} führt durch „${hedge.name}“`)
+}
+// steps outdoors happen on the level of the ground there: up the slope from the car park (Ebene 0) to Hof 1 (Ebene 1)
+{
+  const r = findRoute("aussen-parkplatz-nw", "h2-eg-foyer", {}, 3)
+  const levels = r.ok ? r.route.steps.map((s) => `${s.kind} ${s.level - 1}`).join(", ") : r.error
+  if (levels !== "start 0, tor 0, eingang 1, ziel 1") errors.push(`Ebenen der Schritte vom Parkplatz zum Foyer: ${levels}`)
 }
 const maxMs = Math.max(...times)
 

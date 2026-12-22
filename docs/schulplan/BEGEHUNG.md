@@ -1,6 +1,6 @@
 # Rundgang zum Abhaken: offene Fragen zum Schulplan
 
-Stand: 19.12.2026. Die Liste fasst alles zusammen, was sich nur vor Ort klären lässt. Sie folgt einem Weg durch die
+Stand: 22.12.2026. Die Liste fasst alles zusammen, was sich nur vor Ort klären lässt. Sie folgt einem Weg durch die
 Schule: vom Foyer durch Haus 2 und Haus 5, über Keller und Haus 1 zu Haus 3 und zur Mensa, dann nach draußen. Hinter
 jedem Punkt steht in Klammern, was die Karte heute annimmt.
 
@@ -83,7 +83,16 @@ kann man auch selbst ändern, siehe [RAEUME-AENDERN.md](RAEUME-AENDERN.md).
   gezeichnet werden?
 - [ ] Rasenstück an der Feldschule: Was sind die etwa fünf runden hellen Gebilde, Sitzsteine, Beete oder Kunst?
 - [ ] Gepflasterte Fläche zwischen Hof 2, Feldschule und Beachvolleyballfeld: Gehört sie zu Hof 2 oder ist sie ein
-  eigener Platz?
+  eigener Platz, und hat er einen Namen? („Platz am Beach-Volleyballfeld“)
+- [ ] Auf diesem Platz: Was sind die zwei quadratischen Einfassungen, Bänke, Beete oder Spielgeräte?
+- [ ] Kommt man vom Parkplatz an der Feldschule direkt durch das Grün zum Beachvolleyballfeld? (ja)
+- [ ] Foyer, Seite zu Hof 1: Führt eine Rampe an Haus 1 entlang zum Podest, daneben ein paar Stufen? Ist die Rampe für
+  Rollstühle gedacht? (ja, Routen ohne Treppen benutzen sie)
+- [ ] Westecke von Haus 1, Ebene 0: Führen von den beiden Ausgängen Stufen zum Platz an Haus 3 hinauf? (ja; die alte Treppe
+  am Keller gibt es laut Luftbild nicht mehr)
+- [ ] Terrasse über dem Keller von Haus 1 (acht Stück) und Terrasse der Mensa (vier Stück): Was sind die hellen,
+  gestreiften Gebilde, Bänke oder Tische?
+- [ ] **Sporthalle: Welche Hälfte der großen Halle heißt gH1?** (die zu Hof 2; gH2 ist die zum Langen Grund)
 - [ ] Was bedeutet das Kästchen „RIP“ an der Sprintbahn auf der Skizze?
 - [ ] Sporthalle: Sind die beiden Nebenräume mit eigener Außentür an den Enden der Eingangsseite Technikräume?
   Nach innen haben sie keine Tür. (Lager)

@@ -20,8 +20,11 @@ export const sporthalleEg: FloorPlanShape = {
   frame: SPORTHALLE_FRAME,
   outline: [[[0, 0], [26.65, 0], [26.65, 35.4], [0, 35.4], [0, 22.71], [-2.83, 22.71], [-2.83, 18.09], [0, 18.09]]],
   rooms: [
-    // Halle
-    { key: "halle", poly: rect(8.76, 0, 26.65, 35.4) },
+    // große Halle, vom Nutzer (12/2026) genau in der Mitte in gH1 und gH2 geteilt; jede Hälfte hat eine eigene Tür zum
+    // Foyer, einen eigenen Notausgang und einen Geräteraum. Die erste Hälfte behält die Kennung der ganzen Halle, damit
+    // alte Links und QR-Codes weiter gelten
+    { key: "halle", poly: rect(8.76, 17.7, 26.65, 35.4) },
+    { key: "halle-2", poly: rect(8.76, 0, 26.65, 17.7) },
     // Eingang
     { key: "windfang", poly: rect(-2.83, 18.09, 0, 22.71) },
     { key: "foyer", poly: [[0, 12.9], [8.76, 12.9], [8.76, 15.0], [4.75, 15.0], [4.75, 20.43], [8.76, 20.43], [8.76, 22.44], [0, 22.44]] },
@@ -94,6 +97,8 @@ export const sporthalleEg: FloorPlanShape = {
     [[8.76, 6.89], [8.76, 4.69]],
     [[8.76, 4.03], [8.76, 1.64]],
   ],
+  // Mitte der großen Halle (gestrichelt, denn die Halle lässt sich auch als Ganzes nutzen)
+  partitions: [[[8.76, 17.7], [26.65, 17.7]]],
   // ausziehbare Tribünen an der Hallenrückwand
   stairs: [
     { rect: [23.62, 22.42, 26.16, 25.68], up: "x" },

@@ -70,7 +70,7 @@ for (const b of built) planGeometryByFloor[b.plan.floor].push(b.geometry)
 const ringPath = (ring: Vec[]) => `M${ring.map((pt) => pt.map((v) => +v.toFixed(3)).join(",")).join("L")}Z`
 const mapRings = (p: FloorPlan) => p.outline.map((ring) => ring.map((pt) => toMap(p.frame, pt)))
 
-// outlines of all plans on all floors (map units) – the outdoor layer is cut out under them
+// outlines of all plans on all floors (map units)
 export const planFootprints: string[] = FLOOR_PLANS.flatMap((p) => mapRings(p).map(ringPath))
 
 // the same outlines per floor – the buildings that exist on that floor
@@ -95,6 +95,9 @@ export function planOutline(...ids: string[]): string {
 const STOREY: Record<Floor, string> = { 1: "Untergeschoss", 2: "Erdgeschoss", 3: "Obergeschoss" }
 /** The storey a plan shows ("Erdgeschoss"), by its own name or the usual one of its level. */
 export const storeyOf = (p: FloorPlan) => p.levelName ?? STOREY[p.floor]
+
+// outlines of the buildings that stand on the ground: all plans without the cellars, which may reach under a courtyard
+export const planRoofs: string[] = FLOOR_PLANS.filter((p) => storeyOf(p) !== STOREY[1]).flatMap((p) => mapRings(p).map(ringPath))
 
 /** What lies on each level, for the level picker – e.g. level 0: "Untergeschoss: Haus 1, Haus 2, Verbinder ·
  *  Erdgeschoss: Haus 3, Mensa, Sporthalle" (the buildings stand on a slope, so one level is a different storey). */

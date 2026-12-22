@@ -37,9 +37,11 @@ export const mapScale = (pxPerUnit: number): MapScale =>
 // Stand der Karte (in der Leiste ohne Auswahl angezeigt): bei jeder inhaltlichen Änderung an Räumen oder Außenanlagen
 // nachziehen (Regel in docs/schulplan/PLAN.md, §7)
 export const MAP_STAND = {
-  date: "19.12.2026",
-  sources: "Flucht- und Raumplänen, Fotos, dem Luftbild (DOP20), der Liegenschaftskarte und der Skizze der Schule",
-  // Quellenvermerk für Luftbild und Liegenschaftskarte (LGB Brandenburg, Datenlizenz Deutschland – Namensnennung 2.0)
+  date: "22.12.2026",
+  sources:
+    "Flucht- und Raumplänen, Fotos, den Luftbildern (DOP20), dem Höhenmodell, der Liegenschaftskarte und der Skizze der Schule",
+  // Quellenvermerk für Luftbilder, Höhenmodell und Liegenschaftskarte (LGB Brandenburg, Datenlizenz Deutschland –
+  // Namensnennung 2.0)
   survey: {
     owner: "© GeoBasis-DE/LGB",
     licence: { label: "dl-de/by-2-0", href: "https://www.govdata.de/dl-de/by-2-0" },

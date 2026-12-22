@@ -17,10 +17,10 @@ import {
 
 type Select = (id: BuildingId) => void
 
-// courtyards, sports grounds, paths and streets below the buildings (static apart from the click handler); basemap: the
+// courtyards, sports grounds, paths and streets below the buildings; floor: ground on other levels is paler; basemap: the
 // background map lies under the plan, so the streets are its job
-export const OutdoorLayer = memo(function OutdoorLayer({ onSelect, basemap }: { onSelect: Select; basemap: boolean }) {
-  return renderOutdoorAreas({ onSelect, basemap })
+export const OutdoorLayer = memo(function OutdoorLayer({ floor, onSelect, basemap }: { floor: Floor; onSelect: Select; basemap: boolean }) {
+  return renderOutdoorAreas({ floor, onSelect, basemap })
 })
 
 // faint roofs of all buildings (they cover the outdoor areas), covered by the buildings of the shown floor

@@ -30,9 +30,10 @@ Weitere Teile des Links: `&nach=<Kennung>` legt auch das Ziel fest (z. B. ein Au
 | Überdachter Eingang | Haus 5 | Ebene 1 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=h5-eg-eingang |  |
 | Flur | Mensa | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=essen-flur |  |
 | Speisesaal | Mensa | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=essen-speisesaal | 6 Außentüren |
+| Große Halle gH1 | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-halle | 2 Außentüren |
+| Große Halle gH2 | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-halle-2 | 2 Außentüren |
 | Nebenraum (Zugang von außen) | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-nebenraum-1 |  |
 | Nebenraum 5 (Zugang von außen) | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-nebenraum-5 |  |
-| Sporthalle | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-halle | 4 Außentüren |
 | Windfang (Eingang) | Sporthalle | Ebene 0 | https://gymnasium-wandlitz-insider.vercel.app/schulplan?von=sh-windfang |  |
 
 ## Treppenhäuser und Aufzüge

@@ -208,7 +208,7 @@ function SheetPage({ sheet, floor }: { sheet: Sheet; floor: Floor }) {
         aria-label={`Plan: ${sheet.title}`}
       >
         <g transform={`rotate(${sheet.rotation})`}>
-          <OutdoorLayer onSelect={noop} basemap={false} />
+          <OutdoorLayer floor={floor} onSelect={noop} basemap={false} />
           <FootprintLayer floor={floor} />
           <OutdoorLabelLayer rotation={sheet.rotation} unitsPerPx={unitsPerPx} basemap={false} />
           <ShapeLayer floor={floor} selected={null} onSelect={noop} />
@@ -237,8 +237,8 @@ function SheetPage({ sheet, floor }: { sheet: Sheet; floor: Floor }) {
       <footer className="flex items-center justify-between gap-4 text-[7pt] leading-snug text-neutral-500">
         <ScaleBar mmPerUnit={sheet.mmPerUnit} />
         <p className="max-w-[190mm] text-center">
-          Orientierungsplan, kein Flucht- und Rettungsplan. Gezeichnet nach {MAP_STAND.sources} (Luftbild und
-          Liegenschaftskarte: {MAP_STAND.survey.owner}, {MAP_STAND.survey.licence.label}, {MAP_STAND.survey.note}); Umgebung teils nach{" "}
+          Orientierungsplan, kein Flucht- und Rettungsplan. Gezeichnet nach {MAP_STAND.sources} (Luftbilder,
+          Höhenmodell und Liegenschaftskarte: {MAP_STAND.survey.owner}, {MAP_STAND.survey.licence.label}, {MAP_STAND.survey.note}); Umgebung teils nach{" "}
           {PLACES_ATTRIBUTION.label}.
         </p>
         <NorthArrow rotation={sheet.rotation} />

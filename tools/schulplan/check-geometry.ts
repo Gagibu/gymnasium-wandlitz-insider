@@ -16,14 +16,26 @@
 //      or an outdoor area lies on both sides of the fence
 //   Z  a path that ends outside the fence does not end exactly at the edge of a street (the streets are drawn by the
 //      background map, so a gap or an overlap would show)
+//   H  a door to the outside leads onto ground of another level (`ground` of the outdoor areas)
 // Outline edges that two plans share are listed for information; the engine draws them as thin interior walls.
 // Overlaps narrower than about 0.05 (rounding of shared edges) are ignored. Known, intended cases are listed in
 // EXCEPTIONS with their reason. Exit code 1 when anything else turns up.
 
-import { buildings, buildingFootprints } from "../../lib/school-map/data"
-import { FENCE, GATES, OUTDOOR_AREAS, OUTDOOR_PATHS, STREETS, pathPolygon, streetPolygon } from "../../lib/school-map/outdoor"
+import { buildings, roofFootprints } from "../../lib/school-map/data"
+import {
+  FENCE,
+  GATES,
+  LOWER_GROUND,
+  OUTDOOR_AREAS,
+  OUTDOOR_PATHS,
+  STREETS,
+  areaPolys,
+  holesIn,
+  pathPolygon,
+  streetPolygon,
+} from "../../lib/school-map/outdoor"
 import { toMap } from "../../lib/school-map/plan/engine"
-import { FLOOR_PLANS, planFootprints } from "../../lib/school-map/plan/index"
+import { FLOOR_PLANS } from "../../lib/school-map/plan/index"
 import { parsePath } from "../../lib/school-map/svg-path"
 import type { Floor } from "../../lib/school-map/types"
 
@@ -46,14 +58,8 @@ interface Exception {
 
 // Paths may end under yards, parking areas and stairs: the areas are drawn on top and cover the path ends.
 const EXCEPTIONS: Exception[] = [
-  { code: "D", ids: ["foyer"], near: [91.8, 25.5], reason: "grauer Foyer-Umriss im OG liegt genau unter der Außenwand von Haus 1" },
-  { code: "F", ids: ["weg-sporthalle-hof1", "schulhof"], near: [66, 48.9], reason: "Knick und Wegende unter dem Schulhof" },
   { code: "F", ids: ["weg-sporthalle-hof1", "treppe-h3-stirnseite"], reason: "die Außentreppe an der Stirnseite von Haus 3 liegt im Weg" },
-  { code: "F", ids: ["weg-sporthalle-hof1", "treppe-h3-suedwest"], reason: "die Außentreppe an der Südwestecke von Haus 3 liegt im Weg" },
-  { code: "F", ids: ["weg-hof1-prenzlauer", "schulhof"], near: [101.8, 72.5], reason: "Wegende unter dem Schulhof" },
-  { code: "F", ids: ["weg-fahrrad-wirtschaftshof", "wirtschaftshof"], near: [102.4, -11.7], reason: "Wegende im Wirtschaftshof" },
   { code: "F", ids: ["weg-parkplatz-sporthalle", "parkplatz-nw"], near: [12.4, 16.8], reason: "der Weg beginnt im Parkplatz (Anschluss am Tor)" },
-  { code: "F", ids: ["zufahrt-feuerwehr", "innenhof"], near: [131.4, 60.5], reason: "der Weg vom nördlichen Tor endet in Hof 3" },
 ]
 
 // ---------- raster masks ----------
@@ -310,8 +316,12 @@ for (const floor of FLOORS) {
 }
 
 // E, F, S: outdoor shapes, only where no building covers them (the roofs hide everything below)
-const roofs = union([...buildingFootprints, ...planFootprints].flatMap((d) => parsePath(d)).map((ring) => rasterize([ring])))
-const areas = OUTDOOR_AREAS.map((a, index) => ({ ...a, index, mask: andNot(rasterize([a.poly]), roofs) }))
+const roofs = union(roofFootprints[2].flatMap((d) => parsePath(d)).map((ring) => rasterize([ring])))
+// each area without the pieces of later areas that are cut out of it, like the map draws it
+const areas = OUTDOOR_AREAS.map((a) => {
+  const pieces = areaPolys(a).map((piece) => andNot(rasterize([piece]), rasterize(holesIn(a, piece))))
+  return { ...a, mask: andNot(union(pieces), roofs) }
+})
 const insideOrOn = ([px, py]: Vec, poly: Vec[]) => {
   let hit = false
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -324,32 +334,10 @@ const insideOrOn = ([px, py]: Vec, poly: Vec[]) => {
   }
   return hit
 }
-// same rule as areaPath in outdoor.ts: a later area completely inside an earlier one (corners inside or on its outline,
-// centre inside) is cut out of it
-const centroidOf = (poly: Vec[]): Vec => {
-  let a = 0
-  let cx = 0
-  let cy = 0
-  poly.forEach(([x1, y1], i) => {
-    const [x2, y2] = poly[(i + 1) % poly.length]
-    const f = x1 * y2 - x2 * y1
-    a += f
-    cx += (x1 + x2) * f
-    cy += (y1 + y2) * f
-  })
-  return [cx / (3 * a), cy / (3 * a)]
-}
-const isHole = (outer: (typeof areas)[number], inner: (typeof areas)[number]) =>
-  outer.index < inner.index &&
-  outer.kind !== "weg" &&
-  inner.kind !== "weg" &&
-  inner.poly.every((p) => insideOrOn(p, outer.poly)) &&
-  insideOrOn(centroidOf(inner.poly), outer.poly)
 for (let i = 0; i < areas.length; i++)
   for (let k = i + 1; k < areas.length; k++) {
     const a = areas[i]
     const b = areas[k]
-    if (isHole(a, b) || isHole(b, a)) continue
     const ov = overlap(a.mask, b.mask)
     if (ov.area() > 0.3) report("E", [a.id, b.id], ov.center(), `Außen: ${a.id} (${a.kind}) und ${b.id} (${b.kind}) überlappen ${fmt(ov.area())} ${where(ov.center())}`)
   }
@@ -357,9 +345,7 @@ for (const path of OUTDOOR_PATHS) {
   const pm = andNot(rasterize([pathPolygon(path)]), roofs)
   for (const a of areas) {
     if (a.kind === "weg") continue
-    // areas cut out of this one do not cover the path
-    const free = areas.filter((b) => isHole(a, b)).reduce((m, b) => andNot(m, b.mask), pm)
-    const ov = overlap(free, a.mask)
+    const ov = overlap(pm, a.mask)
     if (ov.area() > 0.3) report("F", [path.id, a.id], ov.center(), `Weg ${path.id} unter ${a.id} (${a.kind}): ${fmt(ov.area())} ${where(ov.center())}`)
   }
 }
@@ -438,6 +424,28 @@ for (const a of areas) {
   if (inside.area() > 0.3 && outside.area() > 0.3) {
     const part = inside.area() < outside.area() ? inside : outside
     report("T", [a.id], part.center(), `Fläche ${a.id} liegt auf beiden Seiten des Zauns (${fmt(part.area())} auf der kleineren Seite) ${where(part.center())}`)
+  }
+}
+
+// H: the level a door lies on and the ground in front of it
+const groundAt = (p: Vec) => {
+  const area = [...OUTDOOR_AREAS].reverse().find((a) => areaPolys(a).some((piece) => insideOrOn(p, piece)))
+  if (area) return { name: area.id, ground: area.ground }
+  return insideOrOn(p, LOWER_GROUND) ? { name: "Boden", ground: 1 as const } : { name: "Boden", ground: 2 as const }
+}
+for (const p of FLOOR_PLANS) {
+  const onFloor = plans.filter((q) => q.floor === p.floor).flatMap((q) => q.rooms.map((r) => ({ id: `${q.id}-${r.key}`, ...r })))
+  const gaps = [...(p.doors ?? []).filter((d) => !d.emergency).map((d): [Vec, Vec] => [d.hinge, d.close]), ...(p.openings ?? [])]
+  for (const [a, b] of gaps) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const side = (k: number) => toMap(p.frame, [(a[0] + b[0]) / 2 - ((b[1] - a[1]) / len) * k, (a[1] + b[1]) / 2 + ((b[0] - a[0]) / len) * k])
+    const rooms = [side(0.5), side(-0.5)].map((x) => onFloor.find((r) => insideOrOn(x, r.poly)))
+    const room = rooms[0] ?? rooms[1]
+    if (!room || (rooms[0] && rooms[1])) continue
+    const out = side(rooms[0] ? -0.6 : 0.6)
+    const { name, ground } = groundAt(out)
+    if (ground !== "hang" && ground !== p.floor)
+      report("H", [room.id, name], [round1(out[0]), round1(out[1])], `Tür von ${room.id} (Ebene ${p.floor - 1}) führt auf ${name} (Höhe von Ebene ${ground - 1}) ${where([round1(out[0]), round1(out[1])])}`)
   }
 }
 

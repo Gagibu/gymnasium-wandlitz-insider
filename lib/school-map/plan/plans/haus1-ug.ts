@@ -16,8 +16,11 @@
 //   x = 27,94 − (px − 953,5)·0,02801, y = −(843,5 − py)·0,0246). Nebeneinander liegen im Westen die Treppe ins Foyer
 //   (beginnt auf der Verbinder-Seite und steigt nach Norden) und im Osten drei Stufen, die nach Süden steigen: Die
 //   Verbinder-Seite des Gangs liegt höher als die Seite an Haus 1.
-// Westlich von Haus 1 liegt ein Kelleranbau (Lager, x −7,33 … 0) mit Außentreppe – auch die isometrische Übersicht
-// zeigt das Untergeschoss dort länger als das Erdgeschoss. Auf seinem Dach liegt die Terrasse am Ausgang West.
+// Westlich von Haus 1 liegt ein Kelleranbau (Lager, x −7,33 … 0) – auch die isometrische Übersicht zeigt das
+// Untergeschoss dort länger als das Erdgeschoss. Auf seinem Dach liegt die Terrasse am Ausgang West. Die Außentreppe der
+// Fluchtpläne an seiner Nordwand (x −7,48 … −3,88, nach Westen hinauf) gibt es nicht mehr: im Luftbild von 2020 ist sie
+// noch zu sehen, 2023 und 2026 liegen dort Pflaster und ein Beet auf der Höhe von Hof 1. Vor den Ausgängen führen jetzt
+// Stufen nach Norden hinauf (treppe-haus1-west in outdoor.ts).
 // Ostteil (ab x 28,87) seit 12/2026 nach dem neuen Fluchtplan „Schulgebäude 1, Untergeschoss, Stand Juli 2026,
 // Plan 1 von 2“ (Foto des Nutzers, gleiche Ausrichtung wie 2011): x = 22,43 + (1190 − px)/39,49 (Westwand der Halle
 // px 1190, Ostwand px 414), y = (py − 844)/37,85 (Südwand py 844, Nordwand py 1235). Die Küche liegt danach auf 0,2 m
@@ -196,9 +199,6 @@ export const haus1Ug: FloorPlanShape = {
     { rect: [22.39, -5.0, 23.65, -2.6], up: "+y" },
     // drei Stufen daneben zwischen den beiden Treppenräumen, steigen nach Süden (Laufpfeil auf den Plänen von 2011)
     { rect: [23.89, -6.32, 25.39, -5.88], up: "-y" },
-    // Außentreppe vor dem Ausgang des Kelleranbaus: erst das Podest (siehe lines), dann die Stufen nach Westen hinauf bis
-    // zur Gebäudeecke
-    { rect: [-7.48, 11.66, -3.88, 13.78], up: "-x" },
   ],
   walls: [
     // Wand neben dem oberen Teil der Treppe und Stirnwand mit der Tür darunter
@@ -221,8 +221,6 @@ export const haus1Ug: FloorPlanShape = {
     // zwei Stufen rings um den Ausgang Ost (Plan 2026)
     [[42.08, 3.47], [43.23, 3.47], [43.23, 5.24], [42.08, 5.24]],
     [[42.08, 3.67], [42.98, 3.67], [42.98, 5.01], [42.08, 5.01]],
-    // Podest der Außentreppe am Kelleranbau
-    [[-3.88, 13.78], [-2.06, 13.78], [-2.06, 11.66]],
   ],
   safety: [
     { icon: "feuerloescher", at: [24.9, -9.0] },

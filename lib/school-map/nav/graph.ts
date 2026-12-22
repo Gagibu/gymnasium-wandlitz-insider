@@ -6,18 +6,31 @@
 // through a classroom, office or store room costs more than walking along a corridor, so routes keep to the corridors.
 // The levels are joined by the stairs and lifts of LEVEL_LINKS.
 // Outside: a raster of 0.5 units over all outdoor areas (courtyards, paths, lawns, sports grounds …, the rest inside
-// the fence counts as unnamed ground); buildings and the fence block it, the gates open the fence. Doors in an outer
-// wall hang on the nearest free cell in front of them.
+// the fence counts as unnamed ground); buildings, retaining walls and the fence block it, the gates open the fence. Doors
+// in an outer wall hang on the nearest free cell in front of them.
 // Escape stairs (`emergency` rooms and doors) are left out completely – they are only for emergencies.
 
-import { buildingFootprints } from "../data"
-import { FENCE, GATES, OUTDOOR_AREAS, OUTDOOR_ID_PREFIX, OUTDOOR_PATHS, STREETS, pathPolygon, streetPolygon } from "../outdoor"
+import { roofFootprints } from "../data"
+import {
+  FENCE,
+  GATES,
+  LOWER_GROUND,
+  OUTDOOR_AREAS,
+  OUTDOOR_ID_PREFIX,
+  OUTDOOR_PATHS,
+  OUTDOOR_WALLS,
+  STEEP_GROUND,
+  STREETS,
+  areaPolys,
+  pathPolygon,
+  streetPolygon,
+} from "../outdoor"
 import type { OutdoorKind } from "../outdoor"
 import { labelBox, toMap } from "../plan/engine"
-import { FLOOR_PLANS, planFootprints } from "../plan/index"
+import { FLOOR_PLANS } from "../plan/index"
 import type { FloorPlan, RoomKind, Vec } from "../plan/types"
 import { parsePath } from "../svg-path"
-import type { Floor } from "../types"
+import type { Floor, OutdoorGround } from "../types"
 import { dist, distanceToSegment, pathInPolygon, pathLength, pointInPolygon } from "./geometry"
 import { LEVEL_LINKS, NAV_PASSAGES, STEP_ROOMS, type LevelLink } from "./links"
 
@@ -53,6 +66,8 @@ const OUTDOOR_COST: Record<OutdoorKind, number> = {
   gruen: 3,
   muell: 3,
 }
+// hedges, shrubs and beds: a route rather walks 80 m around than through one, but may start or end there
+const DENSE = 60
 const UNNAMED = 1.6
 // outside the fence everything costs twice as much: routes stay on the school grounds when they can
 const OUTSIDE_FENCE = 2
@@ -108,10 +123,12 @@ export interface OutdoorGrid {
   h: number
   // cost per unit; Infinity = blocked
   cost: Float32Array
-  // outdoor stairs (blocked for step-free routes)
+  // outdoor stairs and steep ground (blocked for step-free routes)
   stairs: Uint8Array
   // index into `outdoorNames`, −1 = unnamed ground
   area: Int16Array
+  // level of the ground (a `Floor`); 0 = slope or steps between two levels
+  floor: Uint8Array
 }
 
 export interface NavGraph {
@@ -197,32 +214,37 @@ function buildGrid(names: NavGraph["outdoorNames"]): OutdoorGrid {
     cost: new Float32Array(w * h).fill(Infinity),
     stairs: new Uint8Array(w * h),
     area: new Int16Array(w * h).fill(-1),
+    floor: new Uint8Array(w * h),
   }
   const inside = new Uint8Array(w * h)
   fillPolygon(g, FENCE, (c) => {
     inside[c] = 1
     g.cost[c] = UNNAMED
+    g.floor[c] = 2
   })
-  const paint = (id: string, name: string, kind: OutdoorKind, poly: Vec[]) => {
+  fillPolygon(g, LOWER_GROUND, (c) => (g.floor[c] = 1))
+  const paint = (shape: { id: string; name: string; ground: OutdoorGround; dense?: true }, kind: OutdoorKind, polys: Vec[][]) => {
+    const { id, name, ground } = shape
     const idx = names.length
     names.push({ id: OUTDOOR_ID_PREFIX + id, name, kind })
-    fillPolygon(g, poly, (c) => {
-      g.cost[c] = OUTDOOR_COST[kind]
-      g.area[c] = idx
-      g.stairs[c] = kind === "treppe" ? 1 : 0
-    })
+    for (const poly of polys)
+      fillPolygon(g, poly, (c) => {
+        g.cost[c] = shape.dense ? DENSE : OUTDOOR_COST[kind]
+        g.area[c] = idx
+        g.stairs[c] = kind === "treppe" || (kind === "gruen" && ground === "hang") ? 1 : 0
+        g.floor[c] = ground === "hang" ? 0 : ground
+      })
   }
   // same order as on the map: streets, paths, then the areas (a later area lies on top, holes come out right)
-  for (const s of STREETS) paint(s.id, s.name, "strasse", streetPolygon(s))
-  for (const p of OUTDOOR_PATHS) paint(p.id, p.name, "weg", pathPolygon(p))
-  for (const a of OUTDOOR_AREAS) paint(a.id, a.name, a.kind, a.poly)
+  for (const s of STREETS) paint(s, "strasse", [streetPolygon(s)])
+  for (const p of OUTDOOR_PATHS) paint(p, "weg", [pathPolygon(p)])
+  for (const a of OUTDOOR_AREAS) paint(a, a.kind, areaPolys(a))
+  for (const poly of STEEP_GROUND) fillPolygon(g, poly, (c) => (g.stairs[c] = 1))
   for (let c = 0; c < w * h; c++) if (!inside[c] && Number.isFinite(g.cost[c])) g.cost[c] *= OUTSIDE_FENCE
-  // buildings
-  for (const d of [...buildingFootprints, ...planFootprints])
-    for (const ring of parsePath(d)) fillPolygon(g, ring, (c) => (g.cost[c] = Infinity))
-  // the fence, open in the gates
-  FENCE.forEach((a, k) => {
-    const b = FENCE[(k + 1) % FENCE.length]
+  // buildings that stand on the ground (cellars reaching under a courtyard do not block it)
+  for (const d of roofFootprints[2]) for (const ring of parsePath(d)) fillPolygon(g, ring, (c) => (g.cost[c] = Infinity))
+  // cells closer than `width` to a line are closed, except where `open` says so
+  const block = (a: Vec, b: Vec, width: number, open?: (p: Vec) => boolean) => {
     const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - 1 - x0) / CELL))
     const i1 = Math.min(w - 1, Math.ceil((Math.max(a[0], b[0]) + 1 - x0) / CELL))
     const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - 1 - y0) / CELL))
@@ -231,11 +253,18 @@ function buildGrid(names: NavGraph["outdoorNames"]): OutdoorGrid {
       for (let i = i0; i <= i1; i++) {
         const c = j * w + i
         const p = cellCenter(g, c)
-        if (distanceToSegment(p, a, b) >= 0.45) continue
-        if (GATES.some((gate) => distanceToSegment(p, gate.line[0], gate.line[1]) < 0.3)) continue
-        g.cost[c] = Infinity
+        if (distanceToSegment(p, a, b) < width && !open?.(p)) g.cost[c] = Infinity
       }
-  })
+  }
+  // the fence, open where its nearest point lies in a gate (over the gate's whole width, also for narrow ones)
+  const inGate = (p: Vec) =>
+    GATES.some(({ line: [a, b] }) => {
+      const t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)
+      return t > 0 && t < 1 && distanceToSegment(p, a, b) < 0.45
+    })
+  FENCE.forEach((a, k) => block(a, FENCE[(k + 1) % FENCE.length], 0.45, inGate))
+  // retaining walls and railings: just wide enough that no step crosses them (half a cell's diagonal)
+  for (const { line } of OUTDOOR_WALLS) for (let k = 0; k + 1 < line.length; k++) block(line[k], line[k + 1], 0.36)
   return g
 }
 

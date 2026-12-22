@@ -29,7 +29,7 @@ export interface RouteStep {
   kind: "start" | "treppe" | "aufzug" | "ausgang" | "eingang" | "tor" | "weg" | "ziel"
   title: string
   detail?: string
-  // level on which the step happens (outdoor steps: the level the route came from) and where
+  // level on which the step happens (outdoors: the level the ground there belongs to) and where
   level: Floor
   at: Vec
   // stairs and lifts: direction, level and point of arrival
@@ -103,12 +103,15 @@ const roomLabel = (g: NavGraph, r: number) => {
 const withBuilding = (label: string, building: string) =>
   label.includes(building) ? label : label.endsWith(")") ? `${label.slice(0, -1)}, ${building})` : `${label} (${building})`
 
+// level of the ground in a raster cell; null on slopes and steps between two levels
+const groundLevel = (g: NavGraph, cell: number) => (g.grid.floor[cell] || null) as Floor | null
+
 function resolve(g: NavGraph, end: RouteEnd, currentLevel: Floor): End | null {
   if (typeof end !== "string") {
     if (!end.cells.size) return null
     let best = -1
     for (const [c, cost] of end.cells) if (best < 0 || cost < end.cells.get(best)!) best = c
-    return { label: end.label, rooms: [], cells: [...end.cells.keys()], cellCost: end.cells, point: cellCenter(g.grid, best), level: currentLevel, toward: end.toward }
+    return { label: end.label, rooms: [], cells: [...end.cells.keys()], cellCost: end.cells, point: cellCenter(g.grid, best), level: groundLevel(g, best) ?? currentLevel, toward: end.toward }
   }
   const id = end
   const b = buildingsById[id]
@@ -139,8 +142,8 @@ function resolve(g: NavGraph, end: RouteEnd, currentLevel: Floor): End | null {
       m[1] += p[1] / n
     }
     // the cell nearest to the middle stands for the area
-    const point = cellCenter(g.grid, cells.reduce((best, c) => (dist(cellCenter(g.grid, c), m) < dist(cellCenter(g.grid, best), m) ? c : best)))
-    return { label: g.outdoorNames[idx].name, rooms: [], cells, point, level: currentLevel }
+    const middle = cells.reduce((best, c) => (dist(cellCenter(g.grid, c), m) < dist(cellCenter(g.grid, best), m) ? c : best))
+    return { label: g.outdoorNames[idx].name, rooms: [], cells, point: cellCenter(g.grid, middle), level: groundLevel(g, middle) ?? currentLevel }
   }
   const rooms = g.buildingRooms.get(id)
   if (rooms?.length) {
@@ -493,6 +496,7 @@ function describe(
       const gate = prevCell ? GATES.find((gt) => crossesGate(prevCell!, here, gt.line)) : undefined
       track(here)
       prevCell = here
+      lastLevel = groundLevel(g, v - nIn) ?? lastLevel
       if (gate) {
         const [[ax, ay], [bx, by]] = gate.line
         push({

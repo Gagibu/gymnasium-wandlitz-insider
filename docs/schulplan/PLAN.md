@@ -58,7 +58,11 @@ rot = Bewuchs). Sie sind schärfer als das DOP20 und wurden über die DOP-Aussch
   (Cafeteria/Mensa?), `uUukH` (unter Umkleiden und kleine Halle), Hilfsumrisse `nTal` (grau: Haus 3 und Mensa
   auf Ebene 2/3) und `haus25` (Haus 2 + 5 + Sporttrakt im OG). `building2`, `haus3`, `haus5`, `essenraum` und
   `nTal` übernehmen ihren Umriss mit `planOutline(…)` aus den Plänen; `L1oB`, `zaub` und `Bergs-komp` sind seit
-  M19e gelöscht (lagen nur noch unter Plänen).
+  M19e gelöscht (lagen nur noch unter Plänen). Seit 22.12.2026 sind alle Hilfsumrisse unsichtbar: Was es auf einer Ebene
+  nicht gibt, zeichnet `renderFootprints` als eine zusammenhängende graue Fläche mit einem Rand aus den Umrissen der Pläne.
+- **Höhen:** Die Schule steht am Hang. Der Boden am Langen Grund, um Haus 3, die Mensa und die Sporthalle liegt auf der Höhe
+  von Ebene 0 (53–56 m), Hof 1–3, die Feldschule, Haus 5 und alles zur Prenzlauer Chaussee hin auf der von Ebene 1 (rund
+  58 m). Dazwischen liegen Böschungen, Mauern und Außentreppen.
 
 ## 4. Design-System (verbindlich für alle Gebäude)
 
@@ -109,8 +113,9 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
 - `lib/school-map/plan/index.ts` – Liste aller Grundrisse (Geometrie + `raeume.json`), fertige Räume und
   Detail-Ebenen je Etage.
 - `lib/school-map/render.tsx` – zeichnet Räume (Innenwand-Stil) und Detail-Ebenen mit Zoom-Stufen, außerdem die
-  Außenanlagen (deckende Flächen, darüber deckende Dächer aller Gebäude- und Grundriss-Umrisse; klickbare Flächen,
-  Beschriftung).
+  Außenanlagen (deckende Flächen, darüber deckende Dächer aus den Umrissen aller Grundrisse; klickbare Flächen,
+  Beschriftung). Seit 22.12.2026 je Ebene: Außenflächen auf einer anderen Höhe sind blasser (`OUTDOOR_STYLE.here`/`away`),
+  und Keller, die unter einen Hof reichen, fehlen auf den Ebenen darüber (`roofFootprints` in `data.ts`).
 - `lib/school-map/layers.tsx` – die Ebenen der Karte als gemerkte Komponenten (Außenanlage, Dächer,
   Außenbeschriftungen, Gebäudeformen, Pläne nach Detailstufe, Schilder + Auswahl).
 - `components/school-map.tsx` – Gesten setzen nur das `transform` der Kartenebene, die CSS-Variablen
@@ -120,10 +125,14 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Raster), `streets.ts` (Wegenetz von Wandlitz, Dijkstra), `outside.ts` (`planRoute`: Schule und Wegenetz verbunden,
   Enden auch `ort:…`/`standort:…` aus `route-points.ts`), `worker.ts`/`client.ts` (Rechnen im Web Worker).
 - `lib/school-map/kiosk.ts` – Infobildschirm (`?kiosk=1`, `&hier=`, `&gross=1`).
-- `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen) in
-  Kartenkoordinaten, aus dem Luftbild abgelesen; `WORLD_BOUNDS` = Ausdehnung des Luftbilds. Die Flächen sind als
-  `BuildingData` mit `style: "outdoor"` auf allen Etagen klickbar (`visual: "none"`, eigene Ebene) und erscheinen in
-  der Suche einmal – auf der gerade gezeigten Etage, Kennzeichen „Außen“.
+- `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen), an den Luftbildern
+  gemessen; seit 22.12.2026 in den Achsen der Gebäude (`campus(…)`) oder des Langen Grunds (`langer(…)`) notiert, damit
+  Kanten gerade und Ecken rechtwinklig bleiben. `ground` = Ebene, auf der man dort steht (1 = Ebene 0, 2 = Ebene 1,
+  „hang“ = dazwischen), `more` = weitere Teilstücke, `dense` = Hecke oder Beet (Routen gehen außen herum),
+  `LOWER_GROUND` = Boden auf Ebene 0, `OUTDOOR_WALLS` = Stützmauern, `STEEP_GROUND` = zu steil für Rollstühle.
+  `WORLD_BOUNDS` = Ausdehnung des Luftbilds. Die Flächen sind als `BuildingData` mit `style: "outdoor"` auf allen Etagen
+  klickbar (`visual: "none"`, eigene Ebene) und erscheinen in der Suche einmal – auf der gerade gezeigten Etage,
+  Kennzeichen „Außen“; die Infotafel nennt ihre Höhe.
 - `lib/school-map/zoom.ts` – Ansicht (`MapView`: Zoom, Verschiebung, Drehung) und ihre Mathematik: Zoomen/Drehen um
   einen Bildschirmpunkt, Begrenzung (der Kartenpunkt in der Bildmitte bleibt in `WORLD_BOUNDS`). Bedienung: Ziehen =
   verschieben (bei jedem Zoom), Mausrad = zoomen, Umschalt + Mausrad / Rechtsklick + Ziehen / Strg + Ziehen = drehen,
@@ -152,7 +161,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Umrisses (B), Flächen ohne Raum (G), Überlappungen der Umrisse einer Ebene (C), Hilfsumrisse aus `data.ts` durch
   Gebäude mit Plan (D), überlappende Außenflächen (E, ausgeschnittene Flächen zählen nicht), Wege unter Flächen (F),
   Straßen über Flächen (S), Doppelwände – Umrisskanten einer Ebene, die bis 0,9 nebeneinander laufen (N) –, Tore neben
-  ihrem Weg oder neben dem Zaun (T) und Wege, die außerhalb des Zauns nicht genau am Straßenrand enden (Z). Listet
+  ihrem Weg oder neben dem Zaun (T), Wege, die außerhalb des Zauns nicht genau am Straßenrand enden (Z), und Türen ins
+  Freie, vor denen der Boden auf der Höhe einer anderen Ebene liegt (H, seit 22.12.2026). Listet
   die gemeinsamen Wände (werden dünn gezeichnet). Gewollte Fälle stehen mit Begründung in `EXCEPTIONS`; Exit-Code 1
   bei allem anderen und Hinweis auf veraltete Ausnahmen.
 - `wege.ts <overpass.json>` – baut das Wegenetz `public/data/wandlitz-wege.json` aus einem OSM-Auszug (Abfrage im
@@ -1166,6 +1176,31 @@ Ablauf jeder Sitzung:
     die Seite oft selbst neu zeichnen. Schärfe deshalb am Bildstrom messen (Chromium: CDP `Page.startScreencast`) oder am
     fertigen Fenster (Firefox: `drawWindow` mit `DRAWWINDOW_USE_WIDGET_LAYERS`), und immer gegen ein Bild, das erst nach
     einer Pause neu gezeichnet wurde. Ein Browser-Test prüft jetzt, dass der Hinweis nach dem Zoomen wegfällt.
+- 22.12.2026 (Auftrag: alle Außenanlagen und Grünflächen auf den Luftbildern nachmessen, ihr Verhalten über die Ebenen prüfen,
+  die Stelle unter den Umkleiden der kleinen Halle auf Ebene 0 schön machen, die große Halle genau in der Mitte teilen):
+  - **Alle Flächen neu gemessen** an den Luftbildern (DOP20 vom 01.05.2026 in Farbe und Infrarot; 2023, 2020 und 2017 für
+    Stellen unter Bäumen und im Schatten), mit Raster in den Achsen der Gebäude und des Langen Grunds. Hof 2 ist 34 × 31 m
+    groß. Neu gezeichnet: die Beete auf den Parkplätzen, in Hof 3 und bei den Fahrradständern, der halbrunde Platz in
+    Hof 3, der Platz am Beach-Volleyballfeld, die Terrasse der Mensa, der tiefe Gang um die Sporthalle und die
+    Stützmauern. Aus 34 Flächen sind 50 geworden (mit 70 Teilstücken), alle alten Kennungen gelten weiter.
+  - **Was sich draußen geändert hat:** An der Hofseite des Foyers wurde zwischen 2020 und 2023 eine Rampe mit Podest gebaut
+    (die Stufen der Pläne von 2011 sind weg). Die Außentreppe am Keller westlich von Haus 1 gibt es nicht mehr; vor den
+    Ausgängen führen Stufen nach Norden hinauf. Beides ist gezeichnet, die alten Treppen sind aus den Grundrissen
+    entfernt. Auf Ebene 1 steht jetzt auch der Fuß der Außentreppe an der Aula.
+  - **Höhe je Fläche** nach dem Gelände- und Oberflächenmodell der LGB (nur angesehen). Auf jeder Ebene sind die Flächen
+    voll gefärbt, auf die man dort hinausgehen kann, die anderen blasser; Böschungen und Außentreppen gehören zu beiden
+    Ebenen. Alle Türen ins Freie passen dazu (neue Regel H). Die Terrasse über dem Keller westlich von Haus 1 ist auf
+    Ebene 1 und 2 jetzt Teil von Hof 1, vorher lag dort ein graues Dach.
+  - **Unter den Umkleiden der kleinen Halle:** Auf Ebene 0 lagen mehrere Hilfsumrisse nebeneinander, ein Streifen am
+    überdachten Gang blieb ohne Rand. Jetzt hat alles, was es auf einer Ebene nicht gibt, eine gemeinsame graue Fläche mit
+    einem durchgehenden Rand – auf allen Ebenen und im Druck.
+  - **Große Halle:** genau in der Mitte (17,7 von 35,4 m) in gH1 und gH2 geteilt, gestrichelte Linie. Jede Hälfte hat ihre
+    eigene Tür zum Foyer, einen Notausgang und einen Geräteraum. `sh-halle` ist jetzt gH1 (alte Links gelten weiter),
+    `sh-halle-2` ist gH2. Welche Hälfte wirklich gH1 heißt, ist angenommen (siehe 11).
+  - **Routen:** Mauern sperren, Hecken und Beete werden umgangen, Schritte im Freien stehen auf der richtigen Ebene. Ohne
+    Treppen kommt man jetzt über die Rampe ins Foyer; über den steilen Garten an Haus 1 führt so ein Weg nicht mehr,
+    sondern durch die Mensa zum Aufzug. Schmale Tore waren im Raster fast geschlossen, sie sind jetzt so breit wie
+    gezeichnet.
 
 ## 11. Offene Fragen
 
@@ -1196,6 +1231,14 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
   stufenloser Weg hinein (vier Stufen vom Flur hinunter zum Podest vor der Aula).
 
 ### Weitere offene Punkte
+- **Große Halle (22.12.2026):** Welche Hälfte heißt gH1? Angenommen: die zu Hof 2 (erste Tür vom Eingang, Geräteraum 1).
+  Falls andersherum: in `raeume.json` die Angaben von `sh-halle` und `sh-halle-2` tauschen.
+- **Außenanlagen nach dem Luftbild (22.12.2026), bitte vor Ort ansehen:**
+  - Rampe und Stufen am Foyer (Hof 1): Stimmt die Lage, und ist die Rampe für Rollstühle gedacht?
+  - Ausgänge an der Westecke von Haus 1 auf Ebene 0: Führen Stufen nach Norden zum Platz an Haus 3 hinauf?
+  - Acht helle, gestreifte Gebilde auf der Terrasse über dem Keller von Haus 1 und vier an der Mensa: Bänke oder Tische?
+  - Zwei quadratische Einfassungen auf dem Platz am Beach-Volleyballfeld: Bänke, Beete oder Spielgeräte?
+  - Kommt man vom Parkplatz an der Feldschule direkt durch das Grün zum Beach-Volleyballfeld? (Routen gehen dort durch)
 - **Verbinder UG (17.12.2026):**
   - Ist der Gang zwischen Heizung und Vorraum wirklich eine durchgehende Treppe ins EG?
   - Gibt es zwischen Technikraum und Heizung einen offenen Durchgang mit Stufen, und geht es dort hinunter?
@@ -1236,8 +1279,8 @@ Was der öffentliche Plan zeigt und wie man ihn einschränken könnte (für die 
 - **Südliches Tor an der Prenzlauer Chaussee (19.12.2026):** Im Luftbild steht es rund 2,5 m weiter innen als der Zaun.
   Stimmt das, und läuft der Zaun dort nach innen?
 - „RIP“-Kästchen an der Sprintbahn (Skizze) – Bedeutung unklar.
-- **Pflaster ohne Namen:** Die Fläche zwischen Hof 2, Feldschule und Beachvolleyballfeld ist als Pflaster gezeichnet, aber
-  nicht anklickbar. Gehört sie zu Hof 2 oder ist sie ein eigener Platz?
+- **Platz am Beach-Volleyballfeld:** Die Pflasterfläche zwischen Hof 2, Feldschule und Beach-Volleyballfeld ist seit
+  22.12.2026 eine eigene Fläche mit diesem beschreibenden Namen. Gehört sie zu Hof 2, oder hat sie einen eigenen Namen?
 - **Rasenstück an der Feldschule:** Im Luftbild liegen darauf etwa fünf runde helle Gebilde – Sitzsteine, Beete, Kunst?
 - **Tor am Langen Grund (Nordost):** Es folgt genau der Einfahrt des Wirtschaftshofs, seit 19.12.2026 nach dem Luftbild
   5,7 Einheiten (7,4 m) breit – stimmt das vor Ort?

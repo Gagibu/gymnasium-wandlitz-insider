@@ -23,6 +23,10 @@ export type ShapeGeometry =
 
 export type SafetyIcon = "brandmelder" | "feuerloescher"
 
+// level on which one stands on an outdoor area (the school lies on a slope): 1 = Ebene 0, 2 = Ebene 1, "hang" = slope
+// or steps between the two
+export type OutdoorGround = 1 | 2 | "hang"
+
 export interface BuildingData {
   id: BuildingId
   name: string
@@ -39,6 +43,8 @@ export interface BuildingData {
   // (stairs in front of a wall) get a thin edge instead of walls;
   // outdoor areas (courtyards, sports grounds, parking, streets) are drawn in their own layer on every floor
   style?: "room" | "traffic" | "exterior" | "outdoor"
+  // outdoor areas: the level they lie on
+  ground?: OutdoorGround
   // rooms and safety signs of a detailed floor plan: the building they belong to (its name and, if the plan replaces
   // an overall outline, that outline's id) and their own name and number
   planRoom?: { building: string; buildingId?: BuildingId; name: string; number?: string; sign?: true }
