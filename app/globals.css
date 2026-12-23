@@ -123,3 +123,66 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* App design (data-design="app" on <html>): navigation bar at the bottom, in landscape on the left.
+   --app-bar-bottom / --app-bar-left are the space the bar takes; both are 0 in web design. */
+:root {
+  --app-bar-bottom: 0px;
+  --app-bar-left: 0px;
+}
+html[data-design="app"] {
+  --app-bar-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) {
+  html[data-design="app"] {
+    --app-bar-bottom: 0px;
+    --app-bar-left: calc(5rem + env(safe-area-inset-left));
+  }
+}
+html[data-design="app"] body {
+  padding-bottom: var(--app-bar-bottom);
+  padding-left: var(--app-bar-left);
+}
+.app-tabbar {
+  display: none;
+}
+html[data-design="app"] .app-tabbar {
+  display: flex;
+}
+
+/* Print view of the school map (/schulplan/drucken): light paper, also on the dark screen. The map's colours all come
+   from these variables (and --map-bg), so the same layers draw dark lines on white here. */
+.plan-paper {
+  --background: #fff;
+  --card: #fff;
+  --foreground: #1c1c1c;
+  --muted-foreground: #5f5f5f;
+  --border: #d4d4d4;
+  --primary: oklch(0.5 0.15 145);
+  background: #fff;
+  color: #1c1c1c;
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .print-hide {
+    display: none !important;
+  }
+  .print-sheet {
+    break-inside: avoid;
+    break-after: page;
+  }
+  .print-sheet:last-child {
+    break-after: auto;
+  }
+}
+
+/* full page height minus the app bar */
+@utility min-h-page {
+  min-height: calc(100vh - var(--app-bar-bottom, 0px));
+}

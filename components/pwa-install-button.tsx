@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useSyncExternalStore } from "react"
 import { Download, Smartphone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -9,35 +9,29 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
 }
 
+// opened as an installed app (from the home screen)
+const STANDALONE = "(display-mode: standalone)"
+const subscribeStandalone = (onChange: () => void) => {
+  const query = window.matchMedia(STANDALONE)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
 export function PWAInstallButton() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
-  const [isInstallable, setIsInstallable] = useState(false)
-  const [isInstalled, setIsInstalled] = useState(false)
+  const [justInstalled, setJustInstalled] = useState(false)
+  const standalone = useSyncExternalStore(subscribeStandalone, () => window.matchMedia(STANDALONE).matches, () => false)
+  const isInstalled = standalone || justInstalled
 
+  // the service worker is registered in the root layout (components/service-worker.tsx)
   useEffect(() => {
-    // Register the offline-capable service worker
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
-        .catch(() => {
-          // Ignore errors - SW registration is optional
-        })
-    }
-
-    // Check if already installed
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setIsInstalled(true)
-      return
-    }
-
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      setIsInstallable(true)
     }
 
     const handleAppInstalled = () => {
-      setIsInstalled(true)
-      setIsInstallable(false)
+      setJustInstalled(true)
       setDeferredPrompt(null)
     }
 
@@ -66,10 +60,9 @@ export function PWAInstallButton() {
     const { outcome } = await deferredPrompt.userChoice
 
     if (outcome === "accepted") {
-      setIsInstalled(true)
+      setJustInstalled(true)
     }
     setDeferredPrompt(null)
-    setIsInstallable(false)
   }
 
   if (isInstalled) {

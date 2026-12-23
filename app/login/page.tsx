@@ -5,7 +5,7 @@ import { SiteNavigation } from "@/components/site-navigation"
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+    <main className="min-h-page bg-background flex flex-col items-center justify-center px-4">
       <SiteNavigation />
 
       <div className="w-full max-w-md">

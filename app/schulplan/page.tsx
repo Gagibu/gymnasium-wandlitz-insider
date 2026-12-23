@@ -2,12 +2,14 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { SiteNavigation } from "@/components/site-navigation"
 import { SchoolMap } from "@/components/school-map"
+import { SchoolMapBoundary } from "@/components/school-map-boundary"
 
 export default function SchulplanPage() {
   return (
-    <main className="min-h-screen bg-background py-12 px-4">
+    <main className="min-h-page bg-background py-12 px-4">
       <SiteNavigation />
-      <div className="max-w-3xl mx-auto">
+      {/* breite Bildschirme: Karte und Details nebeneinander (siehe SchoolMap) */}
+      <div className="max-w-3xl xl:max-w-[100rem] mx-auto">
         {/* Back link */}
         <Link
           href="/"
@@ -25,7 +27,9 @@ export default function SchulplanPage() {
           um nähere Informationen zu den Räumen und Bereichen zu erhalten.
         </p>
 
-        <SchoolMap />
+        <SchoolMapBoundary>
+          <SchoolMap />
+        </SchoolMapBoundary>
 
         {/* Footer */}
         <footer className="mt-12 pt-8 border-t border-border">

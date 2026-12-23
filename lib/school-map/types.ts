@@ -1,39 +1,4 @@
-export type BuildingId =
-  | "building1"
-  | "building2"
-  | "haus2"
-  | "haus3"
-  | "haus5"
-  | "foyer"
-  | "essenraum"
-  | "haus1"
-  | "Archiv"
-  | "Foyer2"
-  | "Bibliothek"
-  | "uUukH"
-  | "L1oB"
-  | "zaub"
-  | "Bergs-komp"
-  | "nTal"
-  | "haus25"
-  | "feldschuleRaum050"
-  | "feldschuleRaum051"
-  | "feldschuleRaum052"
-  | "feldschuleRaum053"
-  | "feldschuleRaum054"
-  | "feldschuleRaum055"
-  | "feldschuleHausmeister"
-  | "feldschuleLehrerzimmer"
-  | "feldschuleVorbereitungsraum"
-  | "feldschuleMusikschuleBarnim"
-  | "feldschulePutzmittelraum"
-  | "feldschuleWcJungen"
-  | "feldschuleWcMaedchen"
-  | "feldschuleWcLehrer"
-  | "feldschuleFeuerloescher1"
-  | "feldschuleFeuerloescher2"
-  | "feldschuleFeuermelder1"
-  | "feldschuleFeuermelder2"
+export type BuildingId = string
 
 export type Floor = 1 | 2 | 3
 // "none" renders nothing in the normal buckets (not even a muted outline) but the shape still
@@ -54,11 +19,19 @@ export interface FloorState {
 export type ShapeGeometry =
   | { kind: "path"; d: string }
   | { kind: "rect"; width: number; height: number; x: number; y: number; transform?: string }
-  | { kind: "ellipse"; cx: number; cy: number; rx: number; ry: number; transform?: string }
+  | { kind: "icon"; icon: SafetyIcon; cx: number; cy: number }
+
+export type SafetyIcon = "brandmelder" | "feuerloescher"
+
+// level on which one stands on an outdoor area (the school lies on a slope): 1 = Ebene 0, 2 = Ebene 1, "hang" = slope
+// or steps between the two
+export type OutdoorGround = 1 | 2 | "hang"
 
 export interface BuildingData {
   id: BuildingId
   name: string
+  // overall outlines that span several levels: the level is part of the shown name ("Haus 2 – Ebene 1", `buildingName`)
+  levelInName?: true
   shortName: string
   description: string
   rooms: string[]
@@ -66,6 +39,15 @@ export interface BuildingData {
   ariaLabel: string
   geometry: ShapeGeometry
   floors: Record<Floor, FloorState>
+  // floor-plan rooms draw real-size interior walls; traffic areas get a light tint; exterior parts of a plan
+  // (stairs in front of a wall) get a thin edge instead of walls;
+  // outdoor areas (courtyards, sports grounds, parking, streets) are drawn in their own layer on every floor
+  style?: "room" | "traffic" | "exterior" | "outdoor"
+  // outdoor areas: the level they lie on
+  ground?: OutdoorGround
+  // rooms and safety signs of a detailed floor plan: the building they belong to (its name and, if the plan replaces
+  // an overall outline, that outline's id) and their own name and number
+  planRoom?: { building: string; buildingId?: BuildingId; name: string; number?: string; sign?: true }
 }
 
 export type SearchResult = {
