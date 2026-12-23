@@ -74,6 +74,30 @@ test("Große Halle in zwei Hälften, Außenflächen nennen ihre Höhe", async ({
   await expect(page.getByText("Höhe von Ebene 0").first()).toBeVisible()
 })
 
+test("Entwicklermodus nennt die IDs und findet Formen", async ({ page }) => {
+  await page.goto("/schulplan?dev=1")
+  const dev = page.getByRole("region", { name: "Entwicklermodus" })
+  await expect(dev).toContainText(/\d+ Formen auf Ebene 1/)
+  // ohne Antippen: die IDs stehen auf der Karte, statt der Namen
+  await expect(page.locator('svg[aria-label="Interaktiver Schulplan"] text', { hasText: /^schulhof$/ })).toBeAttached()
+  // eine Tür im Untergeschoss: die Karte wechselt die Ebene und nennt, was dort liegt
+  const field = dev.getByRole("textbox")
+  await field.click()
+  await field.pressSequentially("h1-ug-tuer-3")
+  await field.press("Enter")
+  await expect(dev).toContainText(/Formen auf Ebene 0/)
+  await expect(dev.getByRole("button", { name: "ID h1-ug-tuer-3 kopieren" })).toBeVisible()
+  await expect(dev.getByRole("button", { name: "ID h1-ug-wc-d kopieren" })).toBeVisible()
+  // ausschalten, und mit der Taste D wieder ein
+  await dev.getByRole("button", { name: "Entwicklermodus beenden" }).click()
+  await expect(dev).toHaveCount(0)
+  expect(new URL(page.url()).searchParams.has("dev")).toBe(false)
+  await map(page).focus()
+  await page.keyboard.press("d")
+  await expect(dev).toBeVisible()
+  expect(new URL(page.url()).searchParams.get("dev")).toBe("1")
+})
+
 test("Route in der Schule aus dem Link", async ({ page }) => {
   await page.goto("/schulplan?von=h1-og-informatik&nach=h2-og-aula")
   const metres = await routeMetres(page)

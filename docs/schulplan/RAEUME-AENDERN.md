@@ -8,7 +8,8 @@ Textdatei. Das geht direkt im Browser auf GitHub.
 1. Auf GitHub anmelden und die Datei öffnen:
    [lib/school-map/raeume.json](https://github.com/Gagibu/gymnasium-wandlitz-insider/blob/main/lib/school-map/raeume.json)
 2. Oben rechts auf den **Stift** („Edit this file“) klicken.
-3. Mit **Strg + F** nach der Raumnummer oder dem Namen suchen. Die Räume sind nach Haus und Ebene sortiert.
+3. Mit **Strg + F** nach der Raumnummer oder dem Namen suchen. Die Räume sind nach Haus und Ebene sortiert. Hat ein Raum
+   keine Nummer, hilft seine Kennung: Der Schulplan zeigt sie mit `?dev=1` am Ende der Adresse (`…/schulplan?dev=1`).
 4. Den Text **zwischen den Anführungszeichen** ändern.
 5. Oben rechts auf **„Commit changes…“**, kurz dazuschreiben, was sich geändert hat, und bestätigen.
 6. Die Website baut sich neu; nach ein bis zwei Minuten ist die Änderung zu sehen.

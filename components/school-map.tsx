@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { preconnect } from "react-dom"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import {
   ChevronDown,
@@ -42,6 +43,7 @@ import {
   flight,
   rotateAt,
   viewAt,
+  viewCentre,
   zoomAt,
   type MapView,
 } from "@/lib/school-map/zoom"
@@ -73,6 +75,12 @@ import { TILE_ORIGIN, TileLayer, type TileGeometry } from "@/lib/school-map/tile
 import { isOutsidePoint, placePointId } from "@/lib/school-map/route-points"
 import { MapAttribution, MapSources } from "@/components/school-map-attribution"
 
+// Entwicklermodus (IDs aller Formen): wird erst geladen, wenn ihn jemand einschaltet; ohne ihn läuft die Karte weiter
+const SchoolMapDev = dynamic(
+  () => import("@/components/school-map-dev").then((m) => m.SchoolMapDev).catch(() => () => null),
+  { ssr: false }
+)
+
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
 const angleOf = (x: number, y: number) => (Math.atan2(y, x) * 180) / Math.PI
 const isMapControl = (target: EventTarget | null) =>
@@ -99,6 +107,8 @@ const KEY_ZOOM_MS = 180
 const MAP_KEYS_HINT = "Pfeiltasten verschieben · + / − zoomen · Bild ↑/↓ Ebene · Pos1 zur Schule · N Norden"
 // fitting a route or selection zooms in at most this far (px per map unit; a phone stops at maxZoom long before)
 const FIT_MAX_PPU = 20
+// from this width of the map (px) on, the developer mode's panel lies on it without covering its middle
+const DEV_FLOAT_FROM = 880
 // wide screens (Tailwind xl): map and details side by side – embedded as two columns, in full screen with a side panel
 const WIDE_QUERY = "(min-width: 1280px)"
 const subscribeWide = (onChange: () => void) => {
@@ -170,6 +180,22 @@ export function SchoolMap() {
   useEffect(() => {
     floorRef.current = floor
   }, [floor])
+
+  // Entwicklermodus: ?dev=1 im Link oder Taste D auf der Karte
+  const [isDev, setIsDev] = useState(false)
+  useEffect(() => {
+    const read = () => {
+      if (new URLSearchParams(window.location.search).get("dev") === "1") setIsDev(true)
+    }
+    read()
+  }, [])
+  const switchDev = useCallback((on: boolean) => {
+    setIsDev(on)
+    const url = new URL(window.location.href)
+    if (on) url.searchParams.set("dev", "1")
+    else url.searchParams.delete("dev")
+    window.history.replaceState(window.history.state, "", url.href)
+  }, [])
 
   const [isExpandToggled, setIsExpandToggled] = useState(false)
   const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false)
@@ -456,6 +482,13 @@ export function SchoolMap() {
   const planRef = useRef<SVGGElement>(null)
   const routeRef = useRef<SVGGElement>(null)
   const markersRef = useRef<SVGGElement>(null)
+  // Ebene des Entwicklermodus: als Ref für applyView, als Zustand, damit er hineinzeichnen kann
+  const devRef = useRef<SVGGElement | null>(null)
+  const [devLayer, setDevLayer] = useState<SVGGElement | null>(null)
+  const holdDevLayer = useCallback((el: SVGGElement | null) => {
+    devRef.current = el
+    setDevLayer(el)
+  }, [])
 
   // Hintergrundkarte (basemap.de) unter dem Plan: eigene Ebene, folgt jeder Ansicht (lib/school-map/tiles.ts)
   const tilesRef = useRef<HTMLDivElement>(null)
@@ -518,6 +551,7 @@ export function SchoolMap() {
       fadePlanLabels(planRef.current, unit > 0 ? v.zoom * unit : 0)
       routeRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
       markersRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
+      devRef.current?.style.setProperty(MAP_UNIT_VAR, unit > 0 ? String(1 / (v.zoom * unit)) : "0")
     },
     [getUnit, getTileGeometry, moveLayer]
   )
@@ -1052,7 +1086,10 @@ export function SchoolMap() {
       const bar = document.querySelector<HTMLElement>("[data-route-bar]")
       const barBottom = bar ? bar.getBoundingClientRect().bottom : -Infinity
       const top = Math.max(isFullscreen ? Math.max(rect.top, searchBottom) : rect.top, barBottom)
-      const bottom = isFullscreen ? Math.min(rect.bottom, windowHeight - sheetHeight) : rect.bottom
+      // auf dem Handy nimmt das Feld des Entwicklermodus unten fast die ganze Breite ein
+      const panel = document.querySelector("[data-dev-floating]")?.getBoundingClientRect()
+      const free = panel && panel.width > rect.width / 2 && panel.top - top > 120 ? panel.top : Infinity
+      const bottom = Math.min(isFullscreen ? Math.min(rect.bottom, windowHeight - sheetHeight) : rect.bottom, free)
       const margin = Math.min(48, 0.12 * Math.min(rect.width, bottom - top))
       const w = Math.max(40, rect.width - 2 * margin)
       const h = Math.max(40, bottom - top - 2 * margin)
@@ -1088,6 +1125,26 @@ export function SchoolMap() {
     setSelected((prev) => (prev && !buildingsById[prev].floors[level].clickable ? null : prev))
   }, [])
 
+  // für den Entwicklermodus: Kartenpunkt unter einem Bildschirmpunkt, und eine Form ins Bild holen
+  const mapPointAt = useCallback(
+    (clientX: number, clientY: number): Vec | null => {
+      const origin = getOrigin()
+      const unit = getUnit()
+      if (!origin || !(unit > 0)) return null
+      const v = viewRef.current
+      const c = viewCentre({ ...v, pan: { x: v.pan.x - (clientX - origin.x), y: v.pan.y - (clientY - origin.y) } }, unit)
+      return [c.x, c.y]
+    },
+    [getOrigin, getUnit]
+  )
+  const showShape = useCallback(
+    (level: Floor, points: Vec[]) => {
+      showLevel(level)
+      fitPointsRef.current(points, MAX_ZOOM)
+    },
+    [showLevel]
+  )
+
   // Zoom per Taste um die Kartenmitte, kurz animiert; schnelle Tastendrücke zählen vom Ziel des laufenden Schritts
   const keyZoomTargetRef = useRef<number | null>(null)
   const zoomCentered = useCallback(
@@ -1103,7 +1160,7 @@ export function SchoolMap() {
   )
 
   // Tastatur, wenn die Karte oder ein Raum darin den Fokus hat: Pfeile verschieben (mit Umschalt weiter), +/− zoomen,
-  // Bild auf/ab wechselt die Ebene, Pos1 zurück zur Schule, N richtet nach Norden aus.
+  // Bild auf/ab wechselt die Ebene, Pos1 zurück zur Schule, N richtet nach Norden aus, D schaltet den Entwicklermodus.
   const handleMapKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -1148,12 +1205,16 @@ export function SchoolMap() {
         case "N":
           orientNorth()
           break
+        case "d":
+        case "D":
+          switchDev(!isDev)
+          break
         default:
           return
       }
       e.preventDefault()
     },
-    [cancelAnimation, panBy, zoomCentered, floor, showLevel, resetView, orientNorth]
+    [cancelAnimation, panBy, zoomCentered, floor, showLevel, resetView, orientNorth, isDev, switchDev]
   )
 
   // Routenplaner offen: Graph und Wegenetz schon im Hintergrund vorbereiten, während Start und Ziel gewählt werden
@@ -1638,8 +1699,9 @@ export function SchoolMap() {
               >
                 <OutdoorLayer floor={floor} onSelect={handleSelect} basemap={basemap} />
                 <FootprintLayer floor={floor} />
+                {/* im Entwicklermodus stehen die IDs dort, wo sonst die Namen stehen */}
                 <g ref={labelsRef}>
-                  {scale >= 2 && (
+                  {scale >= 2 && !isDev && (
                     <OutdoorLabelLayer rotation={rotation} unitsPerPx={unitPx > 0 ? 1 / (zoom * unitPx) : 0} basemap={basemap} />
                   )}
                 </g>
@@ -1649,7 +1711,7 @@ export function SchoolMap() {
                   </g>
                 )}
                 <g ref={planRef}>
-                  <PlanLayer floor={floor} lod={lod} rotation={lod >= 2 ? rotation : 0} />
+                  <PlanLayer floor={floor} lod={isDev && lod > 1 ? 1 : lod} rotation={lod >= 2 && !isDev ? rotation : 0} />
                 </g>
                 {scale >= 1 && (
                   <g ref={overlayRef}>
@@ -1679,6 +1741,7 @@ export function SchoolMap() {
                   {place && <PlacePin at={place.at} name={place.name} rotation={rotation} />}
                   {live.position && <LivePositionPin {...live.position} />}
                 </g>
+                {isDev && <g ref={holdDevLayer} />}
               </svg>
             </div>
             </div>
@@ -1886,7 +1949,8 @@ export function SchoolMap() {
             <p
               role="status"
               className={cn(
-                levelHint
+                // im Entwicklermodus liegt dort sein Feld
+                levelHint && !isDev
                   ? "mb-0.5 max-w-[min(18rem,calc(100vw-6rem))] rounded-lg border border-border bg-card/95 px-2.5 py-1.5 text-xs leading-snug text-foreground shadow-md backdrop-blur-sm animate-in fade-in slide-in-from-left-1"
                   : "sr-only"
               )}
@@ -1929,6 +1993,22 @@ export function SchoolMap() {
         </div>
 
         {!isFullscreen && <MapAttribution className="mt-1 px-1 text-right" />}
+
+        {isDev && (
+          <SchoolMapDev
+            floor={floor}
+            rotation={rotation}
+            pxPerUnit={zoom * unitPx}
+            layer={devLayer}
+            map={containerRef}
+            pointAt={mapPointAt}
+            onShow={showShape}
+            onClose={() => switchDev(false)}
+            floating={isFullscreen || viewportWidth >= DEV_FLOAT_FROM}
+            // eingebettet liegt es unten links auf der Karte, neben der Ebenenauswahl (24 px Rand der Karte im Kasten)
+            style={isFullscreen ? controlsStyle : { left: "6.25rem", top: baseViewportHeight + 4, transform: "translateY(-100%)" }}
+          />
+        )}
 
         {!isFullscreen && (
           <p className="text-balance text-center text-sm leading-relaxed text-muted-foreground md:text-base">

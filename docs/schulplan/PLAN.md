@@ -125,6 +125,12 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Raster), `streets.ts` (Wegenetz von Wandlitz, Dijkstra), `outside.ts` (`planRoute`: Schule und Wegenetz verbunden,
   Enden auch `ort:…`/`standort:…` aus `route-points.ts`), `worker.ts`/`client.ts` (Rechnen im Web Worker).
 - `lib/school-map/kiosk.ts` – Infobildschirm (`?kiosk=1`, `&hier=`, `&gross=1`).
+- `lib/school-map/dev.ts`, `components/school-map-dev.tsx` – Entwicklermodus (`?dev=1` oder Taste D auf der Karte, seit
+  23.12.2026): schreibt an jede Form ihre ID und nennt alle IDs unter dem Zeiger, dazu die Lage in Karteneinheiten und in
+  den Metern des Grundrisses. Wird erst beim Einschalten geladen. Woher die IDs kommen, steht im Kopf von `dev.ts`:
+  Räume und Außenflächen haben ihre feste Kennung, Türen, Fenster, Treppen und Linien sind in der Reihenfolge der
+  Grundriss-Datei gezählt (`h1-eg-tuer-12` = 12. Eintrag in `doors`) – kommt dazwischen etwas dazu, rücken die Nummern
+  dahinter weiter.
 - `lib/school-map/outdoor.ts` – Außenanlagen (Höfe, Grünflächen, Sportflächen, Parkplätze, Straßen), an den Luftbildern
   gemessen; seit 22.12.2026 in den Achsen der Gebäude (`campus(…)`) oder des Langen Grunds (`langer(…)`) notiert, damit
   Kanten gerade und Ecken rechtwinklig bleiben. `ground` = Ebene, auf der man dort steht (1 = Ebene 0, 2 = Ebene 1,
@@ -169,6 +175,8 @@ Detailstufen (Level of Detail) nach Zoomfaktor:
   Kopf der Datei); `check-navigation.ts` plant damit auch Routen nach Wandlitz.
 - `check-raeume.ts` – prüft `lib/school-map/raeume.json` gegen die Grundrisse und erklärt Fehler ohne Fachsprache
   (Zeile, Kennung, was fehlt); Teil von `npm run check:schulplan`.
+- `check-kennungen.ts` – IDs des Entwicklermodus: keine doppelt, alles Anklickbare hat eine, ein Klick auf jede
+  Beschriftung findet ihre Form (Teil von `npm run check:schulplan`).
 - `check-uebergaenge.ts` – Routen von drei Stellen der Schule in zwölf Richtungen nach Wandlitz: Jede muss an einem
   Tor über den Zaun gehen, ohne Sprung oder Kehrtwende zwischen dem Raster der Schule und dem OSM-Wegenetz (Teil von
   `npm run check:schulplan`).
@@ -1201,6 +1209,15 @@ Ablauf jeder Sitzung:
     Treppen kommt man jetzt über die Rampe ins Foyer; über den steilen Garten an Haus 1 führt so ein Weg nicht mehr,
     sondern durch die Mensa zum Aufzug. Schmale Tore waren im Raster fast geschlossen, sie sind jetzt so breit wie
     gezeichnet.
+- 23.12.2026 (Auftrag: kleiner Entwicklermodus mit eindeutigen IDs für jede Form; Frage zu basemap.de):
+  - **Entwicklermodus** wie in Abschnitt 5 beschrieben: 1457 Formen, alle IDs verschieden. Neu dafür: Die Zeichenroutine
+    meldet auf Wunsch jede Tür, jedes Fenster usw. (`onPart` in `engine.ts`), Teilstücke von Außenflächen, Tore, Mauern und
+    Zaunstücke haben Nummern. Im normalen Betrieb ändert sich nichts, auch die Ladegröße nicht.
+  - **Warum die Hintergrundkarte langsam wirkt** (gemessen in Chromium, 1600 × 900): Der Server von basemap.de antwortet
+    schnell (Median 0,05–0,12 s je Kachel), spricht aber nur HTTP/1.1. Der Browser holt darum höchstens 6 Kacheln
+    gleichzeitig, die übrigen warten im Mittel 1–2 s; die 24 sichtbaren sind 1,4–3 s nach der ersten Anfrage da. Abhilfe
+    wäre, die Kacheln rund um die Schule mit auf die eigene Seite zu legen (CC BY 4.0 erlaubt es mit Quellenvermerk). Noch
+    nicht umgesetzt, dem Nutzer angeboten.
 
 ## 11. Offene Fragen
 

@@ -5,6 +5,8 @@ Schule: vom Foyer durch Haus 2 und Haus 5, über Keller und Haus 1 zu Haus 3 und
 jedem Punkt steht in Klammern, was die Karte heute annimmt.
 
 **Mitnehmen:** Handy mit dem Schulplan, Zollstock oder Maßband (für Haus 3), diese Liste.
+**Stellen genau benennen:** Mit `?dev=1` am Ende der Adresse (`…/schulplan?dev=1`) zeigt der Plan zu jeder Form eine ID,
+auch zu Türen, Fenstern und Treppen. Antippen nennt alle IDs an der Stelle, der Knopf daneben kopiert sie.
 **Antworten:** einfach hinter den Punkt schreiben, abfotografieren oder Claude sagen. Namen und Nummern von Räumen
 kann man auch selbst ändern, siehe [RAEUME-AENDERN.md](RAEUME-AENDERN.md).
 

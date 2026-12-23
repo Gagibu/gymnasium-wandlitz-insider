@@ -1,6 +1,6 @@
 import raeume from "../raeume.json"
 import type { BuildingData, Floor } from "../types"
-import { buildFloorPlan, fromMap, toMap, type PlanGeometry } from "./engine"
+import { buildFloorPlan, fromMap, toMap, type PlanGeometry, type PlanPart } from "./engine"
 import { PLAN_SHAPES } from "./plans/index"
 import { withRoomInfo } from "./room-info"
 import type { FloorPlan, Vec } from "./types"
@@ -43,6 +43,15 @@ function sharedWalls(plan: FloorPlan): [Vec, Vec][] {
 const built = FLOOR_PLANS.map((plan) => ({ plan, ...buildFloorPlan(plan, sharedWalls(plan)) }))
 
 export const planBuildings: BuildingData[] = built.flatMap((b) => b.buildings)
+
+/** Doors, windows, stairs and all else the plans draw besides rooms. Only the developer mode needs them, so the plans
+ *  are gone through once more for it instead of keeping the parts for every visitor. */
+export const planParts = (): { plan: FloorPlan; parts: PlanPart[] }[] =>
+  FLOOR_PLANS.map((plan) => {
+    const parts: PlanPart[] = []
+    buildFloorPlan(plan, sharedWalls(plan), (part) => parts.push(part))
+    return { plan, parts }
+  })
 
 // The rooms a building has on a floor: the rooms of the plans that replace its overall outline there (it is listed
 // first in `replaces`), numbered rooms first by number, then the others by name. Safety signs are left out.

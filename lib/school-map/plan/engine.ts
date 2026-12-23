@@ -32,6 +32,15 @@ export interface BuiltPlan {
   geometry: PlanGeometry
 }
 
+// One thing a plan draws besides its rooms and signs, in local metres; the developer mode (dev.ts) gives each an id.
+// Kinds are the lists in the plan file, windows are placed by the engine.
+export interface PlanPart {
+  kind: "door" | "opening" | "window" | "stair" | "wall" | "partition" | "line" | "void"
+  points: Vec[]
+  // an area (swing of a door, flight of stairs) instead of a line
+  closed?: true
+}
+
 // ---------- vector helpers (local metres) ----------
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]]
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
@@ -255,7 +264,8 @@ function roomBuilding(plan: FloorPlan, room: PlanRoom): BuildingData {
 // ---------- build ----------
 // `shared`: stretches of the outline (local) that another outline on the same floor also has – a wall between two
 // buildings or between a building and its lift shaft. They are drawn as interior walls and get no windows.
-export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): BuiltPlan {
+// `onPart` is told every part while it is drawn, in the order of the plan file.
+export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = [], onPart?: (part: PlanPart) => void): BuiltPlan {
   const f = plan.frame
   const cuts: string[] = []
   const details: string[] = []
@@ -292,9 +302,11 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
       arc.push(add(h, [Math.cos(t) * w, Math.sin(t) * w]))
     }
     line(arc)
+    onPart?.({ kind: "door", points: [h, ...arc], closed: true })
   }
 
   for (const [a, b] of plan.openings ?? []) {
+    onPart?.({ kind: "opening", points: [a, b] })
     const exterior = onExterior(a, b)
     if (exterior) exteriorDoors.push([a, b])
     opening(a, b, exterior ? S.exteriorWall : S.interiorWall)
@@ -358,6 +370,7 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
     for (const [t0, t1] of spans) {
       const p0 = add(origin, mul(dir, t0))
       const p1 = add(origin, mul(dir, t1))
+      onPart?.({ kind: "window", points: [p0, p1] })
       opening(p0, p1, S.exteriorWall)
       line([add(p0, n), add(p1, n)])
       line([sub(p0, n), sub(p1, n)])
@@ -367,6 +380,7 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
   // stairs
   for (const st of plan.stairs ?? []) {
     const [x1, y1, x2, y2] = st.rect
+    onPart?.({ kind: "stair", points: rect(x1, y1, x2, y2), closed: true })
     line(rect(x1, y1, x2, y2), true)
     const alongX = st.up.endsWith("x")
     const from = alongX ? x1 : y1
@@ -393,11 +407,16 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
     line([[b.x1 + 0.1, b.y2 - 0.1], [b.x2 - 0.1, b.y1 + 0.1]])
   }
 
-  for (const l of plan.lines ?? []) line(l)
+  for (const w of plan.walls ?? []) onPart?.({ kind: "wall", points: w })
+  for (const l of plan.lines ?? []) {
+    onPart?.({ kind: "line", points: l })
+    line(l)
+  }
 
   // mobile partitions: open the shared room edge, then a dashed line across it
   const partitions: string[] = []
   for (const [a, b] of plan.partitions ?? []) {
+    onPart?.({ kind: "partition", points: [a, b] })
     opening(a, b, S.interiorWall)
     partitions.push(pathOf(f, [a, b], false))
   }
@@ -405,6 +424,7 @@ export function buildFloorPlan(plan: FloorPlan, shared: [Vec, Vec][] = []): Buil
   // voids: diagonal hatching clipped to the polygon (scanlines along x + y = c)
   const hatch: string[] = []
   for (const v of plan.voids ?? []) {
+    onPart?.({ kind: "void", points: v.poly, closed: true })
     hatch.push(pathOf(f, v.poly, true))
     const sums = v.poly.map(([x, y]) => x + y)
     const lo = Math.min(...sums)
